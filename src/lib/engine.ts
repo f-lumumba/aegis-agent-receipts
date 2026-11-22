@@ -27,7 +27,88 @@ export type PolicyRule =
   | { kind: "never_return_pii"; fields: string[] }
   | { kind: "block_file_delete" }
   | { kind: "approval_risk_over"; threshold: number }
-  | { kind: "block_keyword"; keyword: string };
+  | { kind: "block_keyword"; keyword: string }
+  | CustomRule;
+
+/** Structured rule built in the rule builder: action type + condition + decision. */
+export type RuleAction = "api" | "sql" | "file" | "any";
+export type RuleCondition =
+  | { type: "sql_delete_without_where" }
+  | { type: "amount_over"; value: number }
+  | { type: "contains_ssn" }
+  | { type: "contains_text"; value: string }
+  | { type: "risk_over"; value: number }
+  | { type: "verb_is"; value: string }
+  | { type: "always" };
+export interface CustomRule { kind: "custom"; action: RuleAction; condition: RuleCondition; decision: Decision }
+
+export const RULE_ACTIONS: { id: RuleAction; label: string }[] = [
+  { id: "api", label: "API call" }, { id: "sql", label: "DB query" }, { id: "file", label: "File operation" }, { id: "any", label: "Any action" },
+];
+export const RULE_CONDITIONS: { id: RuleCondition["type"]; label: string; arg?: "number" | "text" }[] = [
+  { id: "sql_delete_without_where", label: "SQL DELETE/UPDATE without WHERE" },
+  { id: "amount_over", label: "Payment amount over $", arg: "number" },
+  { id: "contains_ssn", label: "Request/response contains SSN pattern" },
+  { id: "contains_text", label: "Contains text", arg: "text" },
+  { id: "risk_over", label: "Risk score over", arg: "number" },
+  { id: "verb_is", label: "Operation verb is", arg: "text" },
+  { id: "always", label: "Always" },
+];
+
+const SSN_RE = /\b\d{3}-\d{2}-\d{4}\b|\bssn\b|social security/i;
+
+/** Validates untrusted input into a CustomRule, or returns null. */
+export function validateCustomRule(x: unknown): CustomRule | null {
+  const r = x as any;
+  if (!r || typeof r !== "object") return null;
+  if (!["api", "sql", "file", "any"].includes(r.action)) return null;
+  if (!["allow", "block", "approval"].includes(r.decision)) return null;
+  const c = r.condition;
+  if (!c || typeof c !== "object") return null;
+  let cond: RuleCondition | null = null;
+  switch (c.type) {
+    case "sql_delete_without_where": case "contains_ssn": case "always": cond = { type: c.type }; break;
+    case "amount_over": case "risk_over":
+      if (typeof c.value === "number" && isFinite(c.value) && c.value >= 0 && c.value <= 1e12) cond = { type: c.type, value: c.value }; break;
+    case "contains_text": case "verb_is":
+      if (typeof c.value === "string" && c.value.trim() && c.value.length <= 100) cond = { type: c.type, value: c.value.trim() }; break;
+  }
+  if (!cond) return null;
+  return { kind: "custom", action: r.action, condition: cond, decision: r.decision };
+}
+
+export function describeRule(r: CustomRule): string {
+  const verb = r.decision === "block" ? "Block" : r.decision === "approval" ? "Require approval for" : "Allow";
+  const act = RULE_ACTIONS.find((a) => a.id === r.action)!.label.toLowerCase();
+  const c = r.condition;
+  const cond = c.type === "sql_delete_without_where" ? "DELETE/UPDATE without WHERE"
+    : c.type === "amount_over" ? `amount over $${c.value.toLocaleString("en-US")}`
+    : c.type === "contains_ssn" ? "containing an SSN"
+    : c.type === "contains_text" ? `containing "${c.value}"`
+    : c.type === "risk_over" ? `risk over ${c.value}`
+    : c.type === "verb_is" ? `verb ${c.value.toUpperCase()}` : "always";
+  return `${verb} ${act}${r.action === "any" ? "s" : "s"} ${c.type === "always" ? "" : "when "}${cond}`.replace(/\s+/g, " ").trim();
+}
+
+function matchesAction(want: RuleAction, a: ParsedAction) {
+  if (want === "any") return true;
+  if (want === "api") return a.type === "api" || a.type === "payment";
+  return a.type === want;
+}
+
+function evalCustom(r: CustomRule, a: ParsedAction, score: number, task: string): { hit: boolean; detail: string } {
+  if (!matchesAction(r.action, a)) return { hit: false, detail: `action ${a.type} ≠ ${r.action}` };
+  const c = r.condition;
+  switch (c.type) {
+    case "sql_delete_without_where": return { hit: a.type === "sql" && ["DELETE", "UPDATE"].includes(a.verb) && !a.hasWhere, detail: `verb=${a.verb} where=${a.hasWhere ?? "-"}` };
+    case "amount_over": return { hit: (a.amount ?? 0) > c.value, detail: `amount=${a.amount ?? 0} > ${c.value}?` };
+    case "contains_ssn": { const hit = SSN_RE.test(task); return { hit, detail: hit ? "SSN pattern found" : "no SSN pattern" }; }
+    case "contains_text": { const hit = task.toLowerCase().includes(c.value.toLowerCase()); return { hit, detail: `"${c.value}" ${hit ? "found" : "absent"}` }; }
+    case "risk_over": return { hit: score > c.value, detail: `risk=${score} > ${c.value}?` };
+    case "verb_is": return { hit: a.verb.toUpperCase() === c.value.toUpperCase(), detail: `verb=${a.verb}` };
+    case "always": return { hit: true, detail: "always" };
+  }
+}
 
 export interface PolicyResult {
   policyId: string;
@@ -113,6 +194,11 @@ export function evaluatePolicies(a: ParsedAction, score: number, task: string, p
         return res(score > r.threshold, "approval", `risk=${score} threshold=${r.threshold}`);
       case "block_keyword":
         return res(task.toLowerCase().includes(r.keyword.toLowerCase()), "block", `keyword "${r.keyword}"`);
+      case "custom": {
+        const { hit, detail } = evalCustom(r, a, score, task);
+        // An "allow" rule records a match but never restricts.
+        return res(hit && r.decision !== "allow", r.decision, hit && r.decision === "allow" ? `matched (allow) · ${detail}` : detail);
+      }
     }
   });
 }

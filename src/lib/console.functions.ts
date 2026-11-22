@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import * as ed from "@noble/ed25519";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
-  parseAction, scoreRisk, riskLevel, evaluatePolicies, decide, mockExecute, parsePlainPolicy,
+  parseAction, scoreRisk, riskLevel, evaluatePolicies, decide, mockExecute, parsePlainPolicy, validateCustomRule, describeRule,
   CAN, MAX_TASK_LEN, RATE_LIMIT_PER_MIN, AGENT_IDS, type Policy, type PolicyRule, type Role, type ParsedAction,
 } from "./engine";
 import { assertOrgAccess } from "./tenant-guard";
@@ -141,14 +141,26 @@ export const decideApproval = createServerFn({ method: "POST" })
 
 export const createPolicy = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: { orgId: string; mode: "plain" | "json"; input: string }) => {
+  .inputValidator((i: { orgId: string; mode: "plain" | "json" | "rule"; input?: string; rule?: unknown; name?: string }) => {
     const orgId = orgOf(i);
+    if (i?.mode === "rule") {
+      const rule = validateCustomRule(i.rule);
+      if (!rule) throw new Error("Invalid rule");
+      const name = typeof i.name === "string" && i.name.trim() ? i.name.trim().slice(0, 120) : describeRule(rule);
+      return { orgId, mode: "rule" as const, input: "", rule, name };
+    }
     const input = typeof i?.input === "string" ? i.input.trim() : "";
     if (!input || input.length > 300) throw new Error("Policy must be 1–300 characters");
-    return { orgId, mode: i.mode === "json" ? "json" as const : "plain" as const, input };
+    return { orgId, mode: i.mode === "json" ? "json" as const : "plain" as const, input, rule: null, name: "" };
   })
   .handler(async ({ data, context }) => {
     const { admin, email } = await gate(context as Ctx, data.orgId, CAN.editPolicies);
+    if (data.mode === "rule") {
+      const { data: p, error } = await admin.from("policies").insert({ org_id: data.orgId, name: data.name, rule: data.rule as any, created_by: context.userId }).select("id").single();
+      if (error) throw new Error("Could not save policy");
+      await audit(admin, data.orgId, context.userId, email, "policy.created", `${data.name} ${JSON.stringify(data.rule)}`);
+      return { id: p.id };
+    }
     const KINDS = ["block_delete_without_where", "approval_payment_over", "block_payment_over", "never_return_pii", "block_file_delete", "approval_risk_over", "block_keyword"];
     let rule: PolicyRule | null = null;
     let name = data.input;
@@ -269,4 +281,48 @@ export const createOrganization = createServerFn({ method: "POST" })
     if (error || !id) throw new Error("Could not create organization");
     await audit(supabaseAdmin, id as string, context.userId, (context.claims as any)?.email ?? "", "org.created", data.name);
     return { id: id as string };
+  });
+
+const DRAFT_INSTRUCTIONS = `You convert a security policy written in plain English into ONE structured JSON rule for an AI-agent guardrail engine.
+Return ONLY a JSON object, no prose, with this exact shape:
+{"action": "api"|"sql"|"file"|"any", "condition": {...}, "decision": "allow"|"block"|"approval", "name": "short human title"}
+action: api = API calls including payments/refunds/transfers; sql = database queries; file = file operations; any = all.
+condition is one of:
+{"type":"sql_delete_without_where"}  (DELETE or UPDATE with no WHERE clause)
+{"type":"amount_over","value":<number in dollars>}
+{"type":"contains_ssn"}  (SSN / social security number pattern in request or response)
+{"type":"contains_text","value":"<text>"}
+{"type":"risk_over","value":<0-100>}
+{"type":"verb_is","value":"<verb e.g. DROP, DELETE, POST>"}
+{"type":"always"}
+decision: "approval" means require human approval.
+If the request cannot be expressed, return {"error":"<short reason>"}.`;
+
+/** AI drafts a structured rule from plain English. Not saved: the user confirms first. */
+export const draftRule = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { orgId: string; text: string }) => {
+    const orgId = orgOf(i);
+    const text = typeof i?.text === "string" ? i.text.trim() : "";
+    if (!text || text.length > 300) throw new Error("Describe the rule in 1–300 characters");
+    return { orgId, text };
+  })
+  .handler(async ({ data, context }) => {
+    await assertOrgAccess((context as Ctx).supabase, context.userId, (context as Ctx).claims, data.orgId, CAN.editPolicies);
+    const { generateResponse, GatewayError } = await import("@lovable.dev/ai-gateway");
+    let raw = "";
+    try {
+      const res = await generateResponse({ model: "openai/gpt-6.1-terra", instructions: DRAFT_INSTRUCTIONS, input: data.text });
+      for (const item of (res as any).output ?? []) for (const c of item?.content ?? []) if (c?.type === "output_text") raw += c.text;
+    } catch (e) {
+      if (e instanceof GatewayError) { console.error("draftRule gateway error", e.code, e.ids); throw new Error(e.code === "payment_required" ? "AI credits exhausted" : "AI conversion is unavailable right now, use the builder below"); }
+      throw e;
+    }
+    let j: any;
+    try { j = JSON.parse(raw.replace(/^```(?:json)?|```$/g, "").trim()); } catch { throw new Error("AI returned an unreadable rule, try rephrasing"); }
+    if (j?.error) throw new Error(`Couldn't convert: ${String(j.error).slice(0, 160)}`);
+    const rule = validateCustomRule(j);
+    if (!rule) throw new Error("AI returned an unsupported rule, try rephrasing");
+    const name = typeof j.name === "string" && j.name.trim() ? j.name.trim().slice(0, 120) : describeRule(rule);
+    return { rule, name };
   });
