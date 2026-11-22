@@ -31,6 +31,7 @@ use the editor.
 
 - Policy/risk logic lives in pure `src/lib/engine.ts` (tested); UI and server never duplicate rules — single source of truth.
 - Receipts are signed only server-side (`receipts.functions.ts`) with an Ed25519 key derived from the `AEGIS_SIGNING_SEED` env secret; verification is client-side via `receipt-core.ts` so anyone can verify.
-- All writes (tasks, approvals, policies, keys, roles) go through `src/lib/console.functions.ts`, which checks aal2 + role via `gate()` before using the admin client; tables are read-only to clients via RLS requiring `is_aal2()`.
+- Multi-tenant: every data row carries `org_id`; roles live per org in `org_memberships` (`user_roles` is deprecated). All writes go through `src/lib/console.functions.ts`, whose `gate(ctx, orgId, check)` verifies aal2 + membership role in that org before using the admin client, and every admin query also filters by `org_id`. Client reads are RLS-scoped (`is_aal2()` + `is_org_member`) and must also filter by the selected org (`useOrg`).
+- New sign-ups and new orgs are provisioned by the `provision_org` SQL function (default policies + simulated events); receipt chains and agent keys are unique per org.
 - Two-step verification is enforced by `MfaGate` inside the `_authenticated` layout (UX) and by `is_aal2()` RLS / `claims.aal` server checks (security).
-- Receipt chain integrity relies on a UNIQUE `prev_hash` column; `appendReceipt` retries on conflict.
+- Receipt chain integrity relies on UNIQUE (`org_id`, `prev_hash`); `appendReceipt` retries on conflict.

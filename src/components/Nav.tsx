@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { OrgSwitcher } from "@/components/OrgSwitcher";
 
 const pub = [{ to: "/", label: "Overview" }, { to: "/verify", label: "Verify" }, { to: "/security", label: "Security" }] as const;
 const app = [
@@ -36,6 +37,7 @@ export function Nav() {
         <nav className="ml-auto flex max-w-full gap-1 overflow-x-auto rounded-full border border-border bg-card p-1">
           {items.map((i) => <Link key={i.to} to={i.to} activeOptions={{ exact: i.to === "/" }} className={pill} activeProps={active}>{i.label}</Link>)}
         </nav>
+        {email && <AalOrgSwitcher />}
         {email ? (
           <button onClick={signOut} title={email} className="rounded-full border border-border px-3 py-1.5 font-mono text-xs text-muted-foreground hover:text-foreground">Sign out</button>
         ) : (
@@ -44,4 +46,16 @@ export function Nav() {
       </div>
     </header>
   );
+}
+
+// Only show the switcher once the session passed two-step verification (org data needs it).
+function AalOrgSwitcher() {
+  const [ok, setOk] = useState(false);
+  useEffect(() => {
+    const check = () => void supabase.auth.mfa.getAuthenticatorAssuranceLevel().then(({ data }) => setOk(data?.currentLevel === "aal2"));
+    check();
+    const { data } = supabase.auth.onAuthStateChange(() => check());
+    return () => data.subscription.unsubscribe();
+  }, []);
+  return ok ? <OrgSwitcher /> : null;
 }

@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Panel, Pill, DecisionTag, RiskTag, SimBadge, PageHead } from "@/components/kit";
-import { eventsQuery } from "@/hooks/use-console";
+import { eventsQuery, useOrg } from "@/hooks/use-console";
 import { percentile, AGENT_IDS, type Decision, type RiskLevel } from "@/lib/engine";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -17,7 +17,8 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 });
 
 function Dashboard() {
-  const { data: events = [], isLoading } = useQuery(eventsQuery);
+  const { orgId, org } = useOrg();
+  const { data: events = [], isLoading } = useQuery({ ...eventsQuery(orgId ?? ""), enabled: !!orgId });
   const [showSim, setShowSim] = useState(true);
   const [agent, setAgent] = useState("all");
   const [risk, setRisk] = useState("all");
@@ -42,7 +43,7 @@ function Dashboard() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8">
-      <PageHead k="TELEMETRY" title="Live telemetry" sub={`${m.live} live events across the team · refreshes every 4s · ${m.pending} awaiting approval`} />
+      <PageHead k="TELEMETRY" title="Live telemetry" sub={`${org?.name ?? "…"} · ${m.live} live events across the team · refreshes every 4s · ${m.pending} awaiting approval`} />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Pill active={showSim} onClick={() => setShowSim(true)}>Include simulated</Pill>
         <Pill active={!showSim} onClick={() => setShowSim(false)}>Live only</Pill>

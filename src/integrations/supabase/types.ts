@@ -20,6 +20,7 @@ export type Database = {
           id: string
           key_hash: string
           key_prefix: string
+          org_id: string | null
           rotated_at: string
           rotated_by: string | null
         }
@@ -28,6 +29,7 @@ export type Database = {
           id?: string
           key_hash: string
           key_prefix: string
+          org_id?: string | null
           rotated_at?: string
           rotated_by?: string | null
         }
@@ -36,10 +38,19 @@ export type Database = {
           id?: string
           key_hash?: string
           key_prefix?: string
+          org_id?: string | null
           rotated_at?: string
           rotated_by?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "agent_keys_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       audit_log: {
         Row: {
@@ -49,6 +60,7 @@ export type Database = {
           created_at: string
           detail: string
           id: string
+          org_id: string | null
         }
         Insert: {
           action: string
@@ -57,6 +69,7 @@ export type Database = {
           created_at?: string
           detail: string
           id?: string
+          org_id?: string | null
         }
         Update: {
           action?: string
@@ -65,8 +78,17 @@ export type Database = {
           created_at?: string
           detail?: string
           id?: string
+          org_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "audit_log_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       events: {
         Row: {
@@ -78,6 +100,7 @@ export type Database = {
           decision: string
           id: string
           latency_ms: number
+          org_id: string | null
           parsed: Json
           reasons: Json
           result: string | null
@@ -98,6 +121,7 @@ export type Database = {
           decision: string
           id?: string
           latency_ms: number
+          org_id?: string | null
           parsed: Json
           reasons?: Json
           result?: string | null
@@ -118,6 +142,7 @@ export type Database = {
           decision?: string
           id?: string
           latency_ms?: number
+          org_id?: string | null
           parsed?: Json
           reasons?: Json
           result?: string | null
@@ -129,6 +154,67 @@ export type Database = {
           user_id?: string | null
           violations?: Json
         }
+        Relationships: [
+          {
+            foreignKeyName: "events_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      org_memberships: {
+        Row: {
+          created_at: string
+          id: string
+          org_id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          org_id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          org_id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_memberships_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organizations: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+        }
         Relationships: []
       }
       policies: {
@@ -138,6 +224,7 @@ export type Database = {
           enabled: boolean
           id: string
           name: string
+          org_id: string | null
           rule: Json
         }
         Insert: {
@@ -146,6 +233,7 @@ export type Database = {
           enabled?: boolean
           id?: string
           name: string
+          org_id?: string | null
           rule: Json
         }
         Update: {
@@ -154,9 +242,18 @@ export type Database = {
           enabled?: boolean
           id?: string
           name?: string
+          org_id?: string | null
           rule?: Json
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "policies_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -183,6 +280,7 @@ export type Database = {
           event_id: string | null
           hash: string
           id: string
+          org_id: string | null
           prev_hash: string
           public_key: string
           signature: string
@@ -193,6 +291,7 @@ export type Database = {
           event_id?: string | null
           hash: string
           id?: string
+          org_id?: string | null
           prev_hash: string
           public_key: string
           signature: string
@@ -203,11 +302,20 @@ export type Database = {
           event_id?: string | null
           hash?: string
           id?: string
+          org_id?: string | null
           prev_hash?: string
           public_key?: string
           signature?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "receipts_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -239,6 +347,14 @@ export type Database = {
         }
         Returns: boolean
       }
+      has_org_role: {
+        Args: {
+          _org: string
+          _roles: Database["public"]["Enums"]["app_role"][]
+          _user: string
+        }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -247,6 +363,12 @@ export type Database = {
         Returns: boolean
       }
       is_aal2: { Args: never; Returns: boolean }
+      is_org_member: { Args: { _org: string; _user: string }; Returns: boolean }
+      provision_org: {
+        Args: { _name: string; _owner: string }
+        Returns: string
+      }
+      shares_org: { Args: { _a: string; _b: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "engineer" | "viewer"

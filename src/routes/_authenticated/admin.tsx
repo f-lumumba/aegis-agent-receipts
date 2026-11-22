@@ -6,8 +6,8 @@ import { toast } from "sonner";
 import { Panel, Pill, PageHead } from "@/components/kit";
 import { RoleNote } from "@/components/RoleNote";
 import { supabase } from "@/integrations/supabase/client";
-import { useMe, errMsg } from "@/hooks/use-console";
-import { rotateAgentKey, setUserRole } from "@/lib/console.functions";
+import { useOrg, errMsg } from "@/hooks/use-console";
+import { rotateAgentKey, setUserRole, addMember, removeMember } from "@/lib/console.functions";
 import { AGENT_IDS, CAN, type Role } from "@/lib/engine";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -22,46 +22,67 @@ export const Route = createFileRoute("/_authenticated/admin")({
 });
 
 function Admin() {
-  const me = useMe();
-  const roles = me.data?.roles ?? [];
+  const { me, org, orgId, roles } = useOrg();
+  const add = useServerFn(addMember);
+  const remove = useServerFn(removeMember);
+  const [newEmail, setNewEmail] = useState("");
+  const [newRole, setNewRole] = useState<Role>("viewer");
   const isAdmin = CAN.manageTeam(roles);
   const qc = useQueryClient();
   const rotate = useServerFn(rotateAgentKey);
   const setRole = useServerFn(setUserRole);
   const [fresh, setFresh] = useState<{ agent: string; key: string } | null>(null);
 
-  const audit = useQuery({ queryKey: ["audit"], refetchInterval: 6000, queryFn: async () => (await supabase.from("audit_log").select("*").order("created_at", { ascending: false }).limit(300)).data ?? [] });
-  const team = useQuery({ queryKey: ["team"], enabled: isAdmin, queryFn: async () => {
-    const [{ data: p }, { data: r }] = await Promise.all([supabase.from("profiles").select("id,email").order("created_at"), supabase.from("user_roles").select("user_id,role")]);
-    return (p ?? []).map((x) => ({ ...x, role: (r ?? []).find((y) => y.user_id === x.id)?.role as Role | undefined }));
+  const audit = useQuery({ queryKey: ["audit", orgId], enabled: !!orgId, refetchInterval: 6000, queryFn: async () => (await supabase.from("audit_log").select("*").eq("org_id", orgId!).order("created_at", { ascending: false }).limit(300)).data ?? [] });
+  const team = useQuery({ queryKey: ["team", orgId], enabled: isAdmin && !!orgId, queryFn: async () => {
+    const { data: m } = await supabase.from("org_memberships").select("user_id,role").eq("org_id", orgId!).order("created_at");
+    const ids = (m ?? []).map((x) => x.user_id);
+    const { data: p } = ids.length ? await supabase.from("profiles").select("id,email").in("id", ids) : { data: [] };
+    return (m ?? []).map((x) => ({ id: x.user_id, role: x.role as Role, email: (p ?? []).find((y) => y.id === x.user_id)?.email ?? x.user_id }));
   } });
-  const keys = useQuery({ queryKey: ["keys"], enabled: isAdmin, queryFn: async () => (await supabase.from("agent_keys").select("agent_id,key_prefix,rotated_at")).data ?? [] });
+  const keys = useQuery({ queryKey: ["keys", orgId], enabled: isAdmin && !!orgId, queryFn: async () => (await supabase.from("agent_keys").select("agent_id,key_prefix,rotated_at").eq("org_id", orgId!)).data ?? [] });
 
   async function doRotate(agent: string) {
-    try { const r = await rotate({ data: { agentId: agent } }); setFresh({ agent, key: r.key }); void qc.invalidateQueries({ queryKey: ["keys"] }); void qc.invalidateQueries({ queryKey: ["audit"] }); }
+    try { const r = await rotate({ data: { orgId: orgId!, agentId: agent } }); setFresh({ agent, key: r.key }); void qc.invalidateQueries({ queryKey: ["keys"] }); void qc.invalidateQueries({ queryKey: ["audit"] }); }
     catch (e) { toast.error(errMsg(e)); }
   }
   async function doRole(userId: string, role: Role) {
-    try { await setRole({ data: { userId, role } }); toast.success("Role updated"); void qc.invalidateQueries({ queryKey: ["team"] }); void qc.invalidateQueries({ queryKey: ["audit"] }); }
+    try { await setRole({ data: { orgId: orgId!, userId, role } }); toast.success("Role updated"); void qc.invalidateQueries({ queryKey: ["team"] }); void qc.invalidateQueries({ queryKey: ["audit"] }); }
     catch (e) { toast.error(errMsg(e)); }
+  }
+
+  async function doAdd(e: React.FormEvent) {
+    e.preventDefault();
+    try { await add({ data: { orgId: orgId!, email: newEmail, role: newRole } }); setNewEmail(""); toast.success("Member added"); void qc.invalidateQueries({ queryKey: ["team"] }); void qc.invalidateQueries({ queryKey: ["audit"] }); }
+    catch (err) { toast.error(errMsg(err)); }
+  }
+  async function doRemove(userId: string) {
+    try { await remove({ data: { orgId: orgId!, userId } }); toast.success("Member removed"); void qc.invalidateQueries({ queryKey: ["team"] }); void qc.invalidateQueries({ queryKey: ["audit"] }); }
+    catch (err) { toast.error(errMsg(err)); }
   }
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8">
-      <PageHead k="ADMIN" title="Team & access" sub={`Signed in as ${me.data?.email ?? "…"} · role: ${roles.join(", ") || "…"} · two-step verified`} />
+      <PageHead k="ADMIN" title="Organization & access" sub={`${org?.name ?? "…"} · signed in as ${me.data?.email ?? "…"} · your role: ${roles.join(", ") || "…"} · two-step verified`} />
       {!me.isLoading && !isAdmin && <div className="mb-4"><RoleNote need="Admin" /></div>}
       <div className="grid gap-4 lg:grid-cols-2">
         {isAdmin && (
-          <Panel title="Team roles">
+          <Panel title="Members">
             <ul className="space-y-2 font-mono text-xs">
               {(team.data ?? []).map((u) => (
                 <li key={u.id} className="flex flex-wrap items-center gap-2 rounded border border-border p-2">
                   <span className="min-w-0 flex-1 truncate">{u.email}</span>
                   {(["admin", "engineer", "viewer"] as Role[]).map((r) => <Pill key={r} active={u.role === r} onClick={() => u.role !== r && doRole(u.id, r)}>{r}</Pill>)}
+                  {u.id !== me.data?.userId && <button onClick={() => doRemove(u.id)} className="text-muted-foreground hover:text-destructive">remove</button>}
                 </li>
               ))}
             </ul>
-            <p className="mt-3 font-mono text-[10px] text-muted-foreground">New sign-ups join as Viewer. The first account became Admin.</p>
+            <form onSubmit={doAdd} className="mt-3 flex flex-wrap gap-2">
+              <input value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="teammate@company.com" className="min-w-0 flex-1 rounded border border-input bg-background px-2 py-1.5 font-mono text-xs outline-none focus:border-primary" />
+              {(["admin", "engineer", "viewer"] as Role[]).map((r) => <Pill key={r} active={newRole === r} onClick={() => setNewRole(r)}>{r}</Pill>)}
+              <button className="rounded-full bg-primary px-3 py-1 font-mono text-xs font-bold text-primary-foreground">Add</button>
+            </form>
+            <p className="mt-2 font-mono text-[10px] text-muted-foreground">Teammates need an AegisCore account first. Everyone who signs up gets their own organization.</p>
           </Panel>
         )}
         {isAdmin && (

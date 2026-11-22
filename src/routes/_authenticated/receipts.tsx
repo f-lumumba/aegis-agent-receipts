@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Panel, PageHead, DecisionTag } from "@/components/kit";
-import { receiptsQuery } from "@/hooks/use-console";
+import { receiptsQuery, useOrg } from "@/hooks/use-console";
 import { verifyReceipt, GENESIS, type Receipt, type ReceiptBody } from "@/lib/receipt-core";
 
 export const Route = createFileRoute("/_authenticated/receipts")({
@@ -18,7 +18,8 @@ export const Route = createFileRoute("/_authenticated/receipts")({
 });
 
 function Ledger() {
-  const { data = [] } = useQuery(receiptsQuery);
+  const { orgId } = useOrg();
+  const { data = [] } = useQuery({ ...receiptsQuery(orgId ?? ""), enabled: !!orgId });
   const receipts: Receipt[] = data.map((r) => ({ body: r.body as unknown as ReceiptBody, hash: r.hash, signature: r.signature, publicKey: r.public_key, alg: "Ed25519+SHA-256" }));
   const [status, setStatus] = useState<Record<string, boolean>>({});
   useEffect(() => {

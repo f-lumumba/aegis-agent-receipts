@@ -7,7 +7,7 @@ import { Panel, Pill, DecisionTag, PageHead } from "@/components/kit";
 import { RoleNote } from "@/components/RoleNote";
 import { MAX_TASK_LEN, AGENT_IDS, CAN, riskLevel } from "@/lib/engine";
 import { runTask, decideApproval } from "@/lib/console.functions";
-import { useMe, eventsQuery, errMsg } from "@/hooks/use-console";
+import { useOrg, eventsQuery, errMsg } from "@/hooks/use-console";
 import type { Receipt } from "@/lib/receipt-core";
 
 export const Route = createFileRoute("/_authenticated/sandbox")({
@@ -26,12 +26,11 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 type Step = { n: number; label: string; ms: number; body: ReactNode };
 
 function Sandbox() {
-  const me = useMe();
-  const roles = me.data?.roles ?? [];
+  const { orgId, roles, isLoading: meLoading } = useOrg();
   const qc = useQueryClient();
   const run = useServerFn(runTask);
   const decideFn = useServerFn(decideApproval);
-  const { data: events = [] } = useQuery(eventsQuery);
+  const { data: events = [] } = useQuery({ ...eventsQuery(orgId ?? ""), enabled: !!orgId });
   const [task, setTask] = useState(EXAMPLES[0]!);
   const [agent, setAgent] = useState(AGENT_IDS[0]!);
   const [steps, setSteps] = useState<Step[]>([]);
@@ -45,11 +44,11 @@ function Sandbox() {
 
   async function submit() {
     const t = task.trim();
-    if (!t) return;
+    if (!t || !orgId) return;
     if (t.length > MAX_TASK_LEN) { toast.error(`Task exceeds ${MAX_TASK_LEN} characters`); return; }
     setSteps([]); setReceipt(null); setPendingId(null); setRunning(true);
     try {
-      const r = await run({ data: { task: t, agentId: agent } });
+      const r = await run({ data: { orgId, task: t, agentId: agent } });
       const a = r.parsed;
       push({ n: 1, label: "Action parsing", ms: r.timings.parseMs, body: <span>type=<b className="text-primary">{a.type}</b> verb=<b className="text-primary">{a.verb}</b> target=<b className="text-primary">{a.target}</b>{a.amount ? <> amount=<b className="text-primary">${a.amount.toLocaleString()}</b></> : null}</span> });
       await sleep(220);
@@ -75,8 +74,9 @@ function Sandbox() {
   }
 
   async function decide(id: string, approve: boolean, inline: boolean) {
+    if (!orgId) return;
     try {
-      const r = await decideFn({ data: { eventId: id, approve } });
+      const r = await decideFn({ data: { orgId, eventId: id, approve } });
       if (inline) {
         setSteps((p) => p.map((s) => s.n === 4 ? { ...s, body: <span><DecisionTag d={approve ? "allow" : "denied"} /> reviewer {approve ? "approved" : "denied"}</span> } : s));
         push({ n: 5, label: "Execution (mock only)", ms: 0, body: <span className={approve ? "text-accent" : "text-destructive"}>{r.result}</span> });
@@ -93,7 +93,7 @@ function Sandbox() {
       <div className="grid gap-4 lg:grid-cols-[1fr_1.3fr]">
         <div className="space-y-4">
           <Panel title="Agent task">
-            {!me.isLoading && !canRun && <div className="mb-3"><RoleNote need="Engineer or Admin" /></div>}
+            {!meLoading && !canRun && <div className="mb-3"><RoleNote need="Engineer or Admin" /></div>}
             <div className="mb-3 flex flex-wrap gap-1.5">{AGENT_IDS.map((a) => <Pill key={a} active={agent === a} onClick={() => setAgent(a)}>{a}</Pill>)}</div>
             <textarea value={task} maxLength={MAX_TASK_LEN} onChange={(e) => setTask(e.target.value)} rows={4} className="w-full resize-none rounded border border-input bg-background p-3 font-mono text-sm outline-none focus:border-primary" />
             <div className="mt-1 text-right font-mono text-[10px] text-muted-foreground">{task.length}/{MAX_TASK_LEN}</div>

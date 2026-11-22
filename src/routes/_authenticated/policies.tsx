@@ -5,7 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Panel, Pill, PageHead, DecisionTag } from "@/components/kit";
 import { RoleNote } from "@/components/RoleNote";
-import { policiesQuery, useMe, errMsg } from "@/hooks/use-console";
+import { policiesQuery, useOrg, errMsg } from "@/hooks/use-console";
 import { createPolicy, updatePolicy } from "@/lib/console.functions";
 import { parseAction, scoreRisk, evaluatePolicies, decide, CAN, type Policy, type PolicyRule } from "@/lib/engine";
 
@@ -21,9 +21,9 @@ export const Route = createFileRoute("/_authenticated/policies")({
 });
 
 function Policies() {
-  const { data = [] } = useQuery(policiesQuery);
-  const me = useMe();
-  const canEdit = CAN.editPolicies(me.data?.roles ?? []);
+  const { orgId, roles, isLoading: meLoading } = useOrg();
+  const { data = [] } = useQuery({ ...policiesQuery(orgId ?? ""), enabled: !!orgId });
+  const canEdit = CAN.editPolicies(roles);
   const qc = useQueryClient();
   const create = useServerFn(createPolicy);
   const update = useServerFn(updatePolicy);
@@ -34,10 +34,10 @@ function Policies() {
   const refresh = () => qc.invalidateQueries({ queryKey: ["policies"] });
 
   async function add() {
-    try { await create({ data: { mode, input } }); toast.success("Policy active"); await refresh(); } catch (e) { toast.error(errMsg(e)); }
+    try { await create({ data: { orgId: orgId!, mode, input } }); toast.success("Policy active"); await refresh(); } catch (e) { toast.error(errMsg(e)); }
   }
   async function op(id: string, o: "enable" | "disable" | "delete") {
-    try { await update({ data: { id, op: o } }); await refresh(); } catch (e) { toast.error(errMsg(e)); }
+    try { await update({ data: { orgId: orgId!, id, op: o } }); await refresh(); } catch (e) { toast.error(errMsg(e)); }
   }
   const a = parseAction(test);
   const { score } = scoreRisk(a);
@@ -49,7 +49,7 @@ function Policies() {
       <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
         <div className="space-y-4">
           <Panel title="New rule" right={<div className="flex gap-1"><Pill active={mode === "plain"} onClick={() => { setMode("plain"); setInput("Block payments over $20,000"); }}>Plain</Pill><Pill active={mode === "json"} onClick={() => { setMode("json"); setInput('{"kind":"approval_risk_over","threshold":60}'); }}>JSON</Pill></div>}>
-            {!me.isLoading && !canEdit && <div className="mb-3"><RoleNote need="Admin" /></div>}
+            {!meLoading && !canEdit && <div className="mb-3"><RoleNote need="Admin" /></div>}
             <textarea value={input} maxLength={300} onChange={(e) => setInput(e.target.value)} rows={3} className="w-full rounded border border-input bg-background p-3 font-mono text-sm outline-none focus:border-primary" />
             <button disabled={!canEdit} onClick={add} className="mt-3 rounded-full bg-primary px-4 py-2 font-mono text-sm font-bold text-primary-foreground disabled:opacity-50">+ Add policy</button>
           </Panel>
