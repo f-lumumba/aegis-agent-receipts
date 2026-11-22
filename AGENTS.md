@@ -35,3 +35,4 @@ use the editor.
 - New sign-ups and new orgs are provisioned by the `provision_org` SQL function (default policies + simulated events); receipt chains and agent keys are unique per org.
 - Two-step verification is enforced by `MfaGate` inside the `_authenticated` layout (UX) and by `is_aal2()` RLS / `claims.aal` server checks (security).
 - Receipt chain integrity relies on UNIQUE (`org_id`, `prev_hash`); `appendReceipt` retries on conflict.
+- Tenant isolation is proven by `tests/sql/tenant_isolation.sql` (RLS, run as two simulated tenants, always rolls back) and `src/lib/tenant-isolation.test.ts` (server guard + org_id filtering on every admin query). Extend both when adding a tenant-scoped table or server action.

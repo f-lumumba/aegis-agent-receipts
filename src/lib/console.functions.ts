@@ -5,6 +5,7 @@ import {
   parseAction, scoreRisk, riskLevel, evaluatePolicies, decide, mockExecute, parsePlainPolicy,
   CAN, MAX_TASK_LEN, RATE_LIMIT_PER_MIN, AGENT_IDS, type Policy, type PolicyRule, type Role, type ParsedAction,
 } from "./engine";
+import { assertOrgAccess } from "./tenant-guard";
 import { canonical, sha256Hex, toHex, fromHex, GENESIS, type ReceiptBody } from "./receipt-core";
 
 type Ctx = { supabase: any; userId: string; claims: any };
@@ -17,12 +18,7 @@ const orgOf = (i: { orgId?: unknown }) => {
 
 /** Verifies aal2 + the caller's role inside the given organization. */
 async function gate(ctx: Ctx, orgId: string, check: (r: Role[]) => boolean) {
-  if (ctx.claims?.aal !== "aal2") throw new Error("Two-step verification required");
-  const { data, error } = await ctx.supabase.from("org_memberships").select("role").eq("user_id", ctx.userId).eq("org_id", orgId);
-  if (error) throw new Error("Could not load roles");
-  const roles = (data ?? []).map((r: { role: Role }) => r.role) as Role[];
-  if (!roles.length) throw new Error("Forbidden: not a member of this organization");
-  if (!check(roles)) throw new Error("Forbidden: your role does not allow this action");
+  const roles = await assertOrgAccess(ctx.supabase, ctx.userId, ctx.claims, orgId, check);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return { roles, admin: supabaseAdmin, email: (ctx.claims?.email as string) ?? "" };
 }
@@ -132,7 +128,7 @@ export const decideApproval = createServerFn({ method: "POST" })
     if (!ev || ev.status !== "pending") throw new Error("Nothing pending for this action");
     const result = data.approve ? mockExecute(ev.parsed as unknown as ParsedAction, rand()) : "not executed: denied by reviewer";
     const status = data.approve ? "done" : "denied";
-    const { data: upd } = await admin.from("events").update({ status, result, decided_by: context.userId }).eq("id", ev.id).eq("status", "pending").select("id");
+    const { data: upd } = await admin.from("events").update({ status, result, decided_by: context.userId }).eq("id", ev.id).eq("org_id", data.orgId).eq("status", "pending").select("id");
     if (!upd?.length) throw new Error("Already decided");
     await audit(admin, data.orgId, context.userId, email, data.approve ? "approval.granted" : "approval.denied", `${ev.agent_id}: ${ev.task}`);
     const receipt = await appendReceipt(admin, data.orgId, ev.id, {

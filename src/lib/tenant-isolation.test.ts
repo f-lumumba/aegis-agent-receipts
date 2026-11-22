@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { assertOrgAccess } from "./tenant-guard";
+import { CAN, type Role } from "./engine";
+
+const ORG_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const ORG_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const USER = "11111111-1111-4111-8111-111111111111";
+// User is admin of org A only.
+const memberships: { user_id: string; org_id: string; role: Role }[] = [{ user_id: USER, org_id: ORG_A, role: "admin" }];
+const fakeDb = {
+  from: () => ({ select: () => ({ eq: (_k: string, u: string) => ({ eq: async (_k2: string, o: string) => ({ data: memberships.filter((m) => m.user_id === u && m.org_id === o).map((m) => ({ role: m.role })), error: null }) }) }) }),
+};
+const aal2 = { aal: "aal2" };
+
+describe("server tenant guard", () => {
+  it("allows an admin acting in their own org", async () => {
+    await expect(assertOrgAccess(fakeDb, USER, aal2, ORG_A, CAN.editPolicies)).resolves.toEqual(["admin"]);
+  });
+  for (const [name, check] of Object.entries(CAN)) {
+    it(`rejects ${name} in another organization`, async () => {
+      await expect(assertOrgAccess(fakeDb, USER, aal2, ORG_B, check)).rejects.toThrow("not a member of this organization");
+    });
+  }
+  it("rejects sessions without two-step verification", async () => {
+    await expect(assertOrgAccess(fakeDb, USER, { aal: "aal1" }, ORG_A, CAN.runTasks)).rejects.toThrow("Two-step");
+  });
+  it("rejects malformed org ids", async () => {
+    await expect(assertOrgAccess(fakeDb, USER, aal2, "' or 1=1 --", CAN.runTasks)).rejects.toThrow("Invalid organization");
+  });
+});
+
+describe("every server write is org-scoped", () => {
+  const src = readFileSync("src/lib/console.functions.ts", "utf8");
+  it("every privileged handler passes the org through the tenant gate", () => {
+    const handlers = src.split("createServerFn(").slice(1).filter((h) => h.includes("gate(context"));
+    expect(handlers.length).toBeGreaterThanOrEqual(8);
+    for (const h of handlers) expect(h).toContain("gate(context as Ctx, data.orgId,");
+  });
+  it("every admin read/update/delete on tenant tables filters by org_id", () => {
+    const tables = ["policies", "events", "receipts", "agent_keys", "org_memberships"];
+    for (const t of tables) {
+      const re = new RegExp(`admin\\.from\\("${t}"\\)\\.(select|update|delete)\\([^;]*`, "g");
+      for (const m of src.match(re) ?? []) expect(m, m).toMatch(/org_id/);
+    }
+  });
+  it("every admin insert on tenant tables sets org_id", () => {
+    const re = /admin\.from\("(policies|events|receipts|agent_keys|audit_log|org_memberships)"\)\.(insert|upsert)\(\{[^}]*/g;
+    const found = src.match(re) ?? [];
+    expect(found.length).toBeGreaterThan(0);
+    for (const m of found) expect(m, m).toMatch(/org_id/);
+  });
+});
