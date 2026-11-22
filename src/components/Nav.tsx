@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { OrgSwitcher } from "@/components/OrgSwitcher";
 
-const pub = [{ to: "/", label: "Overview" }, { to: "/verify", label: "Verify" }, { to: "/security", label: "Security" }] as const;
+const pub = [{ to: "/", label: "Overview" }, { to: "/docs", label: "API" }, { to: "/verify", label: "Verify" }, { to: "/security", label: "Security" }] as const;
 const app = [
   { to: "/dashboard", label: "Telemetry" }, { to: "/sandbox", label: "Sandbox" }, { to: "/receipts", label: "Receipts" },
-  { to: "/policies", label: "Policies" }, { to: "/admin", label: "Admin" },
+  { to: "/policies", label: "Policies" }, { to: "/admin", label: "Admin" }, { to: "/leads", label: "Leads" },
 ] as const;
 const pill = "whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground";
 const active = { className: "bg-primary text-primary-foreground hover:text-primary-foreground" };
@@ -26,7 +26,12 @@ export function Nav() {
     await supabase.auth.signOut();
     navigate({ to: "/auth", replace: true });
   }
-  const items = email ? [...app, ...pub.slice(1)] : pub;
+  const [platformAdmin, setPlatformAdmin] = useState(false);
+  useEffect(() => {
+    if (!email) { setPlatformAdmin(false); return; }
+    void supabase.from("platform_admins").select("user_id").limit(1).then(({ data }) => setPlatformAdmin(!!data?.length));
+  }, [email]);
+  const items = email ? [...app.filter((i) => i.to !== "/leads" || platformAdmin), ...pub.slice(1)] : pub;
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">

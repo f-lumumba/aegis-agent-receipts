@@ -17,28 +17,40 @@ export type Database = {
       agent_keys: {
         Row: {
           agent_id: string
+          expires_at: string | null
           id: string
           key_hash: string
           key_prefix: string
+          last_used_at: string | null
+          name: string
           org_id: string | null
+          revoked_at: string | null
           rotated_at: string
           rotated_by: string | null
         }
         Insert: {
           agent_id: string
+          expires_at?: string | null
           id?: string
           key_hash: string
           key_prefix: string
+          last_used_at?: string | null
+          name?: string
           org_id?: string | null
+          revoked_at?: string | null
           rotated_at?: string
           rotated_by?: string | null
         }
         Update: {
           agent_id?: string
+          expires_at?: string | null
           id?: string
           key_hash?: string
           key_prefix?: string
+          last_used_at?: string | null
+          name?: string
           org_id?: string | null
+          revoked_at?: string | null
           rotated_at?: string
           rotated_by?: string | null
         }
@@ -99,6 +111,7 @@ export type Database = {
           decided_by: string | null
           decision: string
           id: string
+          key_id: string | null
           latency_ms: number
           org_id: string | null
           parsed: Json
@@ -107,6 +120,7 @@ export type Database = {
           risk: number
           risk_level: string
           simulated: boolean
+          source: string
           status: string
           task: string
           user_id: string | null
@@ -120,6 +134,7 @@ export type Database = {
           decided_by?: string | null
           decision: string
           id?: string
+          key_id?: string | null
           latency_ms: number
           org_id?: string | null
           parsed: Json
@@ -128,6 +143,7 @@ export type Database = {
           risk: number
           risk_level: string
           simulated?: boolean
+          source?: string
           status: string
           task: string
           user_id?: string | null
@@ -141,6 +157,7 @@ export type Database = {
           decided_by?: string | null
           decision?: string
           id?: string
+          key_id?: string | null
           latency_ms?: number
           org_id?: string | null
           parsed?: Json
@@ -149,6 +166,7 @@ export type Database = {
           risk?: number
           risk_level?: string
           simulated?: boolean
+          source?: string
           status?: string
           task?: string
           user_id?: string | null
@@ -163,6 +181,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      leads: {
+        Row: {
+          agents: string
+          company: string
+          created_at: string
+          email: string
+          id: string
+          ip_hash: string
+          name: string
+          use_case: string
+        }
+        Insert: {
+          agents: string
+          company: string
+          created_at?: string
+          email: string
+          id?: string
+          ip_hash: string
+          name: string
+          use_case: string
+        }
+        Update: {
+          agents?: string
+          company?: string
+          created_at?: string
+          email?: string
+          id?: string
+          ip_hash?: string
+          name?: string
+          use_case?: string
+        }
+        Relationships: []
       }
       org_memberships: {
         Row: {
@@ -214,6 +265,21 @@ export type Database = {
           created_by?: string | null
           id?: string
           name?: string
+        }
+        Relationships: []
+      }
+      platform_admins: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -364,6 +430,7 @@ export type Database = {
       }
       is_aal2: { Args: never; Returns: boolean }
       is_org_member: { Args: { _org: string; _user: string }; Returns: boolean }
+      is_platform_admin: { Args: never; Returns: boolean }
       provision_org: {
         Args: { _name: string; _owner: string }
         Returns: string

@@ -268,3 +268,32 @@ export const CAN = {
 };
 export const RATE_LIMIT_PER_MIN = 10;
 export const AGENT_IDS = ["agt_sandbox_01", "agt_billing_07", "agt_support_12", "agt_dataops_03", "agt_devops_21"];
+
+// Public check API limits
+export const API_RATE_PER_MIN = 60;
+export const API_MAX_BODY_BYTES = 8192;
+export type KeyStatus = "active" | "revoked" | "expired";
+export function keyStatus(k: { revoked_at: string | null; expires_at: string | null }, now = Date.now()): KeyStatus {
+  if (k.revoked_at) return "revoked";
+  if (k.expires_at && new Date(k.expires_at).getTime() <= now) return "expired";
+  return "active";
+}
+
+// Demo request limits
+export const LEAD_RATE_PER_HOUR = 3;
+export const LEAD_MIN_FILL_MS = 3000;
+export const AGENT_COUNT_OPTIONS = ["1–5", "6–20", "21–100", "100+"];
+export type LeadInput = { name: string; email: string; company: string; agents: string; useCase: string; website?: string; startedAt: number };
+/** Returns cleaned lead or an error message. `website` is a honeypot that humans never fill. */
+export function validateLead(i: LeadInput, now = Date.now()): { ok: true; lead: Omit<LeadInput, "website" | "startedAt"> } | { ok: false; error: string; spam?: boolean } {
+  if (i.website) return { ok: false, error: "Rejected", spam: true };
+  if (typeof i.startedAt !== "number" || now - i.startedAt < LEAD_MIN_FILL_MS) return { ok: false, error: "Please take a moment to fill in the form", spam: true };
+  const t = (v: unknown, max: number) => (typeof v === "string" ? v.trim() : "").slice(0, max + 1);
+  const name = t(i.name, 100), email = t(i.email, 254).toLowerCase(), company = t(i.company, 120), useCase = t(i.useCase, 1000);
+  if (!name || name.length > 100) return { ok: false, error: "Enter your name" };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254) return { ok: false, error: "Enter a valid work email" };
+  if (!company || company.length > 120) return { ok: false, error: "Enter your company" };
+  if (!AGENT_COUNT_OPTIONS.includes(i.agents)) return { ok: false, error: "Pick how many agents you run" };
+  if (useCase.length < 5 || useCase.length > 1000) return { ok: false, error: "Describe your main use case (5–1000 characters)" };
+  return { ok: true, lead: { name, email, company, agents: i.agents, useCase } };
+}

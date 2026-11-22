@@ -44,3 +44,21 @@ describe("custom structured rules", () => {
     expect(vcr({ action: "net", condition: { type: "always" }, decision: "block" })).toBeNull();
   });
 });
+
+import { keyStatus, validateLead } from "./engine";
+describe("agent key status", () => {
+  it("revoked wins, expired after expiry, else active", () => {
+    const now = Date.parse("2026-11-22T00:00:00Z");
+    expect(keyStatus({ revoked_at: "2026-11-01T00:00:00Z", expires_at: null }, now)).toBe("revoked");
+    expect(keyStatus({ revoked_at: null, expires_at: "2026-11-21T00:00:00Z" }, now)).toBe("expired");
+    expect(keyStatus({ revoked_at: null, expires_at: "2026-12-01T00:00:00Z" }, now)).toBe("active");
+    expect(keyStatus({ revoked_at: null, expires_at: null }, now)).toBe("active");
+  });
+});
+describe("demo request spam protection", () => {
+  const good = { name: "Ada", email: "ada@acme.io", company: "Acme", agents: "6–20", useCase: "Guard billing agents", startedAt: 0 };
+  it("accepts a real submission", () => expect(validateLead(good, 10000).ok).toBe(true));
+  it("flags honeypot as spam", () => expect(validateLead({ ...good, website: "x" }, 10000)).toMatchObject({ ok: false, spam: true }));
+  it("flags instant submits as spam", () => expect(validateLead(good, 1000)).toMatchObject({ ok: false, spam: true }));
+  it("rejects bad email", () => expect(validateLead({ ...good, email: "nope" }, 10000).ok).toBe(false));
+});

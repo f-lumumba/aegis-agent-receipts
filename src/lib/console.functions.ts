@@ -1,12 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
-import * as ed from "@noble/ed25519";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   parseAction, scoreRisk, riskLevel, evaluatePolicies, decide, mockExecute, parsePlainPolicy, validateCustomRule, describeRule,
   CAN, MAX_TASK_LEN, RATE_LIMIT_PER_MIN, AGENT_IDS, type Policy, type PolicyRule, type Role, type ParsedAction,
 } from "./engine";
 import { assertOrgAccess } from "./tenant-guard";
-import { canonical, sha256Hex, toHex, fromHex, GENESIS, type ReceiptBody } from "./receipt-core";
+import { sha256Hex, toHex, type ReceiptBody } from "./receipt-core";
 
 type Ctx = { supabase: any; userId: string; claims: any };
 
@@ -27,25 +26,9 @@ async function audit(admin: any, orgId: string, actorId: string, email: string, 
   await admin.from("audit_log").insert({ org_id: orgId, actor_id: actorId, actor_email: email, action, detail: detail.slice(0, 1000) });
 }
 
-async function signingKey() {
-  const s = process.env["AEGIS_SIGNING_SEED"];
-  if (!s) throw new Error("Signing key not configured");
-  return fromHex(await sha256Hex(s));
-}
-
 async function appendReceipt(admin: any, orgId: string, eventId: string, body: Omit<ReceiptBody, "prevHash" | "timestamp">) {
-  const sk = await signingKey();
-  const pk = toHex(await ed.getPublicKeyAsync(sk));
-  for (let attempt = 0; attempt < 4; attempt++) {
-    const { data: last } = await admin.from("receipts").select("hash").eq("org_id", orgId).order("created_at", { ascending: false }).limit(1).maybeSingle();
-    const full: ReceiptBody = { ...body, timestamp: new Date().toISOString(), prevHash: last?.hash ?? GENESIS };
-    const hash = await sha256Hex(canonical(full));
-    const signature = toHex(await ed.signAsync(fromHex(hash), sk));
-    const { error } = await admin.from("receipts").insert({ org_id: orgId, event_id: eventId, hash, prev_hash: full.prevHash, body: full, signature, public_key: pk });
-    if (!error) return { body: full, hash, signature, publicKey: pk, alg: "Ed25519+SHA-256" as const };
-    if (error.code !== "23505") throw new Error("Could not store receipt");
-  }
-  throw new Error("Receipt chain busy, try again");
+  const m = await import("./receipt-sign.server");
+  return m.appendReceipt(admin, orgId, eventId, body);
 }
 
 const rand = () => toHex(crypto.getRandomValues(new Uint8Array(4)));
@@ -199,6 +182,30 @@ export const updatePolicy = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+const newKey = () => "ak_live_" + toHex(crypto.getRandomValues(new Uint8Array(24)));
+
+/** Creates (or replaces) the key for one agent. Secret is returned once; only its hash is stored. */
+export const createAgentKey = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { orgId: string; agentId: string; name: string; expiresInDays: number | null }) => {
+    const orgId = orgOf(i);
+    if (!AGENT_IDS.includes(i?.agentId)) throw new Error("Unknown agent");
+    const name = typeof i.name === "string" ? i.name.trim() : "";
+    if (!name || name.length > 60) throw new Error("Key name must be 1–60 characters");
+    const d = i.expiresInDays;
+    if (d !== null && !(Number.isInteger(d) && d >= 1 && d <= 365)) throw new Error("Expiry must be 1–365 days or never");
+    return { orgId, agentId: i.agentId, name, expiresInDays: d };
+  })
+  .handler(async ({ data, context }) => {
+    const { admin, email } = await gate(context as Ctx, data.orgId, CAN.manageKeys);
+    const key = newKey();
+    const expires_at = data.expiresInDays ? new Date(Date.now() + data.expiresInDays * 86400000).toISOString() : null;
+    const { error } = await admin.from("agent_keys").upsert({ org_id: data.orgId, agent_id: data.agentId, name: data.name, expires_at, revoked_at: null, last_used_at: null, key_prefix: key.slice(0, 14), key_hash: await sha256Hex(key), rotated_at: new Date().toISOString(), rotated_by: context.userId }, { onConflict: "org_id,agent_id" });
+    if (error) throw new Error("Could not create key");
+    await audit(admin, data.orgId, context.userId, email, "apikey.created", `${data.agentId} "${data.name}" expires ${expires_at ?? "never"}`);
+    return { key };
+  });
+
 export const rotateAgentKey = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: { orgId: string; agentId: string }) => {
@@ -208,11 +215,26 @@ export const rotateAgentKey = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const { admin, email } = await gate(context as Ctx, data.orgId, CAN.manageKeys);
-    const key = "ak_live_" + toHex(crypto.getRandomValues(new Uint8Array(24)));
-    const { error } = await admin.from("agent_keys").upsert({ org_id: data.orgId, agent_id: data.agentId, key_prefix: key.slice(0, 14), key_hash: await sha256Hex(key), rotated_at: new Date().toISOString(), rotated_by: context.userId }, { onConflict: "org_id,agent_id" });
-    if (error) throw new Error("Could not rotate key");
+    const key = newKey();
+    const { data: upd, error } = await admin.from("agent_keys").update({ key_prefix: key.slice(0, 14), key_hash: await sha256Hex(key), revoked_at: null, rotated_at: new Date().toISOString(), rotated_by: context.userId }).eq("org_id", data.orgId).eq("agent_id", data.agentId).select("id");
+    if (error || !upd?.length) throw new Error("No key to rotate. Create one first");
     await audit(admin, data.orgId, context.userId, email, "apikey.rotated", data.agentId);
     return { key }; // shown once, only the hash is stored
+  });
+
+export const revokeAgentKey = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { orgId: string; agentId: string }) => {
+    const orgId = orgOf(i);
+    if (!AGENT_IDS.includes(i?.agentId)) throw new Error("Unknown agent");
+    return { orgId, agentId: i.agentId };
+  })
+  .handler(async ({ data, context }) => {
+    const { admin, email } = await gate(context as Ctx, data.orgId, CAN.manageKeys);
+    const { data: upd, error } = await admin.from("agent_keys").update({ revoked_at: new Date().toISOString() }).eq("org_id", data.orgId).eq("agent_id", data.agentId).is("revoked_at", null).select("id");
+    if (error || !upd?.length) throw new Error("No active key to revoke");
+    await audit(admin, data.orgId, context.userId, email, "apikey.revoked", data.agentId);
+    return { ok: true };
   });
 
 export const setUserRole = createServerFn({ method: "POST" })

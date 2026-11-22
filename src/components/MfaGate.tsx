@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Panel } from "@/components/kit";
 
-type Stage = { s: "loading" } | { s: "ok" } | { s: "challenge"; factorId: string } | { s: "enroll"; factorId: string; qr: string; secret: string };
+type Stage = { s: "loading" } | { s: "error"; msg: string } | { s: "ok" } | { s: "challenge"; factorId: string } | { s: "enroll"; factorId: string; qr: string; secret: string };
 
 export function MfaGate({ children }: { children: ReactNode }) {
   const [stage, setStage] = useState<Stage>({ s: "loading" });
@@ -20,7 +20,7 @@ export function MfaGate({ children }: { children: ReactNode }) {
     if (verified) return setStage({ s: "challenge", factorId: verified.id });
     for (const x of f?.all ?? []) if (x.status !== "verified") await supabase.auth.mfa.unenroll({ factorId: x.id });
     const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `AegisCore ${Date.now()}` });
-    if (error || !data) { toast.error(error?.message ?? "Could not start two-step setup"); return; }
+    if (error || !data) { setStage({ s: "error", msg: error?.message || "Could not start two-step setup" }); return; }
     setStage({ s: "enroll", factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
   }
   useEffect(() => { void check(); }, []);
@@ -43,7 +43,11 @@ export function MfaGate({ children }: { children: ReactNode }) {
     <main className="mx-auto max-w-md px-4 py-16">
       <Panel title="Two-step verification">
         {stage.s === "loading" && <p className="font-mono text-xs text-muted-foreground">Checking session<span className="caret">_</span></p>}
-        {stage.s !== "loading" && (
+        {stage.s === "error" && (
+          <div className="space-y-3 font-mono text-xs"><p className="text-destructive">Two-step setup failed: {stage.msg}</p>
+            <button onClick={() => { setStage({ s: "loading" }); void check(); }} className="rounded-full border border-border px-4 py-1.5">Try again</button></div>
+        )}
+        {stage.s !== "loading" && stage.s !== "error" && (
           <form onSubmit={verify} className="space-y-4">
             {stage.s === "enroll" ? (
               <>

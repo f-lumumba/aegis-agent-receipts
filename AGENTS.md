@@ -37,3 +37,5 @@ use the editor.
 - Receipt chain integrity relies on UNIQUE (`org_id`, `prev_hash`); `appendReceipt` retries on conflict.
 - Tenant isolation is proven by `tests/sql/tenant_isolation.sql` (RLS, run as two simulated tenants, always rolls back) and `src/lib/tenant-isolation.test.ts` (server guard + org_id filtering on every admin query). Extend both when adding a tenant-scoped table or server action.
 - Policy rules use the structured `custom` kind (action + condition + decision) validated by `validateCustomRule` in engine.ts; AI only drafts rules (`draftRule`, never saves) so a human confirms before activation.
+- The public check API (`src/routes/api/v1/check.ts`) authenticates by SHA-256 of the bearer agent key, enforces per-key rate limits by counting `events.key_id`, never executes actions, and signs via shared `receipt-sign.server.ts`.
+- Leads are platform-level (no org_id), readable only by `platform_admins` (first sign-up claims it); demo submissions go through public `submitLead` with honeypot, min fill time and per-IP-hash hourly limit.

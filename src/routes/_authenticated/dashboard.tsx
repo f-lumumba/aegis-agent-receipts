@@ -77,7 +77,7 @@ function Dashboard() {
               <div key={e.id} className="animate-stream grid grid-cols-[70px_1fr_auto] items-center gap-2 border-b border-border/60 py-2 md:grid-cols-[70px_130px_1fr_90px_auto]">
                 <span className="text-muted-foreground">{new Date(e.created_at).toLocaleTimeString([], { hour12: false })}</span>
                 <span className="hidden text-primary md:block">{e.agent_id}</span>
-                <span className="truncate">{e.task}{e.simulated && <span className="ml-2 text-warning">[sim]</span>}</span>
+                <span className="truncate">{(e as { source?: string }).source === "api" && <span className="mr-2 text-accent">[API]</span>}{e.task}{e.simulated && <span className="ml-2 text-warning">[sim]</span>}</span>
                 <span className="hidden md:block"><RiskTag level={e.risk_level as RiskLevel} score={e.risk} /></span>
                 <DecisionTag d={e.status === "denied" ? "denied" : e.status === "pending" ? "approval" : (e.decision as Decision)} />
               </div>

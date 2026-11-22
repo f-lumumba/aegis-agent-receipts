@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { Panel } from "@/components/kit";
+import { DemoModal } from "@/components/DemoModal";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -18,12 +20,14 @@ export const Route = createFileRoute("/")({
 const tiers = [
   { name: "Developer", price: "$0", per: "/mo", feats: ["10k checks / month", "Policy editor", "Signed receipts", "Community support"], cta: "Start free", to: "/auth" as const },
   { name: "Team", price: "$299", per: "/mo", feats: ["1M checks / month", "Human approval queue", "Per-agent API keys", "Audit log + RBAC"], cta: "Start free", to: "/auth" as const, hot: true },
-  { name: "Enterprise", price: "Custom", per: "", feats: ["Self-hosted deployment", "SSO / SAML", "99.99% SLA", "Dedicated security engineer"], cta: "Book a demo", to: "/security" as const },
+  { name: "Enterprise", price: "Custom", per: "", feats: ["Self-hosted deployment", "SSO / SAML", "99.99% SLA", "Dedicated security engineer"], cta: "Book a demo", to: null },
 ];
 
 function Landing() {
+  const [demo, setDemo] = useState(false);
   return (
     <main className="mx-auto max-w-7xl px-4 pb-24">
+      <DemoModal open={demo} onOpenChange={setDemo} />
       <section className="grid items-center gap-10 py-20 lg:grid-cols-2">
         <div className="animate-stream">
           <p className="font-mono text-xs text-accent">// PRE-EXECUTION AGENT FIREWALL</p>
@@ -35,7 +39,7 @@ function Landing() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/auth" search={{ redirect: "/sandbox" }} className="rounded-full bg-primary px-5 py-2.5 font-mono text-sm font-bold text-primary-foreground glow">Start free →</Link>
-            <Link to="/security" className="rounded-full border border-border px-5 py-2.5 font-mono text-sm">Book a demo</Link>
+            <button onClick={() => setDemo(true)} className="rounded-full border border-border px-5 py-2.5 font-mono text-sm">Book a demo</button>
           </div>
         </div>
         <Panel title="agent.ts" right={<span className="font-mono text-[10px] text-accent">● 3 lines</span>}>
@@ -52,7 +56,7 @@ function Landing() {
         <p className="font-mono text-xs text-accent">// HOW IT WORKS</p>
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           {[
-            ["01", "Connect via SDK", "Wrap your agent's tools in three lines. Every action routes through the AegisCore verifier."],
+            ["01", "Connect via SDK", "Wrap your agent's tools in three lines, or call POST /api/v1/check with a per-agent key."],
             ["02", "Define policies", "Write rules in plain language or JSON — destructive SQL, money movement, PII exposure."],
             ["03", "Checked, scored, receipted", "Risk scored 0–100, verified against policy, allowed, blocked or escalated — then Ed25519-signed."],
           ].map(([n, t, d]) => (
@@ -75,7 +79,8 @@ function Landing() {
               <ul className="mt-5 flex-1 space-y-2 font-mono text-sm">
                 {t.feats.map((f) => <li key={f}><span className="text-accent">✓</span> {f}</li>)}
               </ul>
-              <Link to={t.to} className={`mt-6 rounded-full px-4 py-2 text-center font-mono text-sm font-bold ${t.hot ? "bg-primary text-primary-foreground" : "border border-border"}`}>{t.cta}</Link>
+              {t.to ? <Link to={t.to} className={`mt-6 rounded-full px-4 py-2 text-center font-mono text-sm font-bold ${t.hot ? "bg-primary text-primary-foreground" : "border border-border"}`}>{t.cta}</Link>
+                : <button onClick={() => setDemo(true)} className="mt-6 rounded-full border border-border px-4 py-2 text-center font-mono text-sm font-bold">{t.cta}</button>}
             </div>
           ))}
         </div>

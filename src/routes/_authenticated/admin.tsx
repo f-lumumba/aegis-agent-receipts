@@ -7,8 +7,9 @@ import { Panel, Pill, PageHead } from "@/components/kit";
 import { RoleNote } from "@/components/RoleNote";
 import { supabase } from "@/integrations/supabase/client";
 import { useOrg, errMsg } from "@/hooks/use-console";
-import { rotateAgentKey, setUserRole, addMember, removeMember } from "@/lib/console.functions";
-import { AGENT_IDS, CAN, type Role } from "@/lib/engine";
+import { Link } from "@tanstack/react-router";
+import { createAgentKey, rotateAgentKey, revokeAgentKey, setUserRole, addMember, removeMember } from "@/lib/console.functions";
+import { AGENT_IDS, CAN, keyStatus, type Role } from "@/lib/engine";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [
@@ -30,6 +31,9 @@ function Admin() {
   const isAdmin = CAN.manageTeam(roles);
   const qc = useQueryClient();
   const rotate = useServerFn(rotateAgentKey);
+  const createKey = useServerFn(createAgentKey);
+  const revoke = useServerFn(revokeAgentKey);
+  const [draft, setDraft] = useState<{ agent: string; name: string; days: string } | null>(null);
   const setRole = useServerFn(setUserRole);
   const [fresh, setFresh] = useState<{ agent: string; key: string } | null>(null);
 
@@ -40,10 +44,21 @@ function Admin() {
     const { data: p } = ids.length ? await supabase.from("profiles").select("id,email").in("id", ids) : { data: [] };
     return (m ?? []).map((x) => ({ id: x.user_id, role: x.role as Role, email: (p ?? []).find((y) => y.id === x.user_id)?.email ?? x.user_id }));
   } });
-  const keys = useQuery({ queryKey: ["keys", orgId], enabled: isAdmin && !!orgId, queryFn: async () => (await supabase.from("agent_keys").select("agent_id,key_prefix,rotated_at").eq("org_id", orgId!)).data ?? [] });
+  const keys = useQuery({ queryKey: ["keys", orgId], enabled: isAdmin && !!orgId, queryFn: async () => (await supabase.from("agent_keys").select("agent_id,key_prefix,rotated_at,name,expires_at,revoked_at,last_used_at").eq("org_id", orgId!)).data ?? [] });
 
+  const keysChanged = () => { void qc.invalidateQueries({ queryKey: ["keys"] }); void qc.invalidateQueries({ queryKey: ["audit"] }); };
   async function doRotate(agent: string) {
-    try { const r = await rotate({ data: { orgId: orgId!, agentId: agent } }); setFresh({ agent, key: r.key }); void qc.invalidateQueries({ queryKey: ["keys"] }); void qc.invalidateQueries({ queryKey: ["audit"] }); }
+    try { const r = await rotate({ data: { orgId: orgId!, agentId: agent } }); setFresh({ agent, key: r.key }); keysChanged(); }
+    catch (e) { toast.error(errMsg(e)); }
+  }
+  async function doCreate(e: React.FormEvent) {
+    e.preventDefault(); if (!draft) return;
+    try { const r = await createKey({ data: { orgId: orgId!, agentId: draft.agent, name: draft.name, expiresInDays: draft.days === "never" ? null : Number(draft.days) } }); setFresh({ agent: draft.agent, key: r.key }); setDraft(null); keysChanged(); }
+    catch (err) { toast.error(errMsg(err)); }
+  }
+  async function doRevoke(agent: string) {
+    if (!confirm(`Revoke the key for ${agent}? Calls using it fail immediately.`)) return;
+    try { await revoke({ data: { orgId: orgId!, agentId: agent } }); toast.success("Key revoked"); keysChanged(); }
     catch (e) { toast.error(errMsg(e)); }
   }
   async function doRole(userId: string, role: Role) {
@@ -95,13 +110,29 @@ function Admin() {
               </div>
             )}
             <ul className="space-y-2 font-mono text-xs">
-              {AGENT_IDS.map((a) => { const k = keys.data?.find((x) => x.agent_id === a); return (
-                <li key={a} className="flex items-center gap-2 rounded border border-border p-2">
-                  <div className="min-w-0 flex-1"><p className="text-primary">{a}</p><p className="truncate text-muted-foreground">{k ? `${k.key_prefix}•••••••• · rotated ${new Date(k.rotated_at).toLocaleString()}` : "no key issued"}</p></div>
-                  <button onClick={() => doRotate(a)} className="rounded-full border border-border px-3 py-1 hover:border-primary">{k ? "Rotate" : "Issue"}</button>
+              {AGENT_IDS.map((a) => { const k = keys.data?.find((x) => x.agent_id === a); const st = k ? keyStatus(k) : null; return (
+                <li key={a} className="rounded border border-border p-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="min-w-0 flex-1">
+                      <p><span className="text-primary">{a}</span>{k && <> · {k.name} <span className={st === "active" ? "text-accent" : "text-destructive"}>[{st}]</span></>}</p>
+                      <p className="truncate text-muted-foreground">{k ? `${k.key_prefix}•••• · expires ${k.expires_at ? new Date(k.expires_at).toLocaleDateString() : "never"} · last used ${k.last_used_at ? new Date(k.last_used_at).toLocaleString() : "never"}` : "no key issued"}</p>
+                    </div>
+                    <button onClick={() => setDraft({ agent: a, name: k?.name ?? "production", days: "90" })} className="rounded-full border border-border px-3 py-1 hover:border-primary">{k ? "New" : "Create"}</button>
+                    {k && <button onClick={() => doRotate(a)} className="rounded-full border border-border px-3 py-1 hover:border-primary">Rotate</button>}
+                    {k && st === "active" && <button onClick={() => doRevoke(a)} className="rounded-full border border-destructive/60 px-3 py-1 text-destructive">Revoke</button>}
+                  </div>
+                  {draft?.agent === a && (
+                    <form onSubmit={doCreate} className="mt-2 flex flex-wrap items-center gap-2 border-t border-border pt-2">
+                      <input value={draft.name} maxLength={60} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="Key name" className="min-w-0 flex-1 rounded border border-input bg-background px-2 py-1 outline-none focus:border-primary" />
+                      {["30", "90", "365", "never"].map((d) => <Pill key={d} active={draft.days === d} onClick={() => setDraft({ ...draft, days: d })}>{d === "never" ? "no expiry" : `${d}d`}</Pill>)}
+                      <button className="rounded-full bg-primary px-3 py-1 font-bold text-primary-foreground">Issue key</button>
+                      <button type="button" onClick={() => setDraft(null)} className="text-muted-foreground">cancel</button>
+                    </form>
+                  )}
                 </li>
               ); })}
             </ul>
+            <p className="mt-2 font-mono text-[10px] text-muted-foreground">Issuing a new key replaces the agent's previous one. Use keys with the <Link to="/docs" className="text-primary underline">check API</Link>.</p>
             <p className="mt-3 font-mono text-[10px] text-muted-foreground">Only a SHA-256 hash of each key is stored.</p>
           </Panel>
         )}
