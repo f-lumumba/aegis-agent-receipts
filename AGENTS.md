@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Policy/risk logic lives in pure `src/lib/engine.ts` (tested); UI and server never duplicate rules — single source of truth.
+- Receipts are signed only server-side (`receipts.functions.ts`) with an Ed25519 key derived from the `AEGIS_SIGNING_SEED` env secret; verification is client-side via `receipt-core.ts` so anyone can verify.
+- Sandbox state (events, receipts, policies, audit) is a localStorage store in `src/lib/store.ts` until a backend is added; routes reading it use `ssr: false` to avoid hydration mismatch.
