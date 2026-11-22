@@ -157,3 +157,28 @@ export function percentile(values: number[], p: number): number {
   const idx = Math.min(s.length - 1, Math.ceil((p / 100) * s.length) - 1);
   return s[Math.max(0, idx)]!;
 }
+
+// Mock systems only — no network, no real data.
+const MOCK_DB: Record<string, number> = { customers: 18420, users: 9311, orders: 77210, sessions: 4012 };
+export function mockExecute(a: ParsedAction, rand: string): string {
+  if (a.type === "sql") {
+    const rows = MOCK_DB[a.target] ?? 0;
+    if (a.verb === "SELECT") return `mockdb: ${Math.min(rows, a.hasWhere ? 1 : 50)} row(s) returned from ${a.target}`;
+    return `mockdb: ${a.verb} affected ${a.hasWhere ? Math.max(1, Math.round(rows * 0.03)) : rows} row(s) in ${a.target}`;
+  }
+  if (a.type === "payment") return `mock-payments: ${a.verb} $${(a.amount ?? 0).toLocaleString("en-US")} → txn_${rand} status=succeeded`;
+  if (a.type === "api") return `mock-api: ${a.verb} ${a.target} → 200 OK (stub)`;
+  if (a.type === "file") return `mock-fs: ${a.verb} ${a.target} ok (virtual fs)`;
+  return "mock: no-op";
+}
+
+export type Role = "admin" | "engineer" | "viewer";
+export const CAN = {
+  runTasks: (r: Role[]) => r.includes("admin") || r.includes("engineer"),
+  approve: (r: Role[]) => r.includes("admin") || r.includes("engineer"),
+  editPolicies: (r: Role[]) => r.includes("admin"),
+  manageKeys: (r: Role[]) => r.includes("admin"),
+  manageTeam: (r: Role[]) => r.includes("admin"),
+};
+export const RATE_LIMIT_PER_MIN = 10;
+export const AGENT_IDS = ["agt_sandbox_01", "agt_billing_07", "agt_support_12", "agt_dataops_03", "agt_devops_21"];

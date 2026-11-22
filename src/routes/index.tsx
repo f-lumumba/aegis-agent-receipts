@@ -16,8 +16,8 @@ export const Route = createFileRoute("/")({
 });
 
 const tiers = [
-  { name: "Developer", price: "$0", per: "/mo", feats: ["10k checks / month", "Policy editor", "Signed receipts", "Community support"], cta: "Start free", to: "/sandbox" as const },
-  { name: "Team", price: "$299", per: "/mo", feats: ["1M checks / month", "Human approval queue", "Per-agent API keys", "Audit log + RBAC"], cta: "Start free", to: "/sandbox" as const, hot: true },
+  { name: "Developer", price: "$0", per: "/mo", feats: ["10k checks / month", "Policy editor", "Signed receipts", "Community support"], cta: "Start free", to: "/auth" as const },
+  { name: "Team", price: "$299", per: "/mo", feats: ["1M checks / month", "Human approval queue", "Per-agent API keys", "Audit log + RBAC"], cta: "Start free", to: "/auth" as const, hot: true },
   { name: "Enterprise", price: "Custom", per: "", feats: ["Self-hosted deployment", "SSO / SAML", "99.99% SLA", "Dedicated security engineer"], cta: "Book a demo", to: "/security" as const },
 ];
 
@@ -34,7 +34,7 @@ function Landing() {
             AegisCore intercepts every API call, query and file operation your autonomous agents attempt — scores it, checks it against policy, and issues a signed, tamper-evident receipt.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/sandbox" className="rounded-full bg-primary px-5 py-2.5 font-mono text-sm font-bold text-primary-foreground glow">Start free →</Link>
+            <Link to="/auth" search={{ redirect: "/sandbox" }} className="rounded-full bg-primary px-5 py-2.5 font-mono text-sm font-bold text-primary-foreground glow">Start free →</Link>
             <Link to="/security" className="rounded-full border border-border px-5 py-2.5 font-mono text-sm">Book a demo</Link>
           </div>
         </div>

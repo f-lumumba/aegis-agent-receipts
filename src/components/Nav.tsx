@@ -1,15 +1,31 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
-const items = [
-  { to: "/", label: "Overview" },
-  { to: "/dashboard", label: "Telemetry" },
-  { to: "/sandbox", label: "Sandbox" },
-  { to: "/receipts", label: "Receipts" },
-  { to: "/policies", label: "Policies" },
-  { to: "/security", label: "Security" },
+const pub = [{ to: "/", label: "Overview" }, { to: "/verify", label: "Verify" }, { to: "/security", label: "Security" }] as const;
+const app = [
+  { to: "/dashboard", label: "Telemetry" }, { to: "/sandbox", label: "Sandbox" }, { to: "/receipts", label: "Receipts" },
+  { to: "/policies", label: "Policies" }, { to: "/admin", label: "Admin" },
 ] as const;
+const pill = "whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground";
+const active = { className: "bg-primary text-primary-foreground hover:text-primary-foreground" };
 
 export function Nav() {
+  const [email, setEmail] = useState<string | null>(null);
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => setEmail(data.session?.user.email ?? null));
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => setEmail(s?.user.email ?? null));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  async function signOut() {
+    await qc.cancelQueries(); qc.clear();
+    await supabase.auth.signOut();
+    navigate({ to: "/auth", replace: true });
+  }
+  const items = email ? [...app, ...pub.slice(1)] : pub;
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
@@ -18,14 +34,13 @@ export function Nav() {
           AEGISCORE<span className="text-accent">.engine</span>
         </Link>
         <nav className="ml-auto flex max-w-full gap-1 overflow-x-auto rounded-full border border-border bg-card p-1">
-          {items.map((i) => (
-            <Link key={i.to} to={i.to} activeOptions={{ exact: i.to === "/" }}
-              className="whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
-              activeProps={{ className: "bg-primary text-primary-foreground hover:text-primary-foreground" }}>
-              {i.label}
-            </Link>
-          ))}
+          {items.map((i) => <Link key={i.to} to={i.to} activeOptions={{ exact: i.to === "/" }} className={pill} activeProps={active}>{i.label}</Link>)}
         </nav>
+        {email ? (
+          <button onClick={signOut} title={email} className="rounded-full border border-border px-3 py-1.5 font-mono text-xs text-muted-foreground hover:text-foreground">Sign out</button>
+        ) : (
+          <Link to="/auth" className="rounded-full bg-primary px-3 py-1.5 font-mono text-xs font-bold text-primary-foreground">Sign in</Link>
+        )}
       </div>
     </header>
   );
