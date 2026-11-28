@@ -6,3 +6,6 @@
 
 - [x] Public Live Demo: simulated actions, signed receipts, landing links, sign-up CTA
 - [x] Demo abuse protection — approved shared 10 checks/minute/network limiter
+
+- [x] Server-only AES-256-GCM sensitive-field encryption and secret-store encryption key (no existing recoverable database secrets to migrate)
+- [x] Verify encryption, tamper rejection, field binding, and no plaintext logging
