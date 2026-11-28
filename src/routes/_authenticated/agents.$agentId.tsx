@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import { KillSwitch } from "@/components/KillSwitch";
 import { PageHead, DecisionTag } from "@/components/kit";
 import { supabase } from "@/integrations/supabase/client";
 import { useOrg, errMsg } from "@/hooks/use-console";
@@ -36,6 +37,7 @@ function AgentPage() {
   return <main className="mx-auto max-w-5xl px-4 py-8">
     <Button asChild variant="ghost" size="sm" className="mb-4 rounded-full"><Link to="/admin"><ArrowLeft /> Organization & access</Link></Button>
     <PageHead k="AGENT SCOPE" title={agentId} sub="Explicit permissions · scope checked before policies · USD spending ceiling per action" />
+    {AGENT_IDS.includes(agentId) && <KillSwitch key={`${orgId}:${agentId}`} agentId={agentId} />}
     {!AGENT_IDS.includes(agentId) ? <p className="text-destructive">Unknown agent</p> : scopes.isError ? <p role="alert" className="text-destructive">{errMsg(scopes.error)}</p> : !scopes.data || !orgId ? <p className="text-muted-foreground">Loading agent scope…</p> : <ScopeEditor key={`${orgId}:${agentId}:${scopes.data.updatedAt}`} orgId={orgId} agentId={agentId} initial={scopes.data.scope} canEdit={CAN.manageKeys(roles)} />}
   </main>;
 }

@@ -59,7 +59,10 @@ describe("every server write is org-scoped", () => {
   });
   it("API scope reads use the authenticated key's organization and agent", () => {
     const api = readFileSync("src/routes/api/v1/check.ts", "utf8");
-    expect(api).toMatch(/from\("agent_scopes"\)\.select\("scope"\)\.eq\("org_id", orgId\)\.eq\("agent_id", k.agent_id\)/);
+    expect(api).toContain("loadAgentControl(admin, orgId, k.agent_id)");
+    const helper = readFileSync("src/lib/agent-control.server.ts", "utf8");
+    expect(helper).toContain('.eq("org_id", orgId).eq("agent_id", agentId)');
+    expect(helper).toContain('.eq("id", orgId)');
   });
   it("approval actions and settings use authenticated organization guards", () => {
     for (const name of ["decideApproval", "getApproval", "saveApprovalTimeout", "listEvents"]) {
@@ -72,5 +75,14 @@ describe("every server write is org-scoped", () => {
   it("agent polling cannot read another key's request", () => {
     const api = readFileSync("src/routes/api/v1/check.ts", "utf8");
     expect(api).toContain('.eq("org_id", orgId).eq("key_id", k.id).eq("id", requestId)');
+  });
+  it("kill switches require confirmed, two-step verified organization admin access", () => {
+    const handler = src.split("export const setKillSwitch =")[1]?.split("const newKey")[0];
+    expect(handler).toContain(".middleware([requireSupabaseAuth])");
+    expect(handler).toContain("i.confirmed !== true");
+    expect(handler).toContain("gate(context as Ctx, data.orgId, CAN.manageKeys)");
+    expect(handler).toContain("_org: data.orgId");
+    expect(CAN.manageKeys(["viewer"])).toBe(false);
+    expect(CAN.manageKeys(["engineer"])).toBe(false);
   });
 });

@@ -31,6 +31,7 @@ use the editor.
 
 - Policy/risk logic lives in pure `src/lib/engine.ts` (tested); UI and server never duplicate rules — single source of truth.
 - Agent scopes live independently of keys in org-scoped `agent_scopes`, default deny; the shared engine strictly parses every action and checks all targets before policies, and approvals recheck current scopes so key rotation or human review cannot bypass them.
+- Emergency switches live on organizations and agent scopes, independent of policies/keys; the shared engine checks them first, while database event locks recheck concurrent stops and the admin-only RPC atomically audits changes and denies pending requests.
 - Approval deadlines are immutable event timestamps enforced by database triggers and atomic org-scoped RPCs; reads/polls materialize expired denials without cron, and email/Slack links only open authenticated review forms so GETs cannot approve actions.
 - Receipts are signed only server-side (`receipts.functions.ts`) with an Ed25519 key derived from the `AEGIS_SIGNING_SEED` env secret; verification is client-side via `receipt-core.ts` so anyone can verify.
 - Multi-tenant: every data row carries `org_id`; roles live per org in `org_memberships` (`user_roles` is deprecated). All writes go through `src/lib/console.functions.ts`, whose `gate(ctx, orgId, check)` verifies aal2 + membership role in that org before using the admin client, and every admin query also filters by `org_id`. Client reads are RLS-scoped (`is_aal2()` + `is_org_member`) and must also filter by the selected org (`useOrg`).

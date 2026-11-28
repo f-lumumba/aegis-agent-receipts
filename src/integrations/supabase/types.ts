@@ -66,18 +66,21 @@ export type Database = {
       }
       agent_scopes: {
         Row: {
+          actions_blocked: boolean
           agent_id: string
           org_id: string
           scope: Json
           updated_at: string
         }
         Insert: {
+          actions_blocked?: boolean
           agent_id: string
           org_id: string
           scope?: Json
           updated_at?: string
         }
         Update: {
+          actions_blocked?: boolean
           agent_id?: string
           org_id?: string
           scope?: Json
@@ -308,6 +311,7 @@ export type Database = {
       }
       organizations: {
         Row: {
+          actions_blocked: boolean
           approval_timeout_seconds: number
           created_at: string
           created_by: string | null
@@ -315,6 +319,7 @@ export type Database = {
           name: string
         }
         Insert: {
+          actions_blocked?: boolean
           approval_timeout_seconds?: number
           created_at?: string
           created_by?: string | null
@@ -322,6 +327,7 @@ export type Database = {
           name: string
         }
         Update: {
+          actions_blocked?: boolean
           approval_timeout_seconds?: number
           created_at?: string
           created_by?: string | null
@@ -584,6 +590,16 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      set_kill_switch: {
+        Args: {
+          _actor: string
+          _agent: string
+          _blocked: boolean
+          _email: string
+          _org: string
+        }
+        Returns: undefined
       }
       shares_org: { Args: { _a: string; _b: string }; Returns: boolean }
     }

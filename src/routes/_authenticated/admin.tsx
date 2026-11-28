@@ -11,6 +11,7 @@ import { Link } from "@tanstack/react-router";
 import { createAgentKey, rotateAgentKey, revokeAgentKey, setUserRole, addMember, removeMember } from "@/lib/console.functions";
 import { AGENT_IDS, CAN, keyStatus, type Role } from "@/lib/engine";
 import { Button } from "@/components/ui/button";
+import { KillSwitch } from "@/components/KillSwitch";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [
@@ -81,6 +82,7 @@ function Admin() {
     <main className="mx-auto max-w-7xl px-4 py-8">
       <PageHead k="ADMIN" title="Organization & access" sub={`${org?.name ?? "…"} · signed in as ${me.data?.email ?? "…"} · your role: ${roles.join(", ") || "…"} · two-step verified`} />
       {!me.isLoading && !isAdmin && <div className="mb-4"><RoleNote need="Admin" /></div>}
+      <KillSwitch key={orgId} />
       <div className="grid gap-4 lg:grid-cols-2">
         {isAdmin && (
           <Panel title="Members">

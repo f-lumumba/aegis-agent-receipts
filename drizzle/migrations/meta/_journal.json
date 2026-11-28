@@ -64,6 +64,20 @@
       "when": 1795840434435,
       "tag": "0008_approval_deadlines_and_review_audit",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795841080780,
+      "tag": "0009_agent_kill_switch",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795841251301,
+      "tag": "0010_kill_switch_json_check_records",
+      "breakpoints": true
     }
   ]
 }

@@ -397,9 +397,16 @@ export function checkAgentScope(task: string, input: unknown): { parsed: ParsedA
 }
 
 /** A failed scope gate never evaluates a policy, including explicit allow policies. */
-export function evaluateScopedAction(task: string, scope: unknown, policies: Policy[]) {
+export type KillSwitchState = { organizationBlocked: boolean; agentBlocked: boolean };
+export function killSwitchCheck(state?: KillSwitchState): PolicyResult | null {
+  if (!state?.organizationBlocked && !state?.agentBlocked) return null;
+  return { policyId: "kill_switch", name: "Kill switch", outcome: "fail", effect: "block", detail: state.organizationBlocked ? "Kill switch active: all agents blocked" : "Kill switch active: agent blocked" };
+}
+export function evaluateScopedAction(task: string, scope: unknown, policies: Policy[], killState?: KillSwitchState) {
   const { parsed, check } = checkAgentScope(task, scope);
   const { score, reasons } = scoreRisk(parsed);
+  const kill = killSwitchCheck(killState);
+  if (kill) return { parsed, score, reasons: [kill.detail, ...reasons], checks: [kill], decision: "block" as const, scopeCheck: check };
   const checks = check.outcome === "fail" ? [check] : [check, ...evaluatePolicies(parsed, score, task, policies)];
   return { parsed, score, reasons: check.outcome === "fail" ? [check.detail, ...reasons] : reasons, checks, decision: decide(checks), scopeCheck: check };
 }

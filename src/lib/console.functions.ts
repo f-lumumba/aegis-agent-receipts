@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
-  checkAgentScope, evaluateScopedAction, validateAgentScope, riskLevel, mockExecute, parsePlainPolicy, validateCustomRule, describeRule,
+  checkAgentScope, killSwitchCheck, evaluateScopedAction, validateAgentScope, riskLevel, mockExecute, parsePlainPolicy, validateCustomRule, describeRule,
   CAN, MAX_TASK_LEN, RATE_LIMIT_PER_MIN, AGENT_IDS, type Policy, type PolicyRule, type Role, type ParsedAction,
   validateApprovalTimeout, validateReviewReason,
 } from "./engine";
@@ -63,32 +63,38 @@ export const runTask = createServerFn({ method: "POST" })
       if ((count ?? 0) >= RATE_LIMIT_PER_MIN) throw new Error(`Rate limit: ${RATE_LIMIT_PER_MIN} tasks per minute`);
 
       const t0 = performance.now();
-      const { data: agentScope, error: scopeError } = await admin.from("agent_scopes").select("scope").eq("org_id", data.orgId).eq("agent_id", data.agentId).maybeSingle();
-      if (scopeError) throw new Error("Could not load agent scope");
+      const { loadAgentControl } = await import("./agent-control.server");
+      const control = await loadAgentControl(admin, data.orgId, data.agentId);
       const tParse = performance.now();
-      const scopeGate = checkAgentScope(data.task, agentScope?.scope);
+      const scopeGate = checkAgentScope(data.task, control.scope);
       const parseMs = performance.now() - tParse;
       const tPol = performance.now();
       let policies: Policy[] = [];
-      if (scopeGate.check.outcome === "pass") {
+      if (!killSwitchCheck(control.killState) && scopeGate.check.outcome === "pass") {
         const { data: pols, error: policyError } = await admin.from("policies").select("id,name,enabled,rule").eq("org_id", data.orgId).eq("enabled", true);
         if (policyError) throw new Error("Could not load policies");
         policies = (pols ?? []).map((p: any) => ({ id: p.id, name: p.name, enabled: p.enabled, rule: p.rule as PolicyRule }));
       }
-      const { parsed: a, score, reasons, checks, decision, scopeCheck } = evaluateScopedAction(data.task, agentScope?.scope, policies);
+      const evaluation = evaluateScopedAction(data.task, control.scope, policies, control.killState);
+      const { parsed: a, score, scopeCheck } = evaluation;
+      let { reasons, checks, decision } = evaluation;
       const riskMs = 0;
       const policyMs = performance.now() - tPol;
       const latency = performance.now() - t0;
       const violations = checks.filter((c) => c.outcome === "fail").map((c) => c.name);
 
-      const executes = decision === "allow";
-      const result = decision === "allow" ? mockExecute(a, rand()) : decision === "block" ? `not executed: blocked by ${scopeCheck.outcome === "fail" ? "agent scope" : "policy"}` : null;
+      let result = decision === "allow" ? mockExecute(a, rand()) : decision === "block" ? `not executed: blocked by ${killSwitchCheck(control.killState) ? "kill switch" : scopeCheck.outcome === "fail" ? "agent scope" : "policy"}` : null;
       const { data: ev, error } = await admin.from("events").insert({
         org_id: data.orgId, user_id: context.userId, agent_id: data.agentId, task: data.task, action_type: a.type, parsed: a as any, risk: score,
         risk_level: riskLevel(score), reasons, checks: checks as any, decision, status: decision === "approval" ? "pending" : "done",
         latency_ms: Math.max(0.01, latency), violations, result,
       }).select("*").single();
-      if (error) throw new Error("Could not record event");
+      if (error || !ev) throw new Error("Could not record event");
+      // The database rechecks the switch under a lock, including activation during evaluation.
+      decision = ev.decision as typeof decision; checks = ev.checks as unknown as typeof checks;
+      reasons = Array.isArray(ev.reasons) ? ev.reasons.filter((r): r is string => typeof r === "string") : [];
+      result = ev.result;
+      const executes = decision === "allow";
 
       let receipt = null;
       let approvalAlert = null;
@@ -124,8 +130,10 @@ export const decideApproval = createServerFn({ method: "POST" })
     const { data: ev } = await admin.from("events").select("*").eq("id", data.eventId).eq("org_id", data.orgId).maybeSingle();
     if (!ev || ev.status !== "pending") throw new Error("Nothing pending for this action");
     if (data.approve) {
-      const { data: agentScope, error } = await admin.from("agent_scopes").select("scope").eq("org_id", data.orgId).eq("agent_id", ev.agent_id).maybeSingle();
-      if (error || checkAgentScope(ev.task, agentScope?.scope).check.outcome === "fail") throw new Error("Approval blocked: action is outside the agent's current scope");
+      const { loadAgentControl } = await import("./agent-control.server");
+      const control = await loadAgentControl(admin, data.orgId, ev.agent_id);
+      if (killSwitchCheck(control.killState)) throw new Error("Approval blocked: kill switch active");
+      if (checkAgentScope(ev.task, control.scope).check.outcome === "fail") throw new Error("Approval blocked: action is outside the agent's current scope");
     }
     const result = data.approve ? ev.source === "api" ? "not executed: evaluation only (API), human approved" : mockExecute(ev.parsed as unknown as ParsedAction, rand()) : "not executed: denied by reviewer";
     const { data: updated, error } = await admin.rpc("resolve_approval", { _org: data.orgId, _event: data.eventId, _actor: context.userId, _email: email, _approve: data.approve, _reason: data.reason, _result: result });
@@ -238,6 +246,21 @@ export const updatePolicy = createServerFn({ method: "POST" })
     if (data.op === "delete") await admin.from("policies").delete().eq("id", data.id).eq("org_id", data.orgId);
     else await admin.from("policies").update({ enabled: data.op === "enable" }).eq("id", data.id).eq("org_id", data.orgId);
     await audit(admin, data.orgId, context.userId, email, `policy.${data.op}d`, p.name);
+    return { ok: true };
+  });
+
+export const setKillSwitch = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { orgId: string; agentId: string | null; blocked: boolean; confirmed: boolean }) => {
+    const orgId = orgOf(i);
+    if (i.confirmed !== true) throw new Error("Confirm the kill-switch change first");
+    if (typeof i.blocked !== "boolean" || (i.agentId !== null && !AGENT_IDS.includes(i.agentId))) throw new Error("Invalid kill-switch target or state");
+    return { orgId, agentId: i.agentId, blocked: i.blocked };
+  })
+  .handler(async ({ data, context }) => {
+    const { admin, email } = await gate(context as Ctx, data.orgId, CAN.manageKeys);
+    const { error } = await admin.rpc("set_kill_switch", { _org: data.orgId, _agent: data.agentId as string, _blocked: data.blocked, _actor: context.userId, _email: email });
+    if (error) throw new Error("Could not change kill switch; no change was saved");
     return { ok: true };
   });
 

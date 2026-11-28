@@ -63,6 +63,23 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
+    perform public.set_kill_switch(b,NULL,true,auth.uid(),'forged');
+    raise exception 'FAIL: authenticated client invoked privileged kill switch';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.organizations set actions_blocked=true where id=b;
+    get diagnostics n = row_count;
+    if n <> 0 then raise exception 'FAIL: tenant A stopped organization B'; end if;
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.agent_scopes set actions_blocked=true where org_id=b;
+    get diagnostics n = row_count;
+    if n <> 0 then raise exception 'FAIL: tenant A stopped organization B agents'; end if;
+  exception when insufficient_privilege then null;
+  end;
+  begin
     perform public.resolve_approval(b,'33333333-3333-4333-8333-333333333333',auth.uid(),'forged',true,'forged reason','forged result');
     raise exception 'FAIL: authenticated client invoked privileged approval resolution';
   exception when insufficient_privilege then null;

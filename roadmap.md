@@ -22,3 +22,6 @@
 - [x] TLS 1.2+ floor, HTTPS redirect and hardening headers through request middleware
 - [x] Demo-request contact fields encrypted at rest and decrypted only for platform admins
 - [ ] Leads admin read-back in the UI not exercised — sandbox test accounts cannot enroll a two-step factor
+
+- [x] Kill switches: confirmed agent/organization controls, atomic audit and pending denial, API/sandbox/approval enforcement; 108 tests and rollback database checks passed; live API stop/restore and signed receipts verified
+- [ ] Kill-switch confirmation UI verification — blocked: temporary test account cannot enroll a two-step factor

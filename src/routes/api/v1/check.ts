@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { checkAgentScope, evaluateScopedAction, riskLevel, keyStatus, MAX_TASK_LEN, API_RATE_PER_MIN, API_MAX_BODY_BYTES, type Policy, type PolicyRule } from "@/lib/engine";
+import { checkAgentScope, killSwitchCheck, evaluateScopedAction, riskLevel, keyStatus, MAX_TASK_LEN, API_RATE_PER_MIN, API_MAX_BODY_BYTES, type Policy, type PolicyRule } from "@/lib/engine";
 import { sha256Hex } from "@/lib/receipt-core";
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type" };
@@ -50,18 +50,22 @@ export const Route = createFileRoute("/api/v1/check")({
         const { count } = await admin.from("events").select("id", { count: "exact", head: true }).eq("org_id", orgId).eq("key_id", k.id).gte("created_at", since);
         if ((count ?? 0) >= API_RATE_PER_MIN) return fail(429, "rate_limited", `Limit is ${API_RATE_PER_MIN} checks per minute per key`, { "Retry-After": "60" });
 
-        const { data: agentScope, error: scopeError } = await admin.from("agent_scopes").select("scope").eq("org_id", orgId).eq("agent_id", k.agent_id).maybeSingle();
-        if (scopeError) return fail(500, "internal", "Could not load agent scope");
-        const scopeGate = checkAgentScope(action, agentScope?.scope);
+        const { loadAgentControl } = await import("@/lib/agent-control.server");
+        let control;
+        try { control = await loadAgentControl(admin, orgId, k.agent_id); }
+        catch { return fail(503, "control_unavailable", "Could not load emergency controls; action denied"); }
+        const scopeGate = checkAgentScope(action, control.scope);
         let policies: Policy[] = [];
-        if (scopeGate.check.outcome === "pass") {
+        if (!killSwitchCheck(control.killState) && scopeGate.check.outcome === "pass") {
           const { data: pols, error: policyError } = await admin.from("policies").select("id,name,enabled,rule").eq("org_id", orgId).eq("enabled", true);
           if (policyError) return fail(500, "internal", "Could not load policies");
           policies = (pols ?? []).map((p) => ({ id: p.id, name: p.name, enabled: p.enabled, rule: p.rule as unknown as PolicyRule }));
         }
-        const { parsed, score, reasons, checks, decision, scopeCheck } = evaluateScopedAction(action, agentScope?.scope, policies);
+        const evaluation = evaluateScopedAction(action, control.scope, policies, control.killState);
+        const { parsed, score, scopeCheck } = evaluation;
+        let { reasons, checks, decision } = evaluation;
         const latency = Math.max(0.01, performance.now() - t0);
-        const result = "not executed: evaluation only (API)";
+        let result = "not executed: evaluation only (API)";
 
         const { data: ev, error } = await admin.from("events").insert({
           org_id: orgId, user_id: null, agent_id: k.agent_id, task: action, action_type: parsed.type, parsed: parsed as any, risk: score,
@@ -69,6 +73,9 @@ export const Route = createFileRoute("/api/v1/check")({
           violations: checks.filter((c) => c.outcome === "fail").map((c) => c.name), result, source: "api", key_id: k.id,
         }).select("*").single();
         if (error || !ev) return fail(500, "internal", "Could not record check");
+        decision = ev.decision as typeof decision; checks = ev.checks as unknown as typeof checks;
+        reasons = Array.isArray(ev.reasons) ? ev.reasons.filter((r): r is string => typeof r === "string") : [];
+        result = ev.result ?? "not executed: evaluation only (API)";
         void admin.from("agent_keys").update({ last_used_at: new Date().toISOString() }).eq("id", k.id).eq("org_id", orgId).then(() => {});
 
         const { appendReceipt } = await import("@/lib/receipt-sign.server");
