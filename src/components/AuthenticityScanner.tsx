@@ -1,7 +1,9 @@
 import { useRef, useState } from "react";
 import { FileSearch, ScanLine, ShieldCheck, Upload } from "lucide-react";
 import { Panel, Pill } from "@/components/kit";
+import { PasteButton } from "@/components/PasteButton";
 import { analyzeArtifact, analyzeText, MAX_BYTES, type AuthenticityResult, type Verdict } from "@/lib/authenticity";
+import { tryParseReceipt, type Receipt } from "@/lib/receipt-core";
 import { SAMPLES } from "@/lib/authenticity-samples";
 
 const VERDICT_STYLE: Record<Verdict, string> = {
@@ -16,7 +18,14 @@ export function VerdictTag({ v }: { v: Verdict }) {
   return <span className={`rounded border px-2 py-0.5 font-mono text-[10px] uppercase ${VERDICT_STYLE[v]}`}>{v === "genuine" ? "likely genuine" : v === "review" ? "needs review" : "likely forged"}</span>;
 }
 
-export function AuthenticityScanner({ trustedKey, onSave }: { trustedKey?: string; onSave?: (r: AuthenticityResult) => Promise<void> }) {
+/** Text of a small file, so pasted-style receipt JSON dropped as a file is recognised too. */
+const decode = (b: Uint8Array) => (b.length <= 20_000 ? new TextDecoder("utf-8", { fatal: false }).decode(b) : "");
+
+export function AuthenticityScanner({ trustedKey, onSave, onReceipt }: {
+  trustedKey?: string;
+  onSave?: (r: AuthenticityResult) => Promise<void>;
+  onReceipt?: (r: Receipt | null) => void;
+}) {
   const [result, setResult] = useState<AuthenticityResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -24,8 +33,9 @@ export function AuthenticityScanner({ trustedKey, onSave }: { trustedKey?: strin
   const [saved, setSaved] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  async function run(work: () => Promise<AuthenticityResult>) {
+  async function run(work: () => Promise<AuthenticityResult>, source = "") {
     setBusy(true); setError(""); setSaved(false);
+    onReceipt?.(source ? tryParseReceipt(source) : null);
     try { setResult(await work()); }
     catch (e) { setResult(null); setError(e instanceof Error ? e.message : "The check failed."); }
     finally { setBusy(false); }
@@ -34,7 +44,7 @@ export function AuthenticityScanner({ trustedKey, onSave }: { trustedKey?: strin
   async function takeFile(file: File) {
     if (file.size > MAX_BYTES) { setError(`Too large: ${(file.size / 1048576).toFixed(1)} MB. The limit is 8 MB.`); return; }
     const bytes = new Uint8Array(await file.arrayBuffer());
-    await run(() => analyzeArtifact(bytes, file.name, trustedKey ? { trustedKey } : {}));
+    await run(() => analyzeArtifact(bytes, file.name, trustedKey ? { trustedKey } : {}), decode(bytes));
   }
 
   function loadSample(id: string) {
@@ -42,11 +52,11 @@ export function AuthenticityScanner({ trustedKey, onSave }: { trustedKey?: strin
     if (!s) return;
     if (s.file) {
       const bytes = s.file.bytes();
-      void run(() => analyzeArtifact(bytes, s.file!.name, trustedKey ? { trustedKey } : {}));
+      void run(() => analyzeArtifact(bytes, s.file!.name, trustedKey ? { trustedKey } : {}), decode(bytes));
       return;
     }
     const body = s.text?.body() ?? "";
-    void run(() => analyzeText(body, s.text?.name ?? id, trustedKey ? { trustedKey } : {}));
+    void run(() => analyzeText(body, s.text?.name ?? id, trustedKey ? { trustedKey } : {}), body);
   }
 
   return (
@@ -69,17 +79,20 @@ export function AuthenticityScanner({ trustedKey, onSave }: { trustedKey?: strin
               onChange={(e) => { const f = e.target.files?.[0]; if (f) void takeFile(f); e.target.value = ""; }}
             />
           </div>
-          <label className="mt-4 block font-mono text-xs text-muted-foreground">…or paste an email or a receipt</label>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+            <label className="font-mono text-xs text-muted-foreground">…or paste a receipt, an email or any text</label>
+            <PasteButton onText={(t) => { setPasted(t); void run(() => analyzeText(t, "pasted-input", trustedKey ? { trustedKey } : {}), t); }} />
+          </div>
           <textarea
             value={pasted}
             onChange={(e) => setPasted(e.target.value)}
             rows={5}
-            placeholder={"Received: from …\nFrom: …\n\nor a receipt JSON body"}
+            placeholder="A receipt JSON body, or an email: Received: from … / From: …"
             className="mt-1 w-full rounded border border-input bg-background p-3 font-mono text-xs outline-none focus:border-primary"
           />
           <button
             disabled={busy || !pasted.trim()}
-            onClick={() => void run(() => analyzeText(pasted, "pasted-input", trustedKey ? { trustedKey } : {}))}
+            onClick={() => void run(() => analyzeText(pasted, "pasted-input", trustedKey ? { trustedKey } : {}), pasted)}
             className="mt-2 w-full rounded-full bg-primary py-2 font-mono text-sm font-bold text-primary-foreground disabled:opacity-40"
           >
             Check pasted text

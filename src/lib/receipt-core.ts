@@ -35,3 +35,18 @@ export async function verifyReceipt(r: Receipt, prev?: Receipt) {
   const chainOk = prev ? r.body.prevHash === prev.hash : null;
   return { hashOk, sigOk, chainOk, computedHash: hash };
 }
+
+const MAX_RECEIPT_CHARS = 20_000;
+
+/** Parse pasted or uploaded receipt text. Throws with a human-readable reason. */
+export function parseReceipt(t: string): Receipt {
+  if (t.length > MAX_RECEIPT_CHARS) throw new Error("Input too large");
+  const r = JSON.parse(t) as Receipt;
+  if (!r?.body || !r.hash || !r.signature || !r.publicKey) throw new Error("Not a receipt: missing body/hash/signature/publicKey");
+  return r;
+}
+
+/** Same parse, but returns null instead of throwing — for text that may not be a receipt. */
+export function tryParseReceipt(t: string): Receipt | null {
+  try { return parseReceipt(t); } catch { return null; }
+}
