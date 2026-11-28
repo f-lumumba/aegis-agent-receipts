@@ -9,7 +9,7 @@ import { Panel } from "@/components/kit";
 const safe = (r: unknown) => (typeof r === "string" && r.startsWith("/") && !r.startsWith("//") ? r : "/dashboard");
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { redirect?: string } => (typeof s["redirect"] === "string" ? { redirect: s["redirect"] } : {}),
+  validateSearch: (s: Record<string, unknown>): { redirect?: string; mode?: "up" } => ({ ...(typeof s["redirect"] === "string" ? { redirect: s["redirect"] } : {}), ...(s["mode"] === "up" ? { mode: "up" as const } : {}) }),
   head: () => ({ meta: [
     { title: "Sign in — AegisCore Engine" },
     { name: "description", content: "Sign in to the AegisCore agent security console." },
@@ -21,9 +21,9 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { redirect } = Route.useSearch();
+  const { redirect, mode: initialMode } = Route.useSearch();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"in" | "up">("in");
+  const [mode, setMode] = useState<"in" | "up">(initialMode ?? "in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);

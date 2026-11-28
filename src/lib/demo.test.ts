@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import { evaluateDemo, validateDemoInput } from "./demo";
+import { GENESIS } from "./receipt-core";
+
+describe("public simulated demo", () => {
+  it("blocks DELETE FROM customers with risk 70", () => {
+    const result = evaluateDemo("delete");
+    expect(result.score).toBe(70);
+    expect(result.decision).toBe("block");
+  });
+  it("requires approval for Refund $5,000 with risk 35", () => {
+    const result = evaluateDemo("refund");
+    expect(result.score).toBe(35);
+    expect(result.decision).toBe("approval");
+  });
+  it("blocks customer email exports", () => {
+    expect(evaluateDemo("export").decision).toBe("block");
+  });
+  it("allows a bounded read-only order request", () => {
+    expect(evaluateDemo("read").decision).toBe("allow");
+  });
+  it("accepts only preloaded examples, not arbitrary actions", () => {
+    expect(validateDemoInput({ exampleId: "delete" })).toEqual({ exampleId: "delete", prevHash: GENESIS });
+    expect(() => validateDemoInput({ exampleId: "arbitrary", task: "real action" })).toThrow();
+    expect(() => validateDemoInput(null)).toThrow();
+  });
+  it("rejects malformed chain hashes", () => {
+    expect(() => validateDemoInput({ exampleId: "refund", prevHash: "invalid" })).toThrow();
+  });
+  it("all examples produce evaluation-only mock results", () => {
+    for (const id of ["delete", "refund", "export", "read"]) {
+      expect(evaluateDemo(id).result).toBe("Demo mode — simulated data. Evaluated only; no action executed.");
+    }
+  });
+});

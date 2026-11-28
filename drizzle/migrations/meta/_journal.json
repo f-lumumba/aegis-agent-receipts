@@ -22,6 +22,20 @@
       "when": 1795326827920,
       "tag": "0002_api_keys_leads",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795839091489,
+      "tag": "0003_public_demo_rate_limit",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795839156361,
+      "tag": "0004_fix_demo_counter_timestamp",
+      "breakpoints": true
     }
   ]
 }

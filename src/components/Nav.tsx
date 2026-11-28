@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { OrgSwitcher } from "@/components/OrgSwitcher";
+import { Button } from "@/components/ui/button";
 
 const pub = [{ to: "/", label: "Overview" }, { to: "/docs", label: "API" }, { to: "/verify", label: "Verify" }, { to: "/security", label: "Security" }] as const;
 const app = [
@@ -43,6 +44,7 @@ export function Nav() {
           {items.map((i) => <Link key={i.to} to={i.to} activeOptions={{ exact: i.to === "/" }} className={pill} activeProps={active}>{i.label}</Link>)}
         </nav>
         {email && <AalOrgSwitcher />}
+        {!email && <Button asChild size="sm" variant="outline" className="rounded-full font-mono"><Link to="/demo">Try Live Demo</Link></Button>}
         {email ? (
           <button onClick={signOut} title={email} className="rounded-full border border-border px-3 py-1.5 font-mono text-xs text-muted-foreground hover:text-foreground">Sign out</button>
         ) : (

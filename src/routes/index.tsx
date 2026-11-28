@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Panel } from "@/components/kit";
 import { DemoModal } from "@/components/DemoModal";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -38,6 +39,7 @@ function Landing() {
             AegisCore intercepts every API call, query and file operation your autonomous agents attempt — scores it, checks it against policy, and issues a signed, tamper-evident receipt.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
+            <Button asChild className="h-auto rounded-full px-5 py-2.5 font-mono"><Link to="/demo">Try Live Demo →</Link></Button>
             <Link to="/auth" search={{ redirect: "/sandbox" }} className="rounded-full bg-primary px-5 py-2.5 font-mono text-sm font-bold text-primary-foreground glow">Start free →</Link>
             <button onClick={() => setDemo(true)} className="rounded-full border border-border px-5 py-2.5 font-mono text-sm">Book a demo</button>
           </div>

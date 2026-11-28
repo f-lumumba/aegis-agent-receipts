@@ -39,3 +39,5 @@ use the editor.
 - Policy rules use the structured `custom` kind (action + condition + decision) validated by `validateCustomRule` in engine.ts; AI only drafts rules (`draftRule`, never saves) so a human confirms before activation.
 - The public check API (`src/routes/api/v1/check.ts`) authenticates by SHA-256 of the bearer agent key, enforces per-key rate limits by counting `events.key_id`, never executes actions, and signs via shared `receipt-sign.server.ts`.
 - Leads are platform-level (no org_id), readable only by `platform_admins` (first sign-up claims it); demo submissions go through public `submitLead` with honeypot, min fill time and per-IP-hash hourly limit.
+- The public Live Demo evaluates fixed mock examples through the shared engine and signs explicitly marked demo receipts without tenant reads, tenant writes, or action execution; this keeps anonymous visitors isolated from production history.
+- Public demo abuse counters are platform-level, service-role-only salted network fingerprints consumed atomically through `consume_demo_check`; never use in-memory or client-only limits, because requests span servers.

@@ -14,4 +14,10 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+  it("matches /demo without the authenticated layout", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const matches = router.matchRoutes("/demo");
+    expect(matches.at(-1)?.routeId).toBe("/demo");
+    expect(matches.map((match) => match.routeId)).not.toContain("/_authenticated");
+  });
 });

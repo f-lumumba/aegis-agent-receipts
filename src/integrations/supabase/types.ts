@@ -102,6 +102,24 @@ export type Database = {
           },
         ]
       }
+      demo_rate_limits: {
+        Row: {
+          checks: number
+          ip_hash: string
+          window_started_at: string
+        }
+        Insert: {
+          checks?: number
+          ip_hash: string
+          window_started_at?: string
+        }
+        Update: {
+          checks?: number
+          ip_hash?: string
+          window_started_at?: string
+        }
+        Relationships: []
+      }
       events: {
         Row: {
           action_type: string
@@ -406,6 +424,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      consume_demo_check: {
+        Args: { _ip_hash: string }
+        Returns: {
+          allowed: boolean
+          remaining: number
+          retry_after: number
+        }[]
+      }
       has_any_role: {
         Args: {
           _roles: Database["public"]["Enums"]["app_role"][]
