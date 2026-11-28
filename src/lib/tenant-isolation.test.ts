@@ -38,14 +38,14 @@ describe("every server write is org-scoped", () => {
     for (const h of handlers) expect(h).toContain("gate(context as Ctx, data.orgId,");
   });
   it("every admin read/update/delete on tenant tables filters by org_id", () => {
-    const tables = ["policies", "events", "receipts", "agent_keys", "org_memberships", "agent_scopes"];
+    const tables = ["policies", "events", "receipts", "agent_keys", "org_memberships", "agent_scopes", "authenticity_checks"];
     for (const t of tables) {
       const re = new RegExp(`admin\\.from\\("${t}"\\)\\.(select|update|delete)\\([^;]*`, "g");
       for (const m of src.match(re) ?? []) expect(m, m).toMatch(/org_id/);
     }
   });
   it("every admin insert on tenant tables sets org_id", () => {
-    const re = /admin\.from\("(policies|events|receipts|agent_keys|audit_log|org_memberships|agent_scopes)"\)\.(insert|upsert)\(\{[^}]*/g;
+    const re = /admin\.from\("(policies|events|receipts|agent_keys|audit_log|org_memberships|agent_scopes|authenticity_checks)"\)\.(insert|upsert)\(\{[^}]*/g;
     const found = src.match(re) ?? [];
     expect(found.length).toBeGreaterThan(0);
     for (const m of found) expect(m, m).toMatch(/org_id/);
@@ -84,5 +84,16 @@ describe("every server write is org-scoped", () => {
     expect(handler).toContain("_org: data.orgId");
     expect(CAN.manageKeys(["viewer"])).toBe(false);
     expect(CAN.manageKeys(["engineer"])).toBe(false);
+  });
+  it("authenticity history is organization-gated, and the database test covers it", () => {
+    const save = src.split("export const saveAuthenticityCheck =")[1]?.split("export const ")[0];
+    expect(save).toContain(".middleware([requireSupabaseAuth])");
+    expect(save).toContain("gate(context as Ctx, data.orgId, CAN.runTasks)");
+    const list = src.split("export const listAuthenticityChecks =")[1]?.split("export const ")[0];
+    expect(list).toContain(".middleware([requireSupabaseAuth])");
+    expect(list).toContain('.eq("org_id", data.orgId)');
+    expect(CAN.runTasks(["viewer"])).toBe(false);
+    expect(CAN.runTasks(["engineer"])).toBe(true);
+    expect(readFileSync("tests/sql/tenant_isolation.sql", "utf8")).toContain("authenticity_checks");
   });
 });

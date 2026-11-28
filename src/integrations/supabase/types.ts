@@ -134,6 +134,53 @@ export type Database = {
           },
         ]
       }
+      authenticity_checks: {
+        Row: {
+          artifact_kind: string
+          created_at: string
+          created_by: string
+          facts: Json
+          file_name: string
+          findings: Json
+          id: string
+          org_id: string
+          score: number
+          verdict: string
+        }
+        Insert: {
+          artifact_kind: string
+          created_at?: string
+          created_by: string
+          facts?: Json
+          file_name: string
+          findings?: Json
+          id?: string
+          org_id: string
+          score: number
+          verdict: string
+        }
+        Update: {
+          artifact_kind?: string
+          created_at?: string
+          created_by?: string
+          facts?: Json
+          file_name?: string
+          findings?: Json
+          id?: string
+          org_id?: string
+          score?: number
+          verdict?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "authenticity_checks_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       demo_rate_limits: {
         Row: {
           checks: number

@@ -78,6 +78,20 @@
       "when": 1795841251301,
       "tag": "0010_kill_switch_json_check_records",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795843248217,
+      "tag": "0011_authenticity_checks_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795843259074,
+      "tag": "0012_authenticity_checks_policy_initplan",
+      "breakpoints": true
     }
   ]
 }

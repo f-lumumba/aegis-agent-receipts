@@ -12,12 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticityRouteImport } from './routes/authenticity'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as DocsRouteImport } from './routes/docs'
 import { Route as SecurityRouteImport } from './routes/security'
 import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedForensicsRouteImport } from './routes/_authenticated/forensics'
 import { Route as AuthenticatedLeadsRouteImport } from './routes/_authenticated/leads'
 import { Route as AuthenticatedPoliciesRouteImport } from './routes/_authenticated/policies'
 import { Route as AuthenticatedReceiptsRouteImport } from './routes/_authenticated/receipts'
@@ -38,6 +40,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticityRoute = AuthenticityRouteImport.update({
+  id: '/authenticity',
+  path: '/authenticity',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemoRoute = DemoRouteImport.update({
@@ -68,6 +75,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedForensicsRoute = AuthenticatedForensicsRouteImport.update({
+  id: '/forensics',
+  path: '/forensics',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedLeadsRoute = AuthenticatedLeadsRouteImport.update({
@@ -111,12 +123,14 @@ const ApiV1CheckRoute = ApiV1CheckRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/authenticity': typeof AuthenticityRoute
   '/demo': typeof DemoRoute
   '/docs': typeof DocsRoute
   '/security': typeof SecurityRoute
   '/verify': typeof VerifyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/forensics': typeof AuthenticatedForensicsRoute
   '/leads': typeof AuthenticatedLeadsRoute
   '/policies': typeof AuthenticatedPoliciesRoute
   '/receipts': typeof AuthenticatedReceiptsRoute
@@ -128,12 +142,14 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/authenticity': typeof AuthenticityRoute
   '/demo': typeof DemoRoute
   '/docs': typeof DocsRoute
   '/security': typeof SecurityRoute
   '/verify': typeof VerifyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/forensics': typeof AuthenticatedForensicsRoute
   '/leads': typeof AuthenticatedLeadsRoute
   '/policies': typeof AuthenticatedPoliciesRoute
   '/receipts': typeof AuthenticatedReceiptsRoute
@@ -147,12 +163,14 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/authenticity': typeof AuthenticityRoute
   '/demo': typeof DemoRoute
   '/docs': typeof DocsRoute
   '/security': typeof SecurityRoute
   '/verify': typeof VerifyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/forensics': typeof AuthenticatedForensicsRoute
   '/_authenticated/leads': typeof AuthenticatedLeadsRoute
   '/_authenticated/policies': typeof AuthenticatedPoliciesRoute
   '/_authenticated/receipts': typeof AuthenticatedReceiptsRoute
@@ -166,12 +184,14 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/authenticity'
     | '/demo'
     | '/docs'
     | '/security'
     | '/verify'
     | '/admin'
     | '/dashboard'
+    | '/forensics'
     | '/leads'
     | '/policies'
     | '/receipts'
@@ -183,12 +203,14 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/authenticity'
     | '/demo'
     | '/docs'
     | '/security'
     | '/verify'
     | '/admin'
     | '/dashboard'
+    | '/forensics'
     | '/leads'
     | '/policies'
     | '/receipts'
@@ -201,12 +223,14 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/authenticity'
     | '/demo'
     | '/docs'
     | '/security'
     | '/verify'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
+    | '/_authenticated/forensics'
     | '/_authenticated/leads'
     | '/_authenticated/policies'
     | '/_authenticated/receipts'
@@ -220,6 +244,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  AuthenticityRoute: typeof AuthenticityRoute
   DemoRoute: typeof DemoRoute
   DocsRoute: typeof DocsRoute
   SecurityRoute: typeof SecurityRoute
@@ -248,6 +273,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/authenticity': {
+      id: '/authenticity'
+      path: '/authenticity'
+      fullPath: '/authenticity'
+      preLoaderRoute: typeof AuthenticityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demo': {
@@ -290,6 +322,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/forensics': {
+      id: '/_authenticated/forensics'
+      path: '/forensics'
+      fullPath: '/forensics'
+      preLoaderRoute: typeof AuthenticatedForensicsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/leads': {
@@ -347,6 +386,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedForensicsRoute: typeof AuthenticatedForensicsRoute
   AuthenticatedLeadsRoute: typeof AuthenticatedLeadsRoute
   AuthenticatedPoliciesRoute: typeof AuthenticatedPoliciesRoute
   AuthenticatedReceiptsRoute: typeof AuthenticatedReceiptsRoute
@@ -358,6 +398,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedForensicsRoute: AuthenticatedForensicsRoute,
   AuthenticatedLeadsRoute: AuthenticatedLeadsRoute,
   AuthenticatedPoliciesRoute: AuthenticatedPoliciesRoute,
   AuthenticatedReceiptsRoute: AuthenticatedReceiptsRoute,
@@ -373,6 +414,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  AuthenticityRoute: AuthenticityRoute,
   DemoRoute: DemoRoute,
   DocsRoute: DocsRoute,
   SecurityRoute: SecurityRoute,

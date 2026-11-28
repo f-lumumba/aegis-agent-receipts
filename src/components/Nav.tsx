@@ -5,10 +5,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { OrgSwitcher } from "@/components/OrgSwitcher";
 import { Button } from "@/components/ui/button";
 
-const pub = [{ to: "/", label: "Overview" }, { to: "/docs", label: "API" }, { to: "/verify", label: "Verify" }, { to: "/security", label: "Security" }] as const;
+const pub = [{ to: "/", label: "Overview" }, { to: "/docs", label: "API" }, { to: "/verify", label: "Verify" }, { to: "/authenticity", label: "Authenticity" }, { to: "/security", label: "Security" }] as const;
 const app = [
   { to: "/dashboard", label: "Telemetry" }, { to: "/sandbox", label: "Sandbox" }, { to: "/receipts", label: "Receipts" },
-  { to: "/policies", label: "Policies" }, { to: "/admin", label: "Admin" }, { to: "/leads", label: "Leads" },
+  { to: "/policies", label: "Policies" }, { to: "/forensics", label: "Forensics" }, { to: "/admin", label: "Admin" }, { to: "/leads", label: "Leads" },
 ] as const;
 const pill = "whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground";
 const active = { className: "bg-primary text-primary-foreground hover:text-primary-foreground" };

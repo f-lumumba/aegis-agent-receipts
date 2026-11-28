@@ -118,7 +118,7 @@ function DemoPage() {
         </Panel>
         </div>
       </div>
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border py-6"><p className="text-lg font-bold">Your agents. Your policies.</p><Button asChild className="rounded-full font-mono"><Link to="/auth" search={{ redirect: "/sandbox", mode: "up" }}>Sign up free<ArrowRight /></Link></Button></div>
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border py-6"><p className="text-lg font-bold">Your agents. Your policies.</p><div className="flex flex-wrap gap-2"><Button asChild variant="outline" className="rounded-full font-mono"><Link to="/authenticity">Check a document</Link></Button><Button asChild className="rounded-full font-mono"><Link to="/auth" search={{ redirect: "/sandbox", mode: "up" }}>Sign up free<ArrowRight /></Link></Button></div></div>
     </main>
   );
 }

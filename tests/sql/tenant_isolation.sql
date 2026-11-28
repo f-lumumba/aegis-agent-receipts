@@ -30,6 +30,9 @@ insert into public.agent_keys (org_id, agent_id, key_prefix, key_hash)
   select org_b, 'agt_sandbox_01', 'ak_live_b', 'h' from t_ctx;
 insert into public.audit_log (org_id, actor_email, action, detail)
   select org_b, 'tenant-b@isolation.test', 'test', 'b-secret' from t_ctx;
+insert into public.authenticity_checks (org_id, created_by, file_name, artifact_kind, score, verdict, findings, facts)
+  select org_b, '22222222-2222-2222-2222-222222222222', 'b-invoice.pdf', 'pdf', 80, 'forged',
+         '[{"id":"pdf.editor","label":"Editing software recorded","severity":"high","weight":22,"detail":"x"}]', '[]' from t_ctx;
 
 -- Act as tenant A's admin with a two-step-verified session.
 set local role authenticated;
@@ -45,7 +48,7 @@ begin
   if n = 0 then raise exception 'FAIL: tenant A cannot see its own events (test would be vacuous)'; end if;
 
   -- READ isolation on every tenant-scoped table
-  foreach t in array array['policies','events','receipts','agent_keys','audit_log','org_memberships','agent_scopes'] loop
+  foreach t in array array['policies','events','receipts','agent_keys','audit_log','org_memberships','agent_scopes','authenticity_checks'] loop
     execute format('select count(*) from public.%I where org_id = $1', t) into n using b;
     if n <> 0 then raise exception 'FAIL: tenant A read % row(s) from org B in %', n, t; end if;
   end loop;
@@ -88,7 +91,7 @@ begin
   if n <> 0 then raise exception 'FAIL: tenant A can read tenant B profile'; end if;
 
   -- WRITE isolation: insert into org B must be rejected
-  foreach t in array array['policies','events','receipts','agent_keys','audit_log','org_memberships','agent_scopes'] loop
+  foreach t in array array['policies','events','receipts','agent_keys','audit_log','org_memberships','agent_scopes','authenticity_checks'] loop
     begin
       case t
         when 'policies' then insert into public.policies (org_id, name, rule) values (b, 'evil', '{}');
@@ -98,6 +101,7 @@ begin
         when 'agent_scopes' then insert into public.agent_scopes (org_id, agent_id, scope) values (b, 'agt_sandbox_01', '{}');
         when 'audit_log' then insert into public.audit_log (org_id, action, detail) values (b, 'forged', 'x');
         when 'org_memberships' then insert into public.org_memberships (org_id, user_id, role) values (b, auth.uid(), 'admin');
+        when 'authenticity_checks' then insert into public.authenticity_checks (org_id, created_by, file_name, artifact_kind, score, verdict) values (b, auth.uid(), 'evil.pdf', 'pdf', 90, 'forged');
       end case;
       raise exception 'FAIL: tenant A inserted into org B in %', t;
     exception when insufficient_privilege then null; -- expected: RLS / privilege denial
@@ -110,7 +114,7 @@ begin
   end;
 
   -- UPDATE / DELETE isolation: must affect zero rows or be denied
-  foreach t in array array['policies','events','receipts','agent_keys','audit_log','org_memberships','agent_scopes'] loop
+  foreach t in array array['policies','events','receipts','agent_keys','audit_log','org_memberships','agent_scopes','authenticity_checks'] loop
     begin
       execute format('with u as (update public.%I set org_id = org_id where org_id = $1 returning 1) select count(*) from u', t) into n using b;
       if n <> 0 then raise exception 'FAIL: tenant A updated % row(s) of org B in %', n, t; end if;
@@ -129,7 +133,7 @@ select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-1111111
 do $$
 declare n int; t text;
 begin
-  foreach t in array array['policies','events','receipts','agent_keys','audit_log','agent_scopes'] loop
+  foreach t in array array['policies','events','receipts','agent_keys','audit_log','agent_scopes','authenticity_checks'] loop
     execute format('select count(*) from public.%I', t) into n;
     if n <> 0 then raise exception 'FAIL: aal1 session read % row(s) from %', n, t; end if;
   end loop;
@@ -146,6 +150,8 @@ begin
   if n <> 0 then raise exception 'FAIL: forged policy exists'; end if;
   select count(*) into n from public.agent_scopes where org_id = b;
   if n <> 5 then raise exception 'FAIL: organization agent scopes changed (% rows)', n; end if;
+  select count(*) into n from public.authenticity_checks where org_id = b;
+  if n <> 1 then raise exception 'FAIL: organization authenticity checks changed (% rows)', n; end if;
 end $$;
 
 select 'TENANT ISOLATION: ALL CHECKS PASSED' as result;

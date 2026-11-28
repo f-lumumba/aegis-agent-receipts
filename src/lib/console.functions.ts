@@ -447,3 +447,45 @@ export const draftRule = createServerFn({ method: "POST" })
     const name = typeof j.name === "string" && j.name.trim() ? j.name.trim().slice(0, 120) : describeRule(rule);
     return { rule, name };
   });
+
+const ARTIFACT_KINDS = ["pdf", "jpeg", "png", "gif", "webp", "email", "receipt", "text", "unknown"];
+const VERDICTS = ["genuine", "review", "forged"];
+
+/** Records an authenticity verdict the team ran, in that organization's history. */
+export const saveAuthenticityCheck = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { orgId: string; fileName: string; kind: string; score: number; verdict: string; findings: unknown; facts: unknown }) => {
+    const orgId = orgOf(i);
+    const fileName = typeof i?.fileName === "string" ? i.fileName.trim().slice(0, 200) : "";
+    if (!fileName) throw new Error("Missing artifact name");
+    if (!ARTIFACT_KINDS.includes(i?.kind)) throw new Error("Unknown artifact kind");
+    if (!VERDICTS.includes(i?.verdict)) throw new Error("Unknown verdict");
+    const score = typeof i?.score === "number" && isFinite(i.score) ? Math.max(0, Math.min(100, Math.round(i.score))) : NaN;
+    if (!isFinite(score)) throw new Error("Invalid score");
+    const findings = Array.isArray(i?.findings) ? i.findings.slice(0, 60) : [];
+    const facts = Array.isArray(i?.facts) ? i.facts.slice(0, 40) : [];
+    return { orgId, fileName, kind: i.kind, score, verdict: i.verdict, findings, facts };
+  })
+  .handler(async ({ data, context }) => {
+    const { admin, email } = await gate(context as Ctx, data.orgId, CAN.runTasks);
+    const { error } = await admin.from("authenticity_checks").insert({
+      org_id: data.orgId, created_by: context.userId, file_name: data.fileName, artifact_kind: data.kind,
+      score: data.score, verdict: data.verdict, findings: data.findings, facts: data.facts,
+    });
+    if (error) throw new Error("Could not save the check");
+    await audit(admin, data.orgId, context.userId, email, "authenticity.checked", `${data.fileName} → ${data.verdict} (${data.score})`);
+    return { ok: true };
+  });
+
+/** Recent authenticity checks for this organization only. */
+export const listAuthenticityChecks = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { orgId: string }) => ({ orgId: orgOf(i) }))
+  .handler(async ({ data, context }) => {
+    const { admin } = await gate(context as Ctx, data.orgId, () => true);
+    const { data: rows, error } = await admin.from("authenticity_checks")
+      .select("id,file_name,artifact_kind,score,verdict,findings,created_at").eq("org_id", data.orgId)
+      .order("created_at", { ascending: false }).limit(50);
+    if (error) throw new Error("Could not load history");
+    return rows ?? [];
+  });

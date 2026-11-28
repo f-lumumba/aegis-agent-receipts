@@ -42,6 +42,7 @@ function Landing() {
             <Button asChild className="h-auto rounded-full px-5 py-2.5 font-mono"><Link to="/demo">Try Live Demo →</Link></Button>
             <Link to="/auth" search={{ redirect: "/sandbox" }} className="rounded-full bg-primary px-5 py-2.5 font-mono text-sm font-bold text-primary-foreground glow">Start free →</Link>
             <button onClick={() => setDemo(true)} className="rounded-full border border-border px-5 py-2.5 font-mono text-sm">Book a demo</button>
+            <Link to="/authenticity" className="rounded-full border border-border px-5 py-2.5 font-mono text-sm">Check a document →</Link>
           </div>
         </div>
         <Panel title="agent.ts" right={<span className="font-mono text-[10px] text-accent">● 3 lines</span>}>

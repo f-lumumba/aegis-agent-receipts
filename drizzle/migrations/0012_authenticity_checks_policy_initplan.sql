@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS "Organization members read authenticity checks" ON public.authenticity_checks;
+CREATE POLICY "Organization members read authenticity checks" ON public.authenticity_checks FOR SELECT TO authenticated USING (public.is_aal2() AND public.is_org_member(org_id, (select auth.uid())));
