@@ -36,6 +36,13 @@
       "when": 1795839156361,
       "tag": "0004_fix_demo_counter_timestamp",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795839813151,
+      "tag": "0005_widen_lead_field_checks_for_encrypted_columns",
+      "breakpoints": true
     }
   ]
 }

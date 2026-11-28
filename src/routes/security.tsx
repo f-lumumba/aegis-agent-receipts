@@ -24,6 +24,18 @@ function Security() {
           <p className="break-all rounded border border-accent/40 bg-background p-3 font-mono text-sm text-accent">{publicKey}</p>
           <p className="mt-2 font-mono text-xs text-muted-foreground">Receipt hash = SHA-256 over canonical JSON body (sorted keys). Signature = Ed25519(hash). Each body carries the previous receipt's hash, forming a tamper-evident chain. The private seed lives only in server environment secrets.</p>
         </Panel>
+        <Panel title="Encryption" className="lg:col-span-2">
+          <ul className="space-y-2 font-mono text-xs">
+            {[
+              ["Data encrypted at rest with AES-256", "Database storage is AES-256 encrypted, and sensitive columns are encrypted field by field before the row is written, so the stored row holds ciphertext only."],
+              ["In transit with TLS 1.2+", "Sessions below TLS 1.2 are refused, plaintext public traffic is redirected to HTTPS, and every response pins HTTP Strict Transport Security for one year with includeSubDomains."],
+              ["Sensitive secrets encrypted at the field level", "Each secret is sealed with AES-256-GCM and bound to its tenant, table, row and field, so ciphertext cannot be copied between rows or columns and tampering fails the authentication tag."],
+              ["Encryption keys stored separately from data", "Keys live only in the server secret manager. The database stores a key identifier and ciphertext, never the key, and no key material is sent to the browser."],
+            ].map(([t, d]) => (
+              <li key={t}><span className="text-accent">✓</span> <b className="text-foreground">{t}</b> — <span className="text-muted-foreground">{d}</span></li>
+            ))}
+          </ul>
+        </Panel>
         <Panel title="Access roles">
           <table className="w-full font-mono text-xs">
             <thead className="text-muted-foreground"><tr><th className="text-left">Capability</th><th>Admin</th><th>Engineer</th><th>Viewer</th></tr></thead>

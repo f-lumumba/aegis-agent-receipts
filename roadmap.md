@@ -9,3 +9,6 @@
 
 - [x] Server-only AES-256-GCM sensitive-field encryption and secret-store encryption key (no existing recoverable database secrets to migrate)
 - [x] Verify encryption, tamper rejection, field binding, and no plaintext logging
+- [x] TLS 1.2+ floor, HTTPS redirect and hardening headers through request middleware
+- [x] Demo-request contact fields encrypted at rest and decrypted only for platform admins
+- [ ] Leads admin read-back in the UI not exercised — sandbox test accounts cannot enroll a two-step factor
