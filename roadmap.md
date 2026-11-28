@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Live demo result visibility: tablet side-by-side layout and automatic phone result visibility; browser verified at 872px/390px with four valid receipt checks, no errors or overflow; eight demo tests passed
 - [x] Pre-policy injection scan, Possible injection risk and highlighted evidence; 118 tests passed and public demo receipt/mobile flow verified
 - [ ] Injection evidence in authenticated screens — blocked: temporary test-account two-step enrollment limitation
 - [x] Approval deadlines/settings, default denial, reviewer identity/time/reason and API status polling; live waiting/expiry/reviewer audit verified

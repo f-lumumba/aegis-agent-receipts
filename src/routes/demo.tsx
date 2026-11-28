@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, CheckCircle2, Copy, Download, Play, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Panel, DecisionTag, RiskTag } from "@/components/kit";
@@ -36,6 +36,13 @@ function DemoPage() {
   const [copied, setCopied] = useState(false);
   const previous = useRef<Receipt | undefined>(undefined);
   const inFlight = useRef(false);
+  const consoleRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if ((busy || result || error) && window.matchMedia("(max-width: 767px)").matches) {
+      consoleRef.current?.scrollIntoView({ behavior: "instant", block: "start" });
+    }
+  }, [busy, result, error]);
 
   async function check(exampleId: string) {
     if (inFlight.current) return;
@@ -77,7 +84,7 @@ function DemoPage() {
         <h1 className="mt-1 text-3xl font-bold">AegisCore Live Demo</h1>
         <p className="mt-2 text-sm text-muted-foreground">Mock API + mock database only · no real systems · evaluation only · 10 checks/minute per network</p>
       </div>
-      <div className="grid items-start gap-4 lg:grid-cols-[1fr_1.3fr]">
+      <div className="grid items-start gap-4 md:grid-cols-[1fr_1.3fr]">
         <div className="min-w-0 space-y-4">
           <Panel title="Example agent actions">
             <div className="space-y-2">
@@ -93,6 +100,7 @@ function DemoPage() {
             <ul className="space-y-3 font-mono text-xs">{DEMO_POLICIES.map((policy) => <li key={policy.id} className="flex items-start gap-2"><CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-accent" /><span>{policy.name}</span></li>)}</ul>
           </Panel>
         </div>
+        <div ref={consoleRef} className="min-w-0 scroll-mt-40 md:scroll-mt-20">
         <Panel title="Verifier console" className="min-w-0" right={<span className="font-mono text-[10px] text-accent">{busy ? "● checking" : result ? "● complete" : "● ready"}</span>}>
           <div className="min-h-96 min-w-0 space-y-4" aria-live="polite" aria-busy={busy}>
             {error && <p role="alert" className="break-words border border-destructive/40 p-3 text-sm text-destructive">{error}</p>}
@@ -108,6 +116,7 @@ function DemoPage() {
             </>}
           </div>
         </Panel>
+        </div>
       </div>
       <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border py-6"><p className="text-lg font-bold">Your agents. Your policies.</p><Button asChild className="rounded-full font-mono"><Link to="/auth" search={{ redirect: "/sandbox", mode: "up" }}>Sign up free<ArrowRight /></Link></Button></div>
     </main>
