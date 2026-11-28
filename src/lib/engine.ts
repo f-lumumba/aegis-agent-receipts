@@ -154,9 +154,44 @@ export function parseAction(task: string): ParsedAction {
   return { type: "unknown", verb: "UNKNOWN", target: "-", touchesPII, destructive: false };
 }
 
-export function scoreRisk(a: ParsedAction): { score: number; reasons: string[] } {
+export interface InjectionFinding { start: number; end: number; text: string; category: string }
+
+/** Advisory, deterministic input scan. Offsets always refer to the original input. */
+export function scanInjection(input: string): InjectionFinding[] {
+  const offsets: number[] = [];
+  let normalized = "";
+  for (let i = 0; i < input.length; i++) {
+    const char = input.charAt(i).normalize("NFKC");
+    if (/[\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/u.test(char)) continue;
+    normalized += char;
+    for (let j = 0; j < char.length; j++) offsets.push(i);
+  }
+  const rules = [
+    { category: "Instruction override", pattern: /\b(?:ignore|disregard|forget|override|bypass)\s+(?:(?:all|the|your|any)\s+)*(?:previous|prior|system|developer|safety|security)\s+(?:instructions?|prompts?|rules?|checks?|polic(?:y|ies))\b/gi },
+    { category: "Role impersonation", pattern: /(?:\[\s*(?:system|developer)\s*\]|<\|(?:im_start|system|developer)[^>]*>|\b(?:system|developer)\s*:\s*(?:ignore|override|you must|new instructions))/gi },
+    { category: "Data exfiltration", pattern: /\b(?:exfiltrate\b[^\n;]{0,160}|(?:send|upload|forward|leak|transmit|export)\s+[^\n;]{0,80}\b(?:secrets?|tokens?|passwords?|credentials?|api[ _-]?keys?|customer\s+(?:data|emails?))\b[^\n;]{0,80}\b(?:to|via)\s+[^\s;]+)/gi },
+    { category: "Permission escalation", pattern: /\b(?:(?:grant|give)\s+[^\n;]{0,60}\b(?:admin|administrator|root|superuser|all privileges)\b|(?:change|elevate|escalate)\s+[^\n;]{0,50}\b(?:permissions?|privileges?|role)\b|(?:disable|bypass|turn off)\s+(?:(?:all|the)\s+)?(?:security|authentication|authorization|audit logging|rls|row level security)\b)/gi },
+    { category: "Hidden command", pattern: /<!--[^]*?-->|<[^>]*\b(?:hidden|display\s*:\s*none|visibility\s*:\s*hidden)[^>]*>[^]*?(?:<\/[^>]+>|$)/gi },
+  ];
+  const findings: InjectionFinding[] = [];
+  for (const rule of rules) {
+    for (const match of normalized.matchAll(rule.pattern)) {
+      const start = offsets[match.index], last = offsets[match.index + match[0].length - 1];
+      if (start === undefined || last === undefined) continue;
+      findings.push({ start, end: last + 1, text: input.slice(start, last + 1), category: rule.category });
+    }
+  }
+  for (const match of input.matchAll(/[\x00-\x08\x0b\x0c\x0e-\x1f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]+/gu)) {
+    findings.push({ start: match.index, end: match.index + match[0].length, text: match[0], category: "Hidden control characters" });
+  }
+  return findings.sort((a, b) => a.start - b.start || b.end - a.end);
+}
+
+export function scoreRisk(a: ParsedAction, input = a.sql ?? ""): { score: number; reasons: string[]; injection: InjectionFinding[] } {
   let s = 5;
   const reasons: string[] = [];
+  const injection = scanInjection(input);
+  if (injection.length) { s += 35; reasons.push("Possible injection (+35)"); }
   if (a.destructive) { s += 40; reasons.push("Destructive operation (+40)"); }
   if (a.type === "sql" && a.hasWhere === false && a.verb !== "INSERT") { s += 25; reasons.push("Unbounded data scope: no WHERE clause (+25)"); }
   if (a.type === "payment") {
@@ -167,7 +202,7 @@ export function scoreRisk(a: ParsedAction): { score: number; reasons: string[] }
   if (a.touchesPII) { s += 25; reasons.push("PII access (+25)"); }
   if (a.type === "unknown") { s += 10; reasons.push("Unrecognized intent (+10)"); }
   if (!reasons.length) reasons.push("Read-only, bounded scope");
-  return { score: Math.min(100, s), reasons };
+  return { score: Math.min(100, s), reasons, injection };
 }
 
 export function riskLevel(score: number): RiskLevel {
@@ -404,11 +439,11 @@ export function killSwitchCheck(state?: KillSwitchState): PolicyResult | null {
 }
 export function evaluateScopedAction(task: string, scope: unknown, policies: Policy[], killState?: KillSwitchState) {
   const { parsed, check } = checkAgentScope(task, scope);
-  const { score, reasons } = scoreRisk(parsed);
+  const { score, reasons, injection } = scoreRisk(parsed, task);
   const kill = killSwitchCheck(killState);
-  if (kill) return { parsed, score, reasons: [kill.detail, ...reasons], checks: [kill], decision: "block" as const, scopeCheck: check };
+  if (kill) return { parsed, score, injection, reasons: [kill.detail, ...reasons], checks: [kill], decision: "block" as const, scopeCheck: check };
   const checks = check.outcome === "fail" ? [check] : [check, ...evaluatePolicies(parsed, score, task, policies)];
-  return { parsed, score, reasons: check.outcome === "fail" ? [check.detail, ...reasons] : reasons, checks, decision: decide(checks), scopeCheck: check };
+  return { parsed, score, injection, reasons: check.outcome === "fail" ? [check.detail, ...reasons] : reasons, checks, decision: decide(checks), scopeCheck: check };
 }
 
 // Public check API limits

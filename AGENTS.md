@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Policy/risk logic lives in pure `src/lib/engine.ts` (tested); UI and server never duplicate rules — single source of truth.
+- Input injection detection and original-text evidence offsets belong to the shared engine; scan before risk-based policies so every evaluation uses the same advisory risk factor.
 - Agent scopes live independently of keys in org-scoped `agent_scopes`, default deny; the shared engine strictly parses every action and checks all targets before policies, and approvals recheck current scopes so key rotation or human review cannot bypass them.
 - Emergency switches live on organizations and agent scopes, independent of policies/keys; the shared engine checks them first, while database event locks recheck concurrent stops and the admin-only RPC atomically audits changes and denies pending requests.
 - Approval deadlines are immutable event timestamps enforced by database triggers and atomic org-scoped RPCs; reads/polls materialize expired denials without cron, and email/Slack links only open authenticated review forms so GETs cannot approve actions.

@@ -10,6 +10,7 @@ import { runDemo } from "@/lib/demo.functions";
 import { GENESIS, verifyReceipt, type Receipt } from "@/lib/receipt-core";
 import { riskLevel } from "@/lib/engine";
 import { getPublicKey } from "@/lib/receipts.functions";
+import { RiskFactors } from "@/components/RiskFactors";
 
 export const Route = createFileRoute("/demo")({
   head: () => ({ meta: [
@@ -92,12 +93,12 @@ function DemoPage() {
             <ul className="space-y-3 font-mono text-xs">{DEMO_POLICIES.map((policy) => <li key={policy.id} className="flex items-start gap-2"><CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-accent" /><span>{policy.name}</span></li>)}</ul>
           </Panel>
         </div>
-        <Panel title="Verifier console" right={<span className="font-mono text-[10px] text-accent">{busy ? "● checking" : result ? "● complete" : "● ready"}</span>}>
+        <Panel title="Verifier console" className="min-w-0" right={<span className="font-mono text-[10px] text-accent">{busy ? "● checking" : result ? "● complete" : "● ready"}</span>}>
           <div className="min-h-96 min-w-0 space-y-4" aria-live="polite" aria-busy={busy}>
             {error && <p role="alert" className="break-words border border-destructive/40 p-3 text-sm text-destructive">{error}</p>}
             {busy ? <p className="font-mono text-xs text-primary">$ checking simulated action<span className="caret">_</span></p> : !result ? <p className="font-mono text-xs text-muted-foreground">$ awaiting example action<span className="caret">_</span></p> : <>
               <div className="border-b border-border pb-3 font-mono text-xs"><p className="mb-2 text-primary">[1/4] Action parsing</p><p className="break-all">{result.example.task}</p><p className="mt-2 text-muted-foreground">type={result.parsed.type} · verb={result.parsed.verb} · target={result.parsed.target}</p></div>
-              <div className="border-b border-border pb-3"><p className="mb-2 font-mono text-xs text-primary">[2/4] Risk scoring</p><div className="flex items-center justify-between gap-3"><span className="text-3xl font-bold">{result.score}<span className="text-sm text-muted-foreground"> / 100</span></span><RiskTag level={riskLevel(result.score)} score={result.score} /></div><ul className="mt-2 space-y-1 font-mono text-xs text-muted-foreground">{result.reasons.map((reason) => <li key={reason}>↳ {reason}</li>)}</ul></div>
+              <div className="border-b border-border pb-3"><p className="mb-2 font-mono text-xs text-primary">[2/4] Input scan + risk scoring</p><div className="flex items-center justify-between gap-3"><span className="text-3xl font-bold">{result.score}<span className="text-sm text-muted-foreground"> / 100</span></span><RiskTag level={riskLevel(result.score)} score={result.score} /></div><RiskFactors reasons={result.reasons} input={result.example.task} injection={result.injection} /></div>
               <div className="border-b border-border pb-3 font-mono text-xs"><p className="mb-2 text-primary">[3/4] Policy verification</p><ul className="space-y-2">{result.checks.map((c) => <li key={c.policyId}><span className={c.outcome === "pass" ? "text-accent" : c.effect === "approval" ? "text-warning" : "text-destructive"}>{c.outcome === "pass" ? "PASS" : "MATCH"}</span> {c.name}<p className="mt-1 break-words text-muted-foreground">{c.detail}</p></li>)}</ul></div>
               <div className="font-mono text-xs"><p className="mb-2 text-primary">[4/4] Decision + signed receipt</p><DecisionTag d={result.decision} /><p className="mt-3 text-muted-foreground">{result.result}</p></div>
               <p className="font-mono text-[10px] text-muted-foreground">{result.remaining} checks remaining in this minute</p>

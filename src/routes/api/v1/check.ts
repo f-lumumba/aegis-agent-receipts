@@ -84,7 +84,7 @@ export const Route = createFileRoute("/api/v1/check")({
           checks: checks.map((c) => ({ name: c.name, outcome: c.outcome, detail: c.detail })), riskScore: score, decision, result,
         });
         const approvalAlert = decision === "approval" ? await recordApprovalAlert(admin, orgId, ev, new URL(request.url).origin) : null;
-        return json({ id: ev.id, agentId: k.agent_id, action: { type: parsed.type, verb: parsed.verb, target: parsed.target }, riskScore: score, riskLevel: riskLevel(score), decision, status: ev.status, approvalDeadline: ev.approval_deadline, approvalAlert, reasons, checks, scopeCheck, executed: false, latencyMs: Number(latency.toFixed(2)), receipt }, decision === "approval" ? 202 : 200);
+        return json({ id: ev.id, agentId: k.agent_id, action: { type: parsed.type, verb: parsed.verb, target: parsed.target }, riskScore: score, riskLevel: riskLevel(score), decision, status: ev.status, approvalDeadline: ev.approval_deadline, approvalAlert, reasons, injection: evaluation.injection, checks, scopeCheck, executed: false, latencyMs: Number(latency.toFixed(2)), receipt }, decision === "approval" ? 202 : 200);
       },
     },
   },

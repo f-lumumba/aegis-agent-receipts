@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useOrg, errMsg } from "@/hooks/use-console";
 import { getApproval, decideApproval } from "@/lib/console.functions";
-import { CAN, effectiveApprovalStatus } from "@/lib/engine";
+import { CAN, effectiveApprovalStatus, scanInjection } from "@/lib/engine";
+import { RiskFactors } from "@/components/RiskFactors";
 
 export const Route = createFileRoute("/_authenticated/approvals/$eventId")({
   validateSearch: (s: Record<string, unknown>) => ({ orgId: typeof s["orgId"] === "string" ? s["orgId"] : "", choice: s["choice"] === "approve" ? "approve" : s["choice"] === "deny" ? "deny" : "" }),
@@ -44,6 +45,7 @@ function ApprovalPage() {
       <div className="space-y-3 border-y border-border py-5 font-mono text-sm">
         <p className="text-primary">{event.agent_id} · risk {event.risk} · <DecisionTag d={status === "pending" ? "approval" : event.decision === "allow" ? "allow" : "denied"} /></p>
         <p className="break-words">{event.task}</p>
+        {Array.isArray(event.reasons) && event.reasons.includes("Possible injection (+35)") && <RiskFactors reasons={["Possible injection (+35)"]} input={event.task} injection={scanInjection(event.task)} />}
         <p className="text-muted-foreground">Deadline: {event.approval_deadline ? new Date(event.approval_deadline).toLocaleString() : "Expired"}</p>
         {status !== "pending" && <p>{event.reviewer_email ?? "system"} · {event.decided_at ? new Date(event.decided_at).toLocaleString() : "Deadline reached"} · {event.decision_reason ?? "Approval timeout — denied by default"}</p>}
       </div>

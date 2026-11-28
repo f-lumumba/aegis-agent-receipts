@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Pre-policy injection scan, Possible injection risk and highlighted evidence; 118 tests passed and public demo receipt/mobile flow verified
+- [ ] Injection evidence in authenticated screens — blocked: temporary test-account two-step enrollment limitation
 - [x] Approval deadlines/settings, default denial, reviewer identity/time/reason and API status polling; live waiting/expiry/reviewer audit verified
 - [x] Approval review links and Slack webhook placeholder payload with Approve/Deny buttons
 - [ ] Approval alert email delivery — blocked: user-owned sender domain must be configured before email templates can be scaffolded and sent

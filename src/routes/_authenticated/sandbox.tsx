@@ -11,6 +11,7 @@ import { useOrg, eventsQuery, errMsg } from "@/hooks/use-console";
 import type { Receipt } from "@/lib/receipt-core";
 import { Button } from "@/components/ui/button";
 import { ApprovalTimeoutSettings } from "@/components/ApprovalTimeoutSettings";
+import { RiskFactors } from "@/components/RiskFactors";
 
 export const Route = createFileRoute("/_authenticated/sandbox")({
   head: () => ({ meta: [
@@ -53,9 +54,9 @@ function Sandbox() {
       const a = r.parsed;
       push({ n: 1, label: "Action parsing", ms: r.timings.parseMs, body: <span>type=<b className="text-primary">{a.type}</b> verb=<b className="text-primary">{a.verb}</b> target=<b className="text-primary">{a.target}</b>{a.amount ? <> amount=<b className="text-primary">${a.amount.toLocaleString()}</b></> : null}</span> });
       await sleep(220);
-      push({ n: 2, label: "Risk scoring", ms: r.timings.riskMs, body: (
+      push({ n: 2, label: "Input scan + risk scoring", ms: r.timings.riskMs, body: (
         <div><div className="flex items-center gap-3"><span className="text-2xl font-bold">{r.score}</span><div className="h-2 flex-1 rounded bg-muted"><div className={`h-full rounded ${r.score >= 55 ? "bg-destructive" : r.score >= 25 ? "bg-warning" : "bg-accent"}`} style={{ width: `${r.score}%` }} /></div><span className="uppercase">{riskLevel(r.score)}</span></div>
-          <ul className="mt-2 text-muted-foreground">{r.reasons.map((x) => <li key={x}>↳ {x}</li>)}</ul></div>
+          <RiskFactors reasons={r.reasons} input={t} injection={r.injection} /></div>
       ) });
       await sleep(220);
       push({ n: 3, label: r.scopeCheck.outcome === "fail" ? "Agent scope — policies skipped" : "Agent scope → policy verification", ms: r.timings.policyMs, body: (
@@ -104,7 +105,7 @@ function Sandbox() {
             <div className="mt-4"><ApprovalTimeoutSettings /></div>
           </Panel>
         </div>
-        <Panel title="Verifier console" right={running ? <span className="font-mono text-[10px] text-accent">● streaming</span> : null}>
+        <Panel title="Verifier console" className="min-w-0" right={running ? <span className="font-mono text-[10px] text-accent">● streaming</span> : null}>
           <div className="min-h-[360px] space-y-3 font-mono text-xs">
             {steps.length === 0 && <p className="text-muted-foreground">$ awaiting task<span className="caret">_</span></p>}
             {steps.map((s) => (

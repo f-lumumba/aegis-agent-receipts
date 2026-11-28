@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Panel, Pill, DecisionTag, RiskTag, SimBadge, PageHead } from "@/components/kit";
 import { eventsQuery, useOrg } from "@/hooks/use-console";
-import { percentile, AGENT_IDS, type Decision, type RiskLevel } from "@/lib/engine";
+import { percentile, scanInjection, AGENT_IDS, type Decision, type RiskLevel } from "@/lib/engine";
+import { RiskFactors } from "@/components/RiskFactors";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [
@@ -80,6 +81,7 @@ function Dashboard() {
                 <span className="truncate">{(e as { source?: string }).source === "api" && <span className="mr-2 text-accent">[API]</span>}{e.task}{e.simulated && <span className="ml-2 text-warning">[sim]</span>}</span>
                 <span className="hidden md:block"><RiskTag level={e.risk_level as RiskLevel} score={e.risk} /></span>
                 <DecisionTag d={e.status === "denied" ? "denied" : e.status === "pending" ? "approval" : (e.decision as Decision)} />
+                {Array.isArray(e.reasons) && e.reasons.includes("Possible injection (+35)") && <div className="col-span-full min-w-0"><RiskFactors reasons={["Possible injection (+35)"]} input={e.task} injection={scanInjection(e.task)} /></div>}
               </div>
             ))}
             {!isLoading && feed.length === 0 && <p className="py-6 text-center text-muted-foreground">No events match. Run a task in the Sandbox.</p>}

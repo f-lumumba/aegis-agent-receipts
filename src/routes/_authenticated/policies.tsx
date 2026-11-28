@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Panel, Pill, PageHead, DecisionTag } from "@/components/kit";
 import { RoleNote } from "@/components/RoleNote";
+import { RiskFactors } from "@/components/RiskFactors";
 import { policiesQuery, useOrg, errMsg } from "@/hooks/use-console";
 import { createPolicy, updatePolicy, draftRule } from "@/lib/console.functions";
 import {
@@ -40,7 +41,7 @@ function fromRule(r: NonNullable<ReturnType<typeof validateCustomRule>>, name: s
 }
 function evalOne(p: Policy, sample: string) {
   const a = parseAction(sample);
-  return evaluatePolicies(a, scoreRisk(a).score, sample, [{ ...p, enabled: true }])[0]!;
+  return evaluatePolicies(a, scoreRisk(a, sample).score, sample, [{ ...p, enabled: true }])[0];
 }
 
 function Policies() {
@@ -76,7 +77,7 @@ function Policies() {
     try { await update({ data: { orgId: orgId!, id, op: o } }); await refresh(); } catch (e) { toast.error(errMsg(e)); }
   }
   const a = parseAction(test);
-  const { score } = scoreRisk(a);
+  const { score, reasons, injection } = scoreRisk(a, test);
   const results = evaluatePolicies(a, score, test, policies);
   const draftResult = rule ? evalOne({ id: "draft", name: "Draft", enabled: true, rule }, test) : null;
   const condMeta = RULE_CONDITIONS.find((c) => c.id === d.cond)!;
@@ -142,6 +143,7 @@ function Policies() {
           <div className="mt-2 flex flex-wrap gap-1.5">{SAMPLES.map((s) => <Pill key={s} active={test === s} onClick={() => setTest(s)}>{s}</Pill>)}</div>
           <div className="mt-4 font-mono text-xs">
             <p>parsed <b>{a.type}</b> {a.verb} · risk <b className="text-primary">{score}</b> → <DecisionTag d={decide(results)} /></p>
+            {injection.length > 0 && <RiskFactors reasons={reasons} input={test} injection={injection} />}
             <ul className="mt-3 space-y-1">{results.map((r) => <li key={r.policyId}><span className={r.outcome === "pass" ? "text-accent" : "text-destructive"}>{r.outcome.toUpperCase()}</span> {r.name} <span className="text-muted-foreground">· {r.detail}</span></li>)}</ul>
             <p className="mt-4 text-[10px] text-muted-foreground">Same engine the live sandbox runs on the server.</p>
           </div>

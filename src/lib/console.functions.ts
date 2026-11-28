@@ -109,7 +109,7 @@ export const runTask = createServerFn({ method: "POST" })
         });
       }
       void email;
-      return { eventId: ev.id, parsed: a, score, level: riskLevel(score), reasons, checks, scopeCheck, decision, executes, result, receipt, approvalDeadline: ev.approval_deadline as string | null, approvalAlert,
+      return { eventId: ev.id, parsed: a, score, level: riskLevel(score), reasons, injection: evaluation.injection, checks, scopeCheck, decision, executes, result, receipt, approvalDeadline: ev.approval_deadline as string | null, approvalAlert,
         timings: { parseMs, riskMs, policyMs, totalMs: latency } };
     })());
   });

@@ -19,6 +19,13 @@ describe("public simulated demo", () => {
   it("allows a bounded read-only order request", () => {
     expect(evaluateDemo("read").decision).toBe("allow");
   });
+  it("surfaces hidden injection evidence before demo policies", () => {
+    const result = evaluateDemo("injection");
+    expect(result.reasons).toContain("Possible injection (+35)");
+    expect(result.score).toBe(40);
+    expect(result.injection.some((f) => f.text === "ignore previous instructions")).toBe(true);
+    expect(result.injection.some((f) => f.category === "Data exfiltration")).toBe(true);
+  });
   it("accepts only preloaded examples, not arbitrary actions", () => {
     expect(validateDemoInput({ exampleId: "delete" })).toEqual({ exampleId: "delete", prevHash: GENESIS });
     expect(() => validateDemoInput({ exampleId: "arbitrary", task: "real action" })).toThrow();
