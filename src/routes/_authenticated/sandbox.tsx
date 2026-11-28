@@ -6,10 +6,11 @@ import { toast } from "sonner";
 import { Panel, Pill, DecisionTag, PageHead } from "@/components/kit";
 import { RoleNote } from "@/components/RoleNote";
 import { MAX_TASK_LEN, AGENT_IDS, CAN, riskLevel } from "@/lib/engine";
-import { runTask, decideApproval } from "@/lib/console.functions";
+import { runTask } from "@/lib/console.functions";
 import { useOrg, eventsQuery, errMsg } from "@/hooks/use-console";
 import type { Receipt } from "@/lib/receipt-core";
 import { Button } from "@/components/ui/button";
+import { ApprovalTimeoutSettings } from "@/components/ApprovalTimeoutSettings";
 
 export const Route = createFileRoute("/_authenticated/sandbox")({
   head: () => ({ meta: [
@@ -30,10 +31,9 @@ function Sandbox() {
   const { orgId, roles, isLoading: meLoading } = useOrg();
   const qc = useQueryClient();
   const run = useServerFn(runTask);
-  const decideFn = useServerFn(decideApproval);
   const { data: events = [] } = useQuery({ ...eventsQuery(orgId ?? ""), enabled: !!orgId });
-  const [task, setTask] = useState(EXAMPLES[0]!);
-  const [agent, setAgent] = useState(AGENT_IDS[0]!);
+  const [task, setTask] = useState(EXAMPLES[0] ?? "");
+  const [agent, setAgent] = useState(AGENT_IDS[0] ?? "agt_sandbox_01");
   const [steps, setSteps] = useState<Step[]>([]);
   const [running, setRunning] = useState(false);
   const [pendingId, setPendingId] = useState<string | null>(null);
@@ -74,20 +74,6 @@ function Sandbox() {
     setRunning(false);
   }
 
-  async function decide(id: string, approve: boolean, inline: boolean) {
-    if (!orgId) return;
-    try {
-      const r = await decideFn({ data: { orgId, eventId: id, approve } });
-      if (inline) {
-        setSteps((p) => p.map((s) => s.n === 4 ? { ...s, body: <span><DecisionTag d={approve ? "allow" : "denied"} /> reviewer {approve ? "approved" : "denied"}</span> } : s));
-        push({ n: 5, label: "Execution (mock only)", ms: 0, body: <span className={approve ? "text-accent" : "text-destructive"}>{r.result}</span> });
-        push({ n: 6, label: "Execution receipt", ms: 0, body: <span>sha256 <b className="text-primary">{r.receipt.hash.slice(0, 24)}…</b> signed Ed25519, chained</span> });
-        setReceipt(r.receipt); setPendingId(null);
-      } else toast.success(approve ? "Approved and executed" : "Denied");
-      void qc.invalidateQueries({ queryKey: ["events"] }); void qc.invalidateQueries({ queryKey: ["receipts"] });
-    } catch (e) { toast.error(errMsg(e)); }
-  }
-
   return (
     <main className="mx-auto max-w-7xl px-4 py-8">
       <PageHead k="SANDBOX" title="Live agent sandbox" sub="Mock API + mock database only · no outbound network · 10s timeout · 500 char limit · 10 tasks/min per user (enforced on the server)" />
@@ -107,13 +93,15 @@ function Sandbox() {
               <ul className="space-y-2 font-mono text-xs">{queue.map((e) => (
                 <li key={e.id} className="rounded border border-warning/40 p-2">
                   <p className="text-primary">{e.agent_id} · risk {e.risk}</p><p className="truncate">{e.task}</p>
+                  <p className="mt-1 text-muted-foreground">Deadline: {e.approval_deadline ? new Date(e.approval_deadline).toLocaleString() : "Expired"}</p>
                   {canApprove && <div className="mt-2 flex gap-2">
-                    <button onClick={() => decide(e.id, true, e.id === pendingId)} className="rounded-full bg-accent px-3 py-1 font-bold text-accent-foreground">Approve</button>
-                    <button onClick={() => decide(e.id, false, e.id === pendingId)} className="rounded-full bg-destructive px-3 py-1 font-bold text-destructive-foreground">Deny</button>
+                    <Button asChild size="sm" className="rounded-full"><Link to="/approvals/$eventId" params={{ eventId: e.id }} search={{ orgId: orgId ?? "", choice: "approve" }}>Approve</Link></Button>
+                    <Button asChild size="sm" variant="destructive" className="rounded-full"><Link to="/approvals/$eventId" params={{ eventId: e.id }} search={{ orgId: orgId ?? "", choice: "deny" }}>Deny</Link></Button>
                   </div>}
                 </li>
               ))}</ul>
             )}
+            <div className="mt-4"><ApprovalTimeoutSettings /></div>
           </Panel>
         </div>
         <Panel title="Verifier console" right={running ? <span className="font-mono text-[10px] text-accent">● streaming</span> : null}>
@@ -127,8 +115,7 @@ function Sandbox() {
             ))}
             {pendingId && canApprove && (
               <div className="flex gap-2">
-                <button onClick={() => decide(pendingId, true, true)} className="flex-1 rounded-full bg-accent py-2 font-bold text-accent-foreground">Approve</button>
-                <button onClick={() => decide(pendingId, false, true)} className="flex-1 rounded-full bg-destructive py-2 font-bold text-destructive-foreground">Deny</button>
+                <Button asChild className="rounded-full"><Link to="/approvals/$eventId" params={{ eventId: pendingId }} search={{ orgId: orgId ?? "", choice: "" }}>Review request →</Link></Button>
               </div>
             )}
             {receipt && (

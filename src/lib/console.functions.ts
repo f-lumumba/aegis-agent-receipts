@@ -3,9 +3,11 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   checkAgentScope, evaluateScopedAction, validateAgentScope, riskLevel, mockExecute, parsePlainPolicy, validateCustomRule, describeRule,
   CAN, MAX_TASK_LEN, RATE_LIMIT_PER_MIN, AGENT_IDS, type Policy, type PolicyRule, type Role, type ParsedAction,
+  validateApprovalTimeout, validateReviewReason,
 } from "./engine";
 import { assertOrgAccess } from "./tenant-guard";
 import { sha256Hex, toHex, type ReceiptBody } from "./receipt-core";
+import { getRequest } from "@tanstack/react-start/server";
 
 type Ctx = { supabase: any; userId: string; claims: any };
 
@@ -85,10 +87,15 @@ export const runTask = createServerFn({ method: "POST" })
         org_id: data.orgId, user_id: context.userId, agent_id: data.agentId, task: data.task, action_type: a.type, parsed: a as any, risk: score,
         risk_level: riskLevel(score), reasons, checks: checks as any, decision, status: decision === "approval" ? "pending" : "done",
         latency_ms: Math.max(0.01, latency), violations, result,
-      }).select("id").single();
+      }).select("*").single();
       if (error) throw new Error("Could not record event");
 
       let receipt = null;
+      let approvalAlert = null;
+      if (decision === "approval") {
+        const { recordApprovalAlert } = await import("./approvals.server");
+        approvalAlert = await recordApprovalAlert(admin, data.orgId, ev, new URL(getRequest().url).origin);
+      }
       if (decision !== "approval") {
         receipt = await appendReceipt(admin, data.orgId, ev.id, {
           receiptId: `rcpt_${ev.id.slice(0, 12)}`, task: data.task, agentId: data.agentId,
@@ -96,37 +103,82 @@ export const runTask = createServerFn({ method: "POST" })
         });
       }
       void email;
-      return { eventId: ev.id, parsed: a, score, level: riskLevel(score), reasons, checks, scopeCheck, decision, executes, result, receipt,
+      return { eventId: ev.id, parsed: a, score, level: riskLevel(score), reasons, checks, scopeCheck, decision, executes, result, receipt, approvalDeadline: ev.approval_deadline as string | null, approvalAlert,
         timings: { parseMs, riskMs, policyMs, totalMs: latency } };
     })());
   });
 
 export const decideApproval = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: { orgId: string; eventId: string; approve: boolean }) => {
+  .inputValidator((i: { orgId: string; eventId: string; approve: boolean; reason: string }) => {
     const orgId = orgOf(i);
     if (typeof i?.eventId !== "string" || !/^[0-9a-f-]{36}$/.test(i.eventId)) throw new Error("Invalid event");
-    return { orgId, eventId: i.eventId, approve: i.approve === true };
+    const reason = validateReviewReason(i.reason);
+    if (!reason) throw new Error("Give a review reason (3–1000 characters)");
+    return { orgId, eventId: i.eventId, approve: i.approve === true, reason };
   })
   .handler(async ({ data, context }) => {
     const { admin, email } = await gate(context as Ctx, data.orgId, CAN.approve);
+    const { expireApprovals, approvalReceipt } = await import("./approvals.server");
+    await expireApprovals(admin, data.orgId, data.eventId);
     const { data: ev } = await admin.from("events").select("*").eq("id", data.eventId).eq("org_id", data.orgId).maybeSingle();
     if (!ev || ev.status !== "pending") throw new Error("Nothing pending for this action");
     if (data.approve) {
       const { data: agentScope, error } = await admin.from("agent_scopes").select("scope").eq("org_id", data.orgId).eq("agent_id", ev.agent_id).maybeSingle();
       if (error || checkAgentScope(ev.task, agentScope?.scope).check.outcome === "fail") throw new Error("Approval blocked: action is outside the agent's current scope");
     }
-    const result = data.approve ? mockExecute(ev.parsed as unknown as ParsedAction, rand()) : "not executed: denied by reviewer";
-    const status = data.approve ? "done" : "denied";
-    const { data: upd } = await admin.from("events").update({ status, result, decided_by: context.userId }).eq("id", ev.id).eq("org_id", data.orgId).eq("status", "pending").select("id");
-    if (!upd?.length) throw new Error("Already decided");
-    await audit(admin, data.orgId, context.userId, email, data.approve ? "approval.granted" : "approval.denied", `${ev.agent_id}: ${ev.task}`);
-    const receipt = await appendReceipt(admin, data.orgId, ev.id, {
-      receiptId: `rcpt_${ev.id.slice(0, 12)}`, task: ev.task, agentId: ev.agent_id,
-      checks: [...(ev.checks as any[]).map((c) => ({ name: c.name, outcome: c.outcome, detail: c.detail })), { name: "Human review", outcome: data.approve ? "pass" : "fail", detail: `reviewer=${email || context.userId}` }],
-      riskScore: ev.risk, decision: data.approve ? "approved" : "denied", result,
-    });
-    return { status, result, receipt };
+    const result = data.approve ? ev.source === "api" ? "not executed: evaluation only (API), human approved" : mockExecute(ev.parsed as unknown as ParsedAction, rand()) : "not executed: denied by reviewer";
+    const { data: updated, error } = await admin.rpc("resolve_approval", { _org: data.orgId, _event: data.eventId, _actor: context.userId, _email: email, _approve: data.approve, _reason: data.reason, _result: result });
+    const resolved = updated?.[0];
+    if (error || !resolved) throw new Error("Already decided or approval expired");
+    const receipt = await approvalReceipt(admin, data.orgId, resolved);
+    return { status: resolved.status, result: resolved.result, decision: resolved.decision, receipt };
+  });
+
+export const listEvents = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { orgId: string }) => ({ orgId: orgOf(i) }))
+  .handler(async ({ data, context }) => {
+    const { admin } = await gate(context as Ctx, data.orgId, (roles) => roles.length > 0);
+    const { expireApprovals } = await import("./approvals.server");
+    await expireApprovals(admin, data.orgId);
+    const { data: events, error } = await context.supabase.from("events").select("*").eq("org_id", data.orgId).order("created_at", { ascending: false }).limit(500);
+    if (error) throw new Error("Could not load events");
+    return events ?? [];
+  });
+
+export const getApproval = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { orgId: string; eventId: string }) => {
+    const orgId = orgOf(i);
+    if (!UUID.test(i.eventId)) throw new Error("Invalid request");
+    return { orgId, eventId: i.eventId };
+  })
+  .handler(async ({ data, context }) => {
+    const { admin } = await gate(context as Ctx, data.orgId, (roles) => roles.length > 0);
+    const { expireApprovals, approvalReceipt } = await import("./approvals.server");
+    await expireApprovals(admin, data.orgId, data.eventId);
+    const { data: event, error } = await context.supabase.from("events").select("*").eq("org_id", data.orgId).eq("id", data.eventId).maybeSingle();
+    if (error || !event || !event.approval_deadline) throw new Error("Approval request not found in this organization");
+    const receipt = event.status === "pending" ? null : await approvalReceipt(admin, data.orgId, event);
+    const { approvalLinks, slackApprovalPayload } = await import("./engine");
+    const links = approvalLinks(new URL(getRequest().url).origin, data.orgId, event.id);
+    return { event, receipt, slackPayload: slackApprovalPayload(event.agent_id, event.risk, event.approval_deadline, links) };
+  });
+
+export const saveApprovalTimeout = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { orgId: string; seconds: number }) => {
+    const seconds = validateApprovalTimeout(i.seconds);
+    if (seconds === null) throw new Error("Approval timeout must be 30–86400 whole seconds");
+    return { orgId: orgOf(i), seconds };
+  })
+  .handler(async ({ data, context }) => {
+    const { admin, email } = await gate(context as Ctx, data.orgId, CAN.manageTeam);
+    const { error } = await admin.from("organizations").update({ approval_timeout_seconds: data.seconds }).eq("id", data.orgId);
+    if (error) throw new Error("Could not save approval timeout");
+    await audit(admin, data.orgId, context.userId, email, "approval.timeout_changed", `${data.seconds} seconds; applies to new requests`);
+    return { ok: true };
   });
 
 export const createPolicy = createServerFn({ method: "POST" })

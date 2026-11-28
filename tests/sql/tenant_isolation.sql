@@ -51,6 +51,22 @@ begin
   end loop;
   select count(*) into n from public.organizations where id = b;
   if n <> 0 then raise exception 'FAIL: tenant A can read org B in organizations'; end if;
+  begin
+    update public.organizations set approval_timeout_seconds=30 where id=b;
+    get diagnostics n = row_count;
+    if n <> 0 then raise exception 'FAIL: tenant A changed org B approval settings'; end if;
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.expire_approvals(b,NULL);
+    raise exception 'FAIL: authenticated client invoked privileged approval expiry';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.resolve_approval(b,'33333333-3333-4333-8333-333333333333',auth.uid(),'forged',true,'forged reason','forged result');
+    raise exception 'FAIL: authenticated client invoked privileged approval resolution';
+  exception when insufficient_privilege then null;
+  end;
   select count(*) into n from public.profiles where id = '22222222-2222-2222-2222-222222222222';
   if n <> 0 then raise exception 'FAIL: tenant A can read tenant B profile'; end if;
 

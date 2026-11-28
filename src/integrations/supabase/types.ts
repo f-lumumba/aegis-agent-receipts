@@ -153,10 +153,13 @@ export type Database = {
         Row: {
           action_type: string
           agent_id: string
+          approval_deadline: string | null
           checks: Json
           created_at: string
+          decided_at: string | null
           decided_by: string | null
           decision: string
+          decision_reason: string | null
           id: string
           key_id: string | null
           latency_ms: number
@@ -164,6 +167,7 @@ export type Database = {
           parsed: Json
           reasons: Json
           result: string | null
+          reviewer_email: string | null
           risk: number
           risk_level: string
           simulated: boolean
@@ -176,10 +180,13 @@ export type Database = {
         Insert: {
           action_type: string
           agent_id: string
+          approval_deadline?: string | null
           checks?: Json
           created_at?: string
+          decided_at?: string | null
           decided_by?: string | null
           decision: string
+          decision_reason?: string | null
           id?: string
           key_id?: string | null
           latency_ms: number
@@ -187,6 +194,7 @@ export type Database = {
           parsed: Json
           reasons?: Json
           result?: string | null
+          reviewer_email?: string | null
           risk: number
           risk_level: string
           simulated?: boolean
@@ -199,10 +207,13 @@ export type Database = {
         Update: {
           action_type?: string
           agent_id?: string
+          approval_deadline?: string | null
           checks?: Json
           created_at?: string
+          decided_at?: string | null
           decided_by?: string | null
           decision?: string
+          decision_reason?: string | null
           id?: string
           key_id?: string | null
           latency_ms?: number
@@ -210,6 +221,7 @@ export type Database = {
           parsed?: Json
           reasons?: Json
           result?: string | null
+          reviewer_email?: string | null
           risk?: number
           risk_level?: string
           simulated?: boolean
@@ -296,18 +308,21 @@ export type Database = {
       }
       organizations: {
         Row: {
+          approval_timeout_seconds: number
           created_at: string
           created_by: string | null
           id: string
           name: string
         }
         Insert: {
+          approval_timeout_seconds?: number
           created_at?: string
           created_by?: string | null
           id?: string
           name: string
         }
         Update: {
+          approval_timeout_seconds?: number
           created_at?: string
           created_by?: string | null
           id?: string
@@ -461,6 +476,42 @@ export type Database = {
           retry_after: number
         }[]
       }
+      expire_approvals: {
+        Args: { _event?: string; _org: string }
+        Returns: {
+          action_type: string
+          agent_id: string
+          approval_deadline: string | null
+          checks: Json
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision: string
+          decision_reason: string | null
+          id: string
+          key_id: string | null
+          latency_ms: number
+          org_id: string | null
+          parsed: Json
+          reasons: Json
+          result: string | null
+          reviewer_email: string | null
+          risk: number
+          risk_level: string
+          simulated: boolean
+          source: string
+          status: string
+          task: string
+          user_id: string | null
+          violations: Json
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "events"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       has_any_role: {
         Args: {
           _roles: Database["public"]["Enums"]["app_role"][]
@@ -489,6 +540,50 @@ export type Database = {
       provision_org: {
         Args: { _name: string; _owner: string }
         Returns: string
+      }
+      resolve_approval: {
+        Args: {
+          _actor: string
+          _approve: boolean
+          _email: string
+          _event: string
+          _org: string
+          _reason: string
+          _result: string
+        }
+        Returns: {
+          action_type: string
+          agent_id: string
+          approval_deadline: string | null
+          checks: Json
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision: string
+          decision_reason: string | null
+          id: string
+          key_id: string | null
+          latency_ms: number
+          org_id: string | null
+          parsed: Json
+          reasons: Json
+          result: string | null
+          reviewer_email: string | null
+          risk: number
+          risk_level: string
+          simulated: boolean
+          source: string
+          status: string
+          task: string
+          user_id: string | null
+          violations: Json
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "events"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       shares_org: { Args: { _a: string; _b: string }; Returns: boolean }
     }

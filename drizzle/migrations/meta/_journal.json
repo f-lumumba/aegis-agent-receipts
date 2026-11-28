@@ -57,6 +57,13 @@
       "when": 1795840150016,
       "tag": "0007_optimize_agent_scope_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795840434435,
+      "tag": "0008_approval_deadlines_and_review_audit",
+      "breakpoints": true
     }
   ]
 }

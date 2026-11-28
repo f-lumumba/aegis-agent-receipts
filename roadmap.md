@@ -1,4 +1,9 @@
 # Roadmap
+- [x] Approval deadlines/settings, default denial, reviewer identity/time/reason and API status polling; live waiting/expiry/reviewer audit verified
+- [x] Approval review links and Slack webhook placeholder payload with Approve/Deny buttons
+- [ ] Approval alert email delivery — blocked: user-owned sender domain must be configured before email templates can be scaffolded and sent
+- [x] Approval security regression tests (101 tests passed)
+- [ ] Approval UI end-to-end verification — blocked: temporary test account cannot enroll a two-step factor
 - [x] Agent scopes: explicit action/API/table/file allow-lists and per-action USD spending ceiling (default deny)
 - [x] Enforce scopes before policies in API, sandbox and pending approvals; live API and signed-receipt verification passed
 - [x] Agent scope page, admin editing and tenant/security regression tests (89 tests passed)

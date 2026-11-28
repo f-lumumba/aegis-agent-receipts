@@ -2,7 +2,7 @@ import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useSyncExternalStore } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { getMe } from "@/lib/console.functions";
+import { getMe, listEvents } from "@/lib/console.functions";
 import type { Role } from "@/lib/engine";
 
 const KEY = "aegis.org";
@@ -30,9 +30,7 @@ export function useOrg() {
 export const eventsQuery = (orgId: string) => queryOptions({
   queryKey: ["events", orgId],
   queryFn: async () => {
-    const { data, error } = await supabase.from("events").select("*").eq("org_id", orgId).order("created_at", { ascending: false }).limit(500);
-    if (error) throw error;
-    return data;
+    return listEvents({ data: { orgId } });
   },
   refetchInterval: 4000,
 });

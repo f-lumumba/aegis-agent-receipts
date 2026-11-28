@@ -269,6 +269,37 @@ export const CAN = {
   manageTeam: (r: Role[]) => r.includes("admin"),
 };
 export const RATE_LIMIT_PER_MIN = 10;
+export const DEFAULT_APPROVAL_TIMEOUT_SECONDS = 300;
+export function validateApprovalTimeout(value: unknown): number | null {
+  return typeof value === "number" && Number.isInteger(value) && value >= 30 && value <= 86400 ? value : null;
+}
+export function validateReviewReason(value: unknown): string | null {
+  const reason = typeof value === "string" ? value.trim() : "";
+  return reason.length >= 3 && reason.length <= 1000 ? reason : null;
+}
+export function approvalExpired(deadline: string | null, now = Date.now()): boolean {
+  const timestamp = deadline ? Date.parse(deadline) : NaN;
+  return !Number.isFinite(timestamp) || timestamp <= now;
+}
+export function effectiveApprovalStatus(event: { status: string; approval_deadline: string | null }, now = Date.now()) {
+  return event.status === "pending" && approvalExpired(event.approval_deadline, now) ? "denied" : event.status;
+}
+export function approvalLinks(origin: string, orgId: string, eventId: string) {
+  const base = new URL(`/approvals/${encodeURIComponent(eventId)}`, origin);
+  base.searchParams.set("orgId", orgId);
+  const approve = new URL(base); approve.searchParams.set("choice", "approve");
+  const deny = new URL(base); deny.searchParams.set("choice", "deny");
+  return { review: base.href, approve: approve.href, deny: deny.href };
+}
+export function slackApprovalPayload(agentId: string, risk: number, deadline: string, links: ReturnType<typeof approvalLinks>) {
+  return { text: `AegisCore approval required · ${agentId} · risk ${risk} · deadline ${deadline}`, blocks: [
+    { type: "section", text: { type: "plain_text", text: `Approval required: ${agentId} · risk ${risk}\nDeadline: ${deadline}` } },
+    { type: "actions", elements: [
+      { type: "button", text: { type: "plain_text", text: "Approve" }, url: links.approve, action_id: "review_approve", style: "primary" },
+      { type: "button", text: { type: "plain_text", text: "Deny" }, url: links.deny, action_id: "review_deny", style: "danger" },
+    ] },
+  ] };
+}
 export const AGENT_IDS = ["agt_sandbox_01", "agt_billing_07", "agt_support_12", "agt_dataops_03", "agt_devops_21"];
 
 export const SCOPE_OPERATIONS = ["sql:SELECT", "sql:INSERT", "sql:UPDATE", "sql:DELETE", "payment:REFUND", "payment:PAY", "payment:TRANSFER", "payment:CHARGE", "api:GET", "api:POST", "api:PUT", "api:PATCH", "api:DELETE", "file:READ", "file:WRITE", "file:DELETE"] as const;

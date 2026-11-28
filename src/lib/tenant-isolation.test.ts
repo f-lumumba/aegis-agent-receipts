@@ -61,4 +61,16 @@ describe("every server write is org-scoped", () => {
     const api = readFileSync("src/routes/api/v1/check.ts", "utf8");
     expect(api).toMatch(/from\("agent_scopes"\)\.select\("scope"\)\.eq\("org_id", orgId\)\.eq\("agent_id", k.agent_id\)/);
   });
+  it("approval actions and settings use authenticated organization guards", () => {
+    for (const name of ["decideApproval", "getApproval", "saveApprovalTimeout", "listEvents"]) {
+      const handler = src.split(`export const ${name} =`)[1]?.split("export const ")[0];
+      expect(handler).toContain(".middleware([requireSupabaseAuth])");
+      expect(handler).toContain("gate(context as Ctx, data.orgId,");
+    }
+    expect(src).toContain('_org: data.orgId, _event: data.eventId, _actor: context.userId');
+  });
+  it("agent polling cannot read another key's request", () => {
+    const api = readFileSync("src/routes/api/v1/check.ts", "utf8");
+    expect(api).toContain('.eq("org_id", orgId).eq("key_id", k.id).eq("id", requestId)');
+  });
 });

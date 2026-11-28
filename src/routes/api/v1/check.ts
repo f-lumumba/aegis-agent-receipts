@@ -25,7 +25,9 @@ export const Route = createFileRoute("/api/v1/check")({
         let body: any;
         try { body = JSON.parse(raw); } catch { return fail(400, "invalid_json", "Body must be JSON"); }
         const action = typeof body?.action === "string" ? body.action.trim() : "";
-        if (!action || action.length > MAX_TASK_LEN) return fail(400, "invalid_action", `"action" must be a string of 1–${MAX_TASK_LEN} characters`);
+        const requestId = typeof body?.requestId === "string" ? body.requestId : null;
+        if (requestId && !/^[0-9a-f-]{36}$/.test(requestId)) return fail(400, "invalid_request", "Invalid approval request ID");
+        if (!requestId && (!action || action.length > MAX_TASK_LEN)) return fail(400, "invalid_action", `"action" must be a string of 1–${MAX_TASK_LEN} characters`);
 
         const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
         const { data: k } = await admin.from("agent_keys").select("id, org_id, agent_id, revoked_at, expires_at").eq("key_hash", await sha256Hex(key)).maybeSingle();
@@ -33,6 +35,16 @@ export const Route = createFileRoute("/api/v1/check")({
         const status = keyStatus(k);
         if (status !== "active") return fail(401, `key_${status}`, `This API key is ${status}`);
         const orgId = k.org_id;
+        const { expireApprovals, approvalReceipt, recordApprovalAlert } = await import("@/lib/approvals.server");
+        if (requestId) {
+          const { data: found } = await admin.from("events").select("id").eq("org_id", orgId).eq("key_id", k.id).eq("id", requestId).maybeSingle();
+          if (!found) return fail(404, "not_found", "Approval request not found for this key");
+          await expireApprovals(admin, orgId, requestId);
+          const { data: event } = await admin.from("events").select("*").eq("org_id", orgId).eq("key_id", k.id).eq("id", requestId).maybeSingle();
+          if (!event) return fail(404, "not_found", "Approval request not found");
+          const receipt = await approvalReceipt(admin, orgId, event);
+          return json({ id: event.id, decision: event.decision, status: event.status, approvalDeadline: event.approval_deadline, reviewer: event.reviewer_email, decidedAt: event.decided_at, reason: event.decision_reason, executed: false, receipt }, event.status === "pending" ? 202 : 200, { "Retry-After": "5" });
+        }
 
         const since = new Date(Date.now() - 60000).toISOString();
         const { count } = await admin.from("events").select("id", { count: "exact", head: true }).eq("org_id", orgId).eq("key_id", k.id).gte("created_at", since);
@@ -53,9 +65,9 @@ export const Route = createFileRoute("/api/v1/check")({
 
         const { data: ev, error } = await admin.from("events").insert({
           org_id: orgId, user_id: null, agent_id: k.agent_id, task: action, action_type: parsed.type, parsed: parsed as any, risk: score,
-          risk_level: riskLevel(score), reasons, checks: checks as any, decision, status: "done", latency_ms: latency,
+          risk_level: riskLevel(score), reasons, checks: checks as any, decision, status: decision === "approval" ? "pending" : "done", latency_ms: latency,
           violations: checks.filter((c) => c.outcome === "fail").map((c) => c.name), result, source: "api", key_id: k.id,
-        }).select("id").single();
+        }).select("*").single();
         if (error || !ev) return fail(500, "internal", "Could not record check");
         void admin.from("agent_keys").update({ last_used_at: new Date().toISOString() }).eq("id", k.id).eq("org_id", orgId).then(() => {});
 
@@ -64,7 +76,8 @@ export const Route = createFileRoute("/api/v1/check")({
           receiptId: `rcpt_${ev.id.slice(0, 12)}`, task: action, agentId: k.agent_id,
           checks: checks.map((c) => ({ name: c.name, outcome: c.outcome, detail: c.detail })), riskScore: score, decision, result,
         });
-        return json({ id: ev.id, agentId: k.agent_id, action: { type: parsed.type, verb: parsed.verb, target: parsed.target }, riskScore: score, riskLevel: riskLevel(score), decision, reasons, checks, scopeCheck, executed: false, latencyMs: Number(latency.toFixed(2)), receipt });
+        const approvalAlert = decision === "approval" ? await recordApprovalAlert(admin, orgId, ev, new URL(request.url).origin) : null;
+        return json({ id: ev.id, agentId: k.agent_id, action: { type: parsed.type, verb: parsed.verb, target: parsed.target }, riskScore: score, riskLevel: riskLevel(score), decision, status: ev.status, approvalDeadline: ev.approval_deadline, approvalAlert, reasons, checks, scopeCheck, executed: false, latencyMs: Number(latency.toFixed(2)), receipt }, decision === "approval" ? 202 : 200);
       },
     },
   },

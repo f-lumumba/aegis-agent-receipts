@@ -23,6 +23,7 @@ import { Route as AuthenticatedPoliciesRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedReceiptsRouteImport } from './routes/_authenticated/receipts'
 import { Route as AuthenticatedSandboxRouteImport } from './routes/_authenticated/sandbox'
 import { Route as AuthenticatedAgentsAgentIdRouteImport } from './routes/_authenticated/agents.$agentId'
+import { Route as AuthenticatedApprovalsEventIdRouteImport } from './routes/_authenticated/approvals.$eventId'
 import { Route as ApiV1CheckRouteImport } from './routes/api/v1/check'
 
 const IndexRoute = IndexRouteImport.update({
@@ -95,6 +96,12 @@ const AuthenticatedAgentsAgentIdRoute =
     path: '/agents/$agentId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedApprovalsEventIdRoute =
+  AuthenticatedApprovalsEventIdRouteImport.update({
+    id: '/approvals/$eventId',
+    path: '/approvals/$eventId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiV1CheckRoute = ApiV1CheckRouteImport.update({
   id: '/api/v1/check',
   path: '/api/v1/check',
@@ -115,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/receipts': typeof AuthenticatedReceiptsRoute
   '/sandbox': typeof AuthenticatedSandboxRoute
   '/agents/$agentId': typeof AuthenticatedAgentsAgentIdRoute
+  '/approvals/$eventId': typeof AuthenticatedApprovalsEventIdRoute
   '/api/v1/check': typeof ApiV1CheckRoute
 }
 export interface FileRoutesByTo {
@@ -131,6 +139,7 @@ export interface FileRoutesByTo {
   '/receipts': typeof AuthenticatedReceiptsRoute
   '/sandbox': typeof AuthenticatedSandboxRoute
   '/agents/$agentId': typeof AuthenticatedAgentsAgentIdRoute
+  '/approvals/$eventId': typeof AuthenticatedApprovalsEventIdRoute
   '/api/v1/check': typeof ApiV1CheckRoute
 }
 export interface FileRoutesById {
@@ -149,6 +158,7 @@ export interface FileRoutesById {
   '/_authenticated/receipts': typeof AuthenticatedReceiptsRoute
   '/_authenticated/sandbox': typeof AuthenticatedSandboxRoute
   '/_authenticated/agents/$agentId': typeof AuthenticatedAgentsAgentIdRoute
+  '/_authenticated/approvals/$eventId': typeof AuthenticatedApprovalsEventIdRoute
   '/api/v1/check': typeof ApiV1CheckRoute
 }
 export interface FileRouteTypes {
@@ -167,6 +177,7 @@ export interface FileRouteTypes {
     | '/receipts'
     | '/sandbox'
     | '/agents/$agentId'
+    | '/approvals/$eventId'
     | '/api/v1/check'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -183,6 +194,7 @@ export interface FileRouteTypes {
     | '/receipts'
     | '/sandbox'
     | '/agents/$agentId'
+    | '/approvals/$eventId'
     | '/api/v1/check'
   id:
     | '__root__'
@@ -200,6 +212,7 @@ export interface FileRouteTypes {
     | '/_authenticated/receipts'
     | '/_authenticated/sandbox'
     | '/_authenticated/agents/$agentId'
+    | '/_authenticated/approvals/$eventId'
     | '/api/v1/check'
   fileRoutesById: FileRoutesById
 }
@@ -314,6 +327,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAgentsAgentIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/approvals/$eventId': {
+      id: '/_authenticated/approvals/$eventId'
+      path: '/approvals/$eventId'
+      fullPath: '/approvals/$eventId'
+      preLoaderRoute: typeof AuthenticatedApprovalsEventIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/v1/check': {
       id: '/api/v1/check'
       path: '/api/v1/check'
@@ -332,6 +352,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedReceiptsRoute: typeof AuthenticatedReceiptsRoute
   AuthenticatedSandboxRoute: typeof AuthenticatedSandboxRoute
   AuthenticatedAgentsAgentIdRoute: typeof AuthenticatedAgentsAgentIdRoute
+  AuthenticatedApprovalsEventIdRoute: typeof AuthenticatedApprovalsEventIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -342,6 +363,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedReceiptsRoute: AuthenticatedReceiptsRoute,
   AuthenticatedSandboxRoute: AuthenticatedSandboxRoute,
   AuthenticatedAgentsAgentIdRoute: AuthenticatedAgentsAgentIdRoute,
+  AuthenticatedApprovalsEventIdRoute: AuthenticatedApprovalsEventIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
