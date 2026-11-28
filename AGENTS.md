@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Policy/risk logic lives in pure `src/lib/engine.ts` (tested); UI and server never duplicate rules — single source of truth.
+- Agent scopes live independently of keys in org-scoped `agent_scopes`, default deny; the shared engine strictly parses every action and checks all targets before policies, and approvals recheck current scopes so key rotation or human review cannot bypass them.
 - Receipts are signed only server-side (`receipts.functions.ts`) with an Ed25519 key derived from the `AEGIS_SIGNING_SEED` env secret; verification is client-side via `receipt-core.ts` so anyone can verify.
 - Multi-tenant: every data row carries `org_id`; roles live per org in `org_memberships` (`user_roles` is deprecated). All writes go through `src/lib/console.functions.ts`, whose `gate(ctx, orgId, check)` verifies aal2 + membership role in that org before using the admin client, and every admin query also filters by `org_id`. Client reads are RLS-scoped (`is_aal2()` + `is_org_member`) and must also filter by the selected org (`useOrg`).
 - New sign-ups and new orgs are provisioned by the `provision_org` SQL function (default policies + simulated events); receipt chains and agent keys are unique per org.

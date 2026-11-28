@@ -1,4 +1,9 @@
 # Roadmap
+- [x] Agent scopes: explicit action/API/table/file allow-lists and per-action USD spending ceiling (default deny)
+- [x] Enforce scopes before policies in API, sandbox and pending approvals; live API and signed-receipt verification passed
+- [x] Agent scope page, admin editing and tenant/security regression tests (89 tests passed)
+- [ ] Agent scope editor/sandbox UI verification — blocked: sandbox test-account two-step enrollment fails
+- [ ] Expanded SQL tenant-isolation execution — blocked: sandbox connection cannot assume authenticated role; rollback-only test updated, no test rows retained
 - [x] Agent API keys: name, expiry, rotate, revoke, last used, audit
 - [x] POST /api/v1/check + docs page + telemetry [API] tag
 - [x] Book a demo modal, Leads page, spam protection, rate limit

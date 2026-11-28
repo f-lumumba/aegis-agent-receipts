@@ -38,16 +38,27 @@ describe("every server write is org-scoped", () => {
     for (const h of handlers) expect(h).toContain("gate(context as Ctx, data.orgId,");
   });
   it("every admin read/update/delete on tenant tables filters by org_id", () => {
-    const tables = ["policies", "events", "receipts", "agent_keys", "org_memberships"];
+    const tables = ["policies", "events", "receipts", "agent_keys", "org_memberships", "agent_scopes"];
     for (const t of tables) {
       const re = new RegExp(`admin\\.from\\("${t}"\\)\\.(select|update|delete)\\([^;]*`, "g");
       for (const m of src.match(re) ?? []) expect(m, m).toMatch(/org_id/);
     }
   });
   it("every admin insert on tenant tables sets org_id", () => {
-    const re = /admin\.from\("(policies|events|receipts|agent_keys|audit_log|org_memberships)"\)\.(insert|upsert)\(\{[^}]*/g;
+    const re = /admin\.from\("(policies|events|receipts|agent_keys|audit_log|org_memberships|agent_scopes)"\)\.(insert|upsert)\(\{[^}]*/g;
     const found = src.match(re) ?? [];
     expect(found.length).toBeGreaterThan(0);
     for (const m of found) expect(m, m).toMatch(/org_id/);
+  });
+  it("scope updates require organization-admin access", () => {
+    const handler = src.split("export const saveAgentScope =")[1]?.split("/** Creates")[0];
+    expect(handler).toContain("gate(context as Ctx, data.orgId, CAN.manageKeys)");
+    expect(CAN.manageKeys(["engineer"])).toBe(false);
+    expect(CAN.manageKeys(["viewer"])).toBe(false);
+    expect(CAN.manageKeys(["admin"])).toBe(true);
+  });
+  it("API scope reads use the authenticated key's organization and agent", () => {
+    const api = readFileSync("src/routes/api/v1/check.ts", "utf8");
+    expect(api).toMatch(/from\("agent_scopes"\)\.select\("scope"\)\.eq\("org_id", orgId\)\.eq\("agent_id", k.agent_id\)/);
   });
 });

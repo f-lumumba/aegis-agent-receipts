@@ -38,6 +38,10 @@ function Docs() {
               <li><span className="text-accent">body</span> JSON {"{"} "action": string ≤ {MAX_TASK_LEN} chars {"}"}, max {API_MAX_BODY_BYTES} bytes</li>
               <li><span className="text-accent">rate</span> {API_RATE_PER_MIN} checks / minute / key → 429 + Retry-After</li>
               <li><span className="text-accent">policies</span> your organization's active rules</li>
+              <li><span className="text-accent">scope</span> agent action, API, table and file allow-lists are checked first; out-of-scope actions return block with a signed receipt, without running policies</li>
+              <li><span className="text-accent">spending</span> per-action USD limit; refunds require payment:REFUND and payments-api in the agent's scope</li>
+              <li><span className="text-accent">targets</span> exact HTTP endpoints and file paths, no wildcards; a single SQL statement with every referenced table allowed. CTEs and SQL function calls are rejected.</li>
+              <li><span className="text-accent">defaults</span> agents have no permissions until an admin saves their scope on the agent page</li>
               <li><span className="text-accent">receipt</span> every check is signed and chained; verify it on the Verify page</li>
               <li><span className="text-accent">telemetry</span> calls show in the live feed tagged [API]</li>
             </ul>

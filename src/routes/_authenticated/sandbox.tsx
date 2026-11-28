@@ -9,6 +9,7 @@ import { MAX_TASK_LEN, AGENT_IDS, CAN, riskLevel } from "@/lib/engine";
 import { runTask, decideApproval } from "@/lib/console.functions";
 import { useOrg, eventsQuery, errMsg } from "@/hooks/use-console";
 import type { Receipt } from "@/lib/receipt-core";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/sandbox")({
   head: () => ({ meta: [
@@ -57,7 +58,7 @@ function Sandbox() {
           <ul className="mt-2 text-muted-foreground">{r.reasons.map((x) => <li key={x}>↳ {x}</li>)}</ul></div>
       ) });
       await sleep(220);
-      push({ n: 3, label: "Policy verification", ms: r.timings.policyMs, body: (
+      push({ n: 3, label: r.scopeCheck.outcome === "fail" ? "Agent scope — policies skipped" : "Agent scope → policy verification", ms: r.timings.policyMs, body: (
         <ul>{r.checks.map((c) => <li key={c.policyId}><span className={c.outcome === "pass" ? "text-accent" : "text-destructive"}>{c.outcome === "pass" ? "PASS" : "FAIL"}</span> {c.name} <span className="text-muted-foreground">({c.detail})</span></li>)}</ul>
       ) });
       await sleep(220);
@@ -95,6 +96,7 @@ function Sandbox() {
           <Panel title="Agent task">
             {!meLoading && !canRun && <div className="mb-3"><RoleNote need="Engineer or Admin" /></div>}
             <div className="mb-3 flex flex-wrap gap-1.5">{AGENT_IDS.map((a) => <Pill key={a} active={agent === a} onClick={() => setAgent(a)}>{a}</Pill>)}</div>
+            <Button asChild variant="link" size="sm" className="mb-2 px-0 font-mono"><Link to="/agents/$agentId" params={{ agentId: agent }}>View agent scope →</Link></Button>
             <textarea value={task} maxLength={MAX_TASK_LEN} onChange={(e) => setTask(e.target.value)} rows={4} className="w-full resize-none rounded border border-input bg-background p-3 font-mono text-sm outline-none focus:border-primary" />
             <div className="mt-1 text-right font-mono text-[10px] text-muted-foreground">{task.length}/{MAX_TASK_LEN}</div>
             <div className="mt-2 flex flex-wrap gap-1.5">{EXAMPLES.map((e) => <Pill key={e} active={task === e} onClick={() => setTask(e)}>{e.length > 34 ? e.slice(0, 34) + "…" : e}</Pill>)}</div>

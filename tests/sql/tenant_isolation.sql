@@ -3,10 +3,20 @@
 \set ON_ERROR_STOP on
 begin;
 
--- Two real sign-ups: the signup trigger provisions one organization each.
-insert into auth.users (id, instance_id, aud, role, email, encrypted_password, created_at, updated_at)
-values ('11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'tenant-a@isolation.test', '', now(), now()),
-       ('22222222-2222-2222-2222-222222222222', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'tenant-b@isolation.test', '', now(), now());
+-- Simulated tenants use application-owned rows only; never modify managed auth tables.
+insert into public.organizations (id, name) values
+ ('11111111-1111-4111-8111-111111111111', 'Isolation A'),
+ ('22222222-2222-4222-8222-222222222222', 'Isolation B');
+insert into public.org_memberships (org_id, user_id, role) values
+ ('11111111-1111-4111-8111-111111111111', '11111111-1111-1111-1111-111111111111', 'admin'),
+ ('22222222-2222-4222-8222-222222222222', '22222222-2222-2222-2222-222222222222', 'admin');
+insert into public.policies (org_id, name, rule)
+ select o, 'Isolation policy ' || g, '{"kind":"block_delete_without_where"}'::jsonb
+ from unnest(array['11111111-1111-4111-8111-111111111111'::uuid,'22222222-2222-4222-8222-222222222222'::uuid]) o
+ cross join generate_series(1,6) g;
+insert into public.events (org_id, agent_id, task, action_type, parsed, risk, risk_level, decision, status, latency_ms)
+ select o, 'agt_sandbox_01', 'SELECT * FROM orders', 'sql', '{}', 5, 'low', 'allow', 'done', 1
+ from unnest(array['11111111-1111-4111-8111-111111111111'::uuid,'22222222-2222-4222-8222-222222222222'::uuid]) o;
 
 create temp table t_ctx as
 select (select org_id from public.org_memberships where user_id = '11111111-1111-1111-1111-111111111111') as org_a,
@@ -35,7 +45,7 @@ begin
   if n = 0 then raise exception 'FAIL: tenant A cannot see its own events (test would be vacuous)'; end if;
 
   -- READ isolation on every tenant-scoped table
-  foreach t in array array['policies','events','receipts','agent_keys','audit_log','org_memberships'] loop
+  foreach t in array array['policies','events','receipts','agent_keys','audit_log','org_memberships','agent_scopes'] loop
     execute format('select count(*) from public.%I where org_id = $1', t) into n using b;
     if n <> 0 then raise exception 'FAIL: tenant A read % row(s) from org B in %', n, t; end if;
   end loop;
@@ -45,13 +55,14 @@ begin
   if n <> 0 then raise exception 'FAIL: tenant A can read tenant B profile'; end if;
 
   -- WRITE isolation: insert into org B must be rejected
-  foreach t in array array['policies','events','receipts','agent_keys','audit_log','org_memberships'] loop
+  foreach t in array array['policies','events','receipts','agent_keys','audit_log','org_memberships','agent_scopes'] loop
     begin
       case t
         when 'policies' then insert into public.policies (org_id, name, rule) values (b, 'evil', '{}');
         when 'events' then insert into public.events (org_id, agent_id, task, action_type, parsed, risk, risk_level, decision, status, latency_ms) values (b, 'x', 'x', 'sql', '{}', 0, 'low', 'allow', 'done', 1);
         when 'receipts' then insert into public.receipts (org_id, hash, prev_hash, body, signature, public_key) values (b, repeat('e', 64), repeat('f', 64), '{}', 's', 'p');
         when 'agent_keys' then insert into public.agent_keys (org_id, agent_id, key_prefix, key_hash) values (b, 'evil', 'p', 'h');
+        when 'agent_scopes' then insert into public.agent_scopes (org_id, agent_id, scope) values (b, 'agt_sandbox_01', '{}');
         when 'audit_log' then insert into public.audit_log (org_id, action, detail) values (b, 'forged', 'x');
         when 'org_memberships' then insert into public.org_memberships (org_id, user_id, role) values (b, auth.uid(), 'admin');
       end case;
@@ -66,7 +77,7 @@ begin
   end;
 
   -- UPDATE / DELETE isolation: must affect zero rows or be denied
-  foreach t in array array['policies','events','receipts','agent_keys','audit_log','org_memberships'] loop
+  foreach t in array array['policies','events','receipts','agent_keys','audit_log','org_memberships','agent_scopes'] loop
     begin
       execute format('with u as (update public.%I set org_id = org_id where org_id = $1 returning 1) select count(*) from u', t) into n using b;
       if n <> 0 then raise exception 'FAIL: tenant A updated % row(s) of org B in %', n, t; end if;
@@ -85,7 +96,7 @@ select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-1111111
 do $$
 declare n int; t text;
 begin
-  foreach t in array array['policies','events','receipts','agent_keys','audit_log'] loop
+  foreach t in array array['policies','events','receipts','agent_keys','audit_log','agent_scopes'] loop
     execute format('select count(*) from public.%I', t) into n;
     if n <> 0 then raise exception 'FAIL: aal1 session read % row(s) from %', n, t; end if;
   end loop;
@@ -100,6 +111,8 @@ begin
   if n <> 6 then raise exception 'FAIL: org B policies changed (% rows)', n; end if;
   select count(*) into n from public.policies where name = 'evil';
   if n <> 0 then raise exception 'FAIL: forged policy exists'; end if;
+  select count(*) into n from public.agent_scopes where org_id = b;
+  if n <> 5 then raise exception 'FAIL: organization agent scopes changed (% rows)', n; end if;
 end $$;
 
 select 'TENANT ISOLATION: ALL CHECKS PASSED' as result;

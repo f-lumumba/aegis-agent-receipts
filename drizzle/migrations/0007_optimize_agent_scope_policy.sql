@@ -1,0 +1,1 @@
+ALTER POLICY "Organization members read scopes" ON public.agent_scopes USING ((select public.is_aal2()) AND public.is_org_member(org_id, (select auth.uid())));

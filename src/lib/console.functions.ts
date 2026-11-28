@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
-  parseAction, scoreRisk, riskLevel, evaluatePolicies, decide, mockExecute, parsePlainPolicy, validateCustomRule, describeRule,
+  checkAgentScope, evaluateScopedAction, validateAgentScope, riskLevel, mockExecute, parsePlainPolicy, validateCustomRule, describeRule,
   CAN, MAX_TASK_LEN, RATE_LIMIT_PER_MIN, AGENT_IDS, type Policy, type PolicyRule, type Role, type ParsedAction,
 } from "./engine";
 import { assertOrgAccess } from "./tenant-guard";
@@ -61,23 +61,26 @@ export const runTask = createServerFn({ method: "POST" })
       if ((count ?? 0) >= RATE_LIMIT_PER_MIN) throw new Error(`Rate limit: ${RATE_LIMIT_PER_MIN} tasks per minute`);
 
       const t0 = performance.now();
-      const { data: pols } = await admin.from("policies").select("id,name,enabled,rule").eq("org_id", data.orgId).eq("enabled", true);
-      const policies: Policy[] = (pols ?? []).map((p: any) => ({ id: p.id, name: p.name, enabled: p.enabled, rule: p.rule as PolicyRule }));
+      const { data: agentScope, error: scopeError } = await admin.from("agent_scopes").select("scope").eq("org_id", data.orgId).eq("agent_id", data.agentId).maybeSingle();
+      if (scopeError) throw new Error("Could not load agent scope");
       const tParse = performance.now();
-      const a = parseAction(data.task);
+      const scopeGate = checkAgentScope(data.task, agentScope?.scope);
       const parseMs = performance.now() - tParse;
-      const tRisk = performance.now();
-      const { score, reasons } = scoreRisk(a);
-      const riskMs = performance.now() - tRisk;
       const tPol = performance.now();
-      const checks = evaluatePolicies(a, score, data.task, policies);
+      let policies: Policy[] = [];
+      if (scopeGate.check.outcome === "pass") {
+        const { data: pols, error: policyError } = await admin.from("policies").select("id,name,enabled,rule").eq("org_id", data.orgId).eq("enabled", true);
+        if (policyError) throw new Error("Could not load policies");
+        policies = (pols ?? []).map((p: any) => ({ id: p.id, name: p.name, enabled: p.enabled, rule: p.rule as PolicyRule }));
+      }
+      const { parsed: a, score, reasons, checks, decision, scopeCheck } = evaluateScopedAction(data.task, agentScope?.scope, policies);
+      const riskMs = 0;
       const policyMs = performance.now() - tPol;
-      const decision = decide(checks);
       const latency = performance.now() - t0;
       const violations = checks.filter((c) => c.outcome === "fail").map((c) => c.name);
 
       const executes = decision === "allow";
-      const result = decision === "allow" ? mockExecute(a, rand()) : decision === "block" ? "not executed: blocked by policy" : null;
+      const result = decision === "allow" ? mockExecute(a, rand()) : decision === "block" ? `not executed: blocked by ${scopeCheck.outcome === "fail" ? "agent scope" : "policy"}` : null;
       const { data: ev, error } = await admin.from("events").insert({
         org_id: data.orgId, user_id: context.userId, agent_id: data.agentId, task: data.task, action_type: a.type, parsed: a as any, risk: score,
         risk_level: riskLevel(score), reasons, checks: checks as any, decision, status: decision === "approval" ? "pending" : "done",
@@ -89,11 +92,11 @@ export const runTask = createServerFn({ method: "POST" })
       if (decision !== "approval") {
         receipt = await appendReceipt(admin, data.orgId, ev.id, {
           receiptId: `rcpt_${ev.id.slice(0, 12)}`, task: data.task, agentId: data.agentId,
-          checks: checks.map((c) => ({ name: c.name, outcome: c.outcome, detail: c.detail })), riskScore: score, decision, result: result!,
+          checks: checks.map((c) => ({ name: c.name, outcome: c.outcome, detail: c.detail })), riskScore: score, decision, result: result ?? "not executed",
         });
       }
       void email;
-      return { eventId: ev.id, parsed: a, score, level: riskLevel(score), reasons, checks, decision, executes, result, receipt,
+      return { eventId: ev.id, parsed: a, score, level: riskLevel(score), reasons, checks, scopeCheck, decision, executes, result, receipt,
         timings: { parseMs, riskMs, policyMs, totalMs: latency } };
     })());
   });
@@ -109,6 +112,10 @@ export const decideApproval = createServerFn({ method: "POST" })
     const { admin, email } = await gate(context as Ctx, data.orgId, CAN.approve);
     const { data: ev } = await admin.from("events").select("*").eq("id", data.eventId).eq("org_id", data.orgId).maybeSingle();
     if (!ev || ev.status !== "pending") throw new Error("Nothing pending for this action");
+    if (data.approve) {
+      const { data: agentScope, error } = await admin.from("agent_scopes").select("scope").eq("org_id", data.orgId).eq("agent_id", ev.agent_id).maybeSingle();
+      if (error || checkAgentScope(ev.task, agentScope?.scope).check.outcome === "fail") throw new Error("Approval blocked: action is outside the agent's current scope");
+    }
     const result = data.approve ? mockExecute(ev.parsed as unknown as ParsedAction, rand()) : "not executed: denied by reviewer";
     const status = data.approve ? "done" : "denied";
     const { data: upd } = await admin.from("events").update({ status, result, decided_by: context.userId }).eq("id", ev.id).eq("org_id", data.orgId).eq("status", "pending").select("id");
@@ -183,6 +190,23 @@ export const updatePolicy = createServerFn({ method: "POST" })
   });
 
 const newKey = () => "ak_live_" + toHex(crypto.getRandomValues(new Uint8Array(24)));
+
+export const saveAgentScope = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { orgId: string; agentId: string; scope: unknown }) => {
+    const orgId = orgOf(i);
+    if (!AGENT_IDS.includes(i?.agentId)) throw new Error("Unknown agent");
+    const scope = validateAgentScope(i.scope);
+    if (!scope) throw new Error("Invalid scope: use exact targets and a non-negative USD spending limit");
+    return { orgId, agentId: i.agentId, scope };
+  })
+  .handler(async ({ data, context }) => {
+    const { admin, email } = await gate(context as Ctx, data.orgId, CAN.manageKeys);
+    const { error } = await admin.from("agent_scopes").upsert({ org_id: data.orgId, agent_id: data.agentId, scope: { ...data.scope }, updated_at: new Date().toISOString() }, { onConflict: "org_id,agent_id" });
+    if (error) throw new Error("Could not save agent scope");
+    await audit(admin, data.orgId, context.userId, email, "agent.scope_updated", data.agentId);
+    return { ok: true };
+  });
 
 /** Creates (or replaces) the key for one agent. Secret is returned once; only its hash is stored. */
 export const createAgentKey = createServerFn({ method: "POST" })

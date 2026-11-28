@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { parseAction, scoreRisk, riskLevel, evaluatePolicies, decide, keyStatus, MAX_TASK_LEN, API_RATE_PER_MIN, API_MAX_BODY_BYTES, type Policy, type PolicyRule } from "@/lib/engine";
+import { checkAgentScope, evaluateScopedAction, riskLevel, keyStatus, MAX_TASK_LEN, API_RATE_PER_MIN, API_MAX_BODY_BYTES, type Policy, type PolicyRule } from "@/lib/engine";
 import { sha256Hex } from "@/lib/receipt-core";
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type" };
@@ -38,12 +38,16 @@ export const Route = createFileRoute("/api/v1/check")({
         const { count } = await admin.from("events").select("id", { count: "exact", head: true }).eq("org_id", orgId).eq("key_id", k.id).gte("created_at", since);
         if ((count ?? 0) >= API_RATE_PER_MIN) return fail(429, "rate_limited", `Limit is ${API_RATE_PER_MIN} checks per minute per key`, { "Retry-After": "60" });
 
-        const { data: pols } = await admin.from("policies").select("id,name,enabled,rule").eq("org_id", orgId).eq("enabled", true);
-        const policies: Policy[] = (pols ?? []).map((p) => ({ id: p.id, name: p.name, enabled: p.enabled, rule: p.rule as unknown as PolicyRule }));
-        const parsed = parseAction(action);
-        const { score, reasons } = scoreRisk(parsed);
-        const checks = evaluatePolicies(parsed, score, action, policies);
-        const decision = decide(checks);
+        const { data: agentScope, error: scopeError } = await admin.from("agent_scopes").select("scope").eq("org_id", orgId).eq("agent_id", k.agent_id).maybeSingle();
+        if (scopeError) return fail(500, "internal", "Could not load agent scope");
+        const scopeGate = checkAgentScope(action, agentScope?.scope);
+        let policies: Policy[] = [];
+        if (scopeGate.check.outcome === "pass") {
+          const { data: pols, error: policyError } = await admin.from("policies").select("id,name,enabled,rule").eq("org_id", orgId).eq("enabled", true);
+          if (policyError) return fail(500, "internal", "Could not load policies");
+          policies = (pols ?? []).map((p) => ({ id: p.id, name: p.name, enabled: p.enabled, rule: p.rule as unknown as PolicyRule }));
+        }
+        const { parsed, score, reasons, checks, decision, scopeCheck } = evaluateScopedAction(action, agentScope?.scope, policies);
         const latency = Math.max(0.01, performance.now() - t0);
         const result = "not executed: evaluation only (API)";
 
@@ -60,7 +64,7 @@ export const Route = createFileRoute("/api/v1/check")({
           receiptId: `rcpt_${ev.id.slice(0, 12)}`, task: action, agentId: k.agent_id,
           checks: checks.map((c) => ({ name: c.name, outcome: c.outcome, detail: c.detail })), riskScore: score, decision, result,
         });
-        return json({ id: ev.id, agentId: k.agent_id, action: { type: parsed.type, verb: parsed.verb, target: parsed.target }, riskScore: score, riskLevel: riskLevel(score), decision, reasons, checks, executed: false, latencyMs: Number(latency.toFixed(2)), receipt });
+        return json({ id: ev.id, agentId: k.agent_id, action: { type: parsed.type, verb: parsed.verb, target: parsed.target }, riskScore: score, riskLevel: riskLevel(score), decision, reasons, checks, scopeCheck, executed: false, latencyMs: Number(latency.toFixed(2)), receipt });
       },
     },
   },

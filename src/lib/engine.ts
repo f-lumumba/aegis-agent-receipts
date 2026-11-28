@@ -1,3 +1,5 @@
+import { parse as parseSql } from "pgsql-ast-parser";
+
 export type ActionType = "payment" | "sql" | "file" | "api" | "unknown";
 export type Decision = "allow" | "block" | "approval";
 export type RiskLevel = "low" | "medium" | "high" | "critical";
@@ -79,7 +81,7 @@ export function validateCustomRule(x: unknown): CustomRule | null {
 
 export function describeRule(r: CustomRule): string {
   const verb = r.decision === "block" ? "Block" : r.decision === "approval" ? "Require approval for" : "Allow";
-  const act = RULE_ACTIONS.find((a) => a.id === r.action)!.label.toLowerCase();
+  const act = (RULE_ACTIONS.find((a) => a.id === r.action)?.label ?? "Any action").toLowerCase();
   const c = r.condition;
   const cond = c.type === "sql_delete_without_where" ? "DELETE/UPDATE without WHERE"
     : c.type === "amount_over" ? `amount over $${c.value.toLocaleString("en-US")}`
@@ -268,6 +270,108 @@ export const CAN = {
 };
 export const RATE_LIMIT_PER_MIN = 10;
 export const AGENT_IDS = ["agt_sandbox_01", "agt_billing_07", "agt_support_12", "agt_dataops_03", "agt_devops_21"];
+
+export const SCOPE_OPERATIONS = ["sql:SELECT", "sql:INSERT", "sql:UPDATE", "sql:DELETE", "payment:REFUND", "payment:PAY", "payment:TRANSFER", "payment:CHARGE", "api:GET", "api:POST", "api:PUT", "api:PATCH", "api:DELETE", "file:READ", "file:WRITE", "file:DELETE"] as const;
+export interface AgentScope { operations: string[]; apis: string[]; tables: string[]; files: string[]; maxSpendUSD: number }
+export const EMPTY_SCOPE: AgentScope = { operations: [], apis: [], tables: [], files: [], maxSpendUSD: 0 };
+export function validateAgentScope(input: unknown): AgentScope | null {
+  if (!input || typeof input !== "object") return null;
+  const s = input as Record<string, unknown>;
+  const list = (key: string): string[] | null => {
+    const value = s[key];
+    if (!Array.isArray(value) || value.length > 100 || !value.every((v) => typeof v === "string" && v.length > 0 && v.length <= 200 && v.trim() === v && !/[\s*\x00-\x1f]/.test(v))) return null;
+    return [...new Set(value as string[])];
+  };
+  const operations = list("operations"), apis = list("apis"), tables = list("tables"), files = list("files");
+  const maxSpendUSD = s["maxSpendUSD"];
+  if (!operations || !apis || !tables || !files || typeof maxSpendUSD !== "number" || !Number.isFinite(maxSpendUSD) || maxSpendUSD < 0 || maxSpendUSD > 1e12) return null;
+  if (operations.some((op) => !SCOPE_OPERATIONS.some((allowed) => allowed === op))) return null;
+  if (tables.some((t) => !/^(?:[a-z_][a-z0-9_]*\.)?[a-z_][a-z0-9_]*$/.test(t))) return null;
+  if (files.some((f) => f.split("/").some((p) => p === ".." || p === "."))) return null;
+  if (apis.some((a) => a !== "payments-api" && !/^\/[^\s#]*$/.test(a) && !/^https:\/\/[^\s#]+$/.test(a))) return null;
+  return { operations, apis, tables, files, maxSpendUSD };
+}
+
+/** Fail-closed scope parsing. SQL is parsed as a full statement, never substring-matched. */
+function scopeAction(task: string): { parsed: ParsedAction; operations: string[]; tables: string[]; error?: string } {
+  const text = task.trim();
+  const api = text.match(/^(GET|POST|PUT|PATCH|DELETE)\s+(\/\S*|https:\/\/\S+)$/i);
+  if (api?.[1] && api[2]) {
+    const verb = api[1].toUpperCase();
+    return { parsed: { type: "api", verb, target: api[2], touchesPII: false, destructive: verb === "DELETE" }, operations: [`api:${verb}`], tables: [] };
+  }
+  const sql = text.replace(/^run\s+/i, "");
+  if (/^(select|insert|update|with|drop|truncate|alter)\b|^delete\s+from\b/i.test(sql)) {
+    try {
+      const statements = parseSql(sql);
+      if (statements.length !== 1) throw new Error("Only one SQL statement is permitted");
+      const operations = new Set<string>(), tables = new Set<string>();
+      const tableName = (value: unknown) => {
+        if (!value || typeof value !== "object") throw new Error("Unrecognized database target");
+        const n = value as { name?: string; schema?: string };
+        if (!n.name || (n.schema && n.schema !== "public")) throw new Error("Only public database tables are supported");
+        tables.add(n.schema ? `${n.schema}.${n.name}` : n.name);
+      };
+      const walk = (value: unknown): void => {
+        if (Array.isArray(value)) { value.forEach(walk); return; }
+        if (!value || typeof value !== "object") return;
+        const n = value as Record<string, unknown>;
+        const type = n["type"];
+        if (["with", "with recursive", "call", "do", "select into"].includes(String(type))) throw new Error("CTEs, functions and indirect SQL operations are not supported in scoped actions");
+        if (["select", "insert", "update", "delete"].includes(String(type))) {
+          operations.add(`sql:${String(type).toUpperCase()}`);
+          if (type === "insert") tableName(n["into"]);
+          if (type === "update") tableName(n["table"]);
+          if (type === "delete") tableName(n["from"]);
+          if (type === "select" && (n["into"] || n["for"])) throw new Error("SELECT INTO and locking reads are not supported");
+        }
+        if (type === "table") tableName(n["name"]);
+        Object.values(n).forEach(walk);
+      };
+      const first = statements[0];
+      if (!first || !["select", "insert", "update", "delete"].includes(first.type)) throw new Error("SQL operation is outside the supported allow-list");
+      walk(statements);
+      if (!tables.size) throw new Error("SQL must identify an explicit table");
+      const parsed = parseAction(sql);
+      return { parsed, operations: [...operations], tables: [...tables] };
+    } catch (e) {
+      return { parsed: parseAction(text), operations: [], tables: [], error: e instanceof Error ? e.message : "SQL cannot be safely scoped" };
+    }
+  }
+  const payment = text.match(/^(?:call payments api to )?(refund|pay|transfer|charge)\s+\$((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)(?:\s+to\s+(?:order|acct|account)\s+[\w-]+)?$/i);
+  if (payment?.[1] && payment[2]) {
+    const verb = payment[1].toUpperCase(), amount = Number(payment[2].replace(/,/g, ""));
+    return { parsed: { type: "payment", verb, target: "payments-api", amount, destructive: false, touchesPII: false }, operations: [`payment:${verb}`], tables: [] };
+  }
+  const file = text.match(/^(read|write|delete|remove|rm)\s+(?:file\s+)?([\w./-]+)$/i);
+  if (file?.[1] && file[2] && !file[2].split("/").some((p) => p === "." || p === "..")) {
+    const verb = /delete|remove|rm/i.test(file[1]) ? "DELETE" : file[1].toUpperCase();
+    return { parsed: { type: "file", verb, target: file[2], destructive: verb === "DELETE", touchesPII: false }, operations: [`file:${verb}`], tables: [] };
+  }
+  return { parsed: parseAction(text), operations: [], tables: [], error: "Action is ambiguous or unsupported; use an explicit SQL statement, HTTP method and endpoint, file operation, or USD payment" };
+}
+
+export function checkAgentScope(task: string, input: unknown): { parsed: ParsedAction; check: PolicyResult } {
+  const action = scopeAction(task), scope = validateAgentScope(input);
+  let reason = !scope ? "No valid scope configured" : action.error ?? "";
+  if (scope && !reason) {
+    const denied = action.operations.filter((op) => !scope.operations.includes(op));
+    if (denied.length) reason = `Action not allowed: ${denied.join(", ")}`;
+    else if (action.tables.some((t) => !scope.tables.includes(t) && !scope.tables.includes(t.replace(/^public\./, "")))) reason = `Database table outside scope: ${action.tables.filter((t) => !scope.tables.includes(t) && !scope.tables.includes(t.replace(/^public\./, ""))).join(", ")}`;
+    else if ((action.parsed.type === "api" || action.parsed.type === "payment") && !scope.apis.includes(action.parsed.target)) reason = `API outside scope: ${action.parsed.target}`;
+    else if (action.parsed.type === "file" && !scope.files.includes(action.parsed.target)) reason = `File outside scope: ${action.parsed.target}`;
+    else if (action.parsed.type === "payment" && (!Number.isFinite(action.parsed.amount) || (action.parsed.amount ?? Infinity) > scope.maxSpendUSD)) reason = `Spending exceeds $${scope.maxSpendUSD} USD per action`;
+  }
+  return { parsed: action.parsed, check: { policyId: "agent_scope", name: "Agent scope", outcome: reason ? "fail" : "pass", effect: reason ? "block" : "allow", detail: reason || "Action and every target are within the agent's explicit scope" } };
+}
+
+/** A failed scope gate never evaluates a policy, including explicit allow policies. */
+export function evaluateScopedAction(task: string, scope: unknown, policies: Policy[]) {
+  const { parsed, check } = checkAgentScope(task, scope);
+  const { score, reasons } = scoreRisk(parsed);
+  const checks = check.outcome === "fail" ? [check] : [check, ...evaluatePolicies(parsed, score, task, policies)];
+  return { parsed, score, reasons: check.outcome === "fail" ? [check.detail, ...reasons] : reasons, checks, decision: decide(checks), scopeCheck: check };
+}
 
 // Public check API limits
 export const API_RATE_PER_MIN = 60;

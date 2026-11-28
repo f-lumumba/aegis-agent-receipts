@@ -64,6 +64,35 @@ export type Database = {
           },
         ]
       }
+      agent_scopes: {
+        Row: {
+          agent_id: string
+          org_id: string
+          scope: Json
+          updated_at: string
+        }
+        Insert: {
+          agent_id: string
+          org_id: string
+          scope?: Json
+          updated_at?: string
+        }
+        Update: {
+          agent_id?: string
+          org_id?: string
+          scope?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_scopes_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_log: {
         Row: {
           action: string

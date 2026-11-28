@@ -10,6 +10,7 @@ import { useOrg, errMsg } from "@/hooks/use-console";
 import { Link } from "@tanstack/react-router";
 import { createAgentKey, rotateAgentKey, revokeAgentKey, setUserRole, addMember, removeMember } from "@/lib/console.functions";
 import { AGENT_IDS, CAN, keyStatus, type Role } from "@/lib/engine";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [
@@ -114,7 +115,7 @@ function Admin() {
                 <li key={a} className="rounded border border-border p-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="min-w-0 flex-1">
-                      <p><span className="text-primary">{a}</span>{k && <> · {k.name} <span className={st === "active" ? "text-accent" : "text-destructive"}>[{st}]</span></>}</p>
+                      <p><Link to="/agents/$agentId" params={{ agentId: a }} className="text-primary underline">{a}</Link>{k && <> · {k.name} <span className={st === "active" ? "text-accent" : "text-destructive"}>[{st}]</span></>}</p>
                       <p className="truncate text-muted-foreground">{k ? `${k.key_prefix}•••• · expires ${k.expires_at ? new Date(k.expires_at).toLocaleDateString() : "never"} · last used ${k.last_used_at ? new Date(k.last_used_at).toLocaleString() : "never"}` : "no key issued"}</p>
                     </div>
                     <button onClick={() => setDraft({ agent: a, name: k?.name ?? "production", days: "90" })} className="rounded-full border border-border px-3 py-1 hover:border-primary">{k ? "New" : "Create"}</button>
@@ -136,6 +137,7 @@ function Admin() {
             <p className="mt-3 font-mono text-[10px] text-muted-foreground">Only a SHA-256 hash of each key is stored.</p>
           </Panel>
         )}
+        {!isAdmin && <section className="lg:col-span-2"><h2 className="mb-3 font-mono text-xs uppercase text-primary">Agent scopes</h2><div className="flex flex-wrap gap-2">{AGENT_IDS.map((agentId) => <Button key={agentId} asChild variant="outline" size="sm" className="rounded-full"><Link to="/agents/$agentId" params={{ agentId }}>{agentId}</Link></Button>)}</div></section>}
         <Panel title={`Audit log · ${audit.data?.length ?? 0}`} className="lg:col-span-2">
           <div className="max-h-96 overflow-y-auto font-mono text-xs">
             {(audit.data ?? []).length === 0 && <p className="text-muted-foreground">No entries yet. Policy changes, approvals, role changes and key rotations appear here.</p>}
