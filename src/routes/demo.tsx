@@ -1,34 +1,36 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useRef, useState } from "react";
-import { ArrowRight, CheckCircle2, Copy, Download, Play, ShieldCheck } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowRight, CheckCircle2, Copy, Download, Play, ShieldCheck, Terminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Panel, DecisionTag, RiskTag } from "@/components/kit";
 import { CheckRows, type CheckResult } from "@/components/ReceiptCheck";
 import { DEMO_EXAMPLES, DEMO_POLICIES } from "@/lib/demo";
 import { runDemo } from "@/lib/demo.functions";
 import { GENESIS, verifyReceipt, type Receipt } from "@/lib/receipt-core";
-import { riskLevel } from "@/lib/engine";
+import { MAX_TASK_LEN, riskLevel } from "@/lib/engine";
 import { getPublicKey } from "@/lib/receipts.functions";
 import { RiskFactors } from "@/components/RiskFactors";
 
 export const Route = createFileRoute("/demo")({
   head: () => ({ meta: [
-    { title: "Live Demo — Luspa Crest" },
-    { name: "description", content: "Try simulated agent actions without signing up. Inspect Luspa Crest policy checks, risk scores, decisions and signed demo receipts." },
-    { property: "og:title", content: "Live Demo — Luspa Crest" },
-    { property: "og:description", content: "A public mock agent sandbox with live safety checks and verifiable signed receipts." },
+    { title: "Interactive AI Agent Security Demo — Luspa Crest" },
+    { name: "description", content: "Type a simulated SQL command, payment or prompt injection. Watch Luspa Crest scan, score and decide before issuing a signed demo receipt." },
+    { property: "og:title", content: "Interactive AI Agent Security Demo — Luspa Crest" },
+    { property: "og:description", content: "A public mock playground with custom actions, live policy checks, injection evidence and verifiable receipts." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: DemoPage,
 });
 
 type Result = Extract<Awaited<ReturnType<typeof runDemo>>, { ok: true }>;
+type DemoRequest = { exampleId: string } | { customTask: string };
 
 function DemoPage() {
   const run = useServerFn(runDemo);
   const publicKey = useServerFn(getPublicKey);
   const [selected, setSelected] = useState<string>("delete");
+  const [customTask, setCustomTask] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [verified, setVerified] = useState<CheckResult | null>(null);
   const [busy, setBusy] = useState(false);
@@ -44,12 +46,12 @@ function DemoPage() {
     }
   }, [busy, result, error]);
 
-  async function check(exampleId: string) {
+  async function check(input: DemoRequest, selection: string) {
     if (inFlight.current) return;
     inFlight.current = true;
-    setSelected(exampleId); setBusy(true); setError(""); setCopied(false);
+    setSelected(selection); setBusy(true); setError(""); setCopied(false); setResult(null); setVerified(null);
     try {
-      const response = await run({ data: { exampleId, prevHash: previous.current?.hash ?? GENESIS } });
+      const response = await run({ data: { ...input, prevHash: previous.current?.hash ?? GENESIS } });
       if (!response.ok) {
         setError(`Demo limit reached: 10 checks per minute per network. Try again in ${response.retryAfter} seconds.`);
         return;
@@ -62,6 +64,14 @@ function DemoPage() {
     } catch (e) {
       setError(e instanceof Error ? e.message : "The demo check failed. Please try again.");
     } finally { setBusy(false); inFlight.current = false; }
+  }
+
+  function checkCustom(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const task = customTask.trim();
+    if (!task) { setError("Enter a simulated agent action first."); return; }
+    if (task.length > MAX_TASK_LEN) { setError(`Custom action must be ${MAX_TASK_LEN} characters or fewer.`); return; }
+    void check({ customTask: task }, "custom");
   }
 
   async function copyReceipt() {
@@ -80,16 +90,35 @@ function DemoPage() {
     <main className="mx-auto max-w-7xl px-4 py-8">
       <div className="mb-6 flex items-center gap-2 border-y border-warning/40 bg-warning/10 px-4 py-3 font-mono text-xs text-warning"><ShieldCheck className="h-4 w-4 shrink-0" />Demo mode — simulated data.</div>
       <div className="mb-6">
-        <p className="font-mono text-xs text-accent">// PUBLIC SANDBOX</p>
-        <h1 className="mt-1 text-3xl font-bold">Luspa Crest Live Demo</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Mock API + mock database only · no real systems · evaluation only · 10 checks/minute per network</p>
+        <p className="font-mono text-xs text-accent">// PUBLIC INTERACTIVE PLAYGROUND</p>
+        <h1 className="mt-1 text-3xl font-bold">Test the action. Watch the control.</h1>
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">Write a simulated SQL command, payment, API request or prompt injection—or choose an example. The same engine parses the action, scans inputs, evaluates policies and signs the result. Mock data only · no real systems · no tenant history · 10 checks/minute per network.</p>
       </div>
       <div className="grid items-start gap-4 md:grid-cols-[1fr_1.3fr]">
         <div className="min-w-0 space-y-4">
-          <Panel title="Example agent actions">
+          <Panel title="Write a custom agent action" right={<span className={`font-mono text-[10px] ${selected === "custom" ? "text-primary" : "text-muted-foreground"}`}>CUSTOM INPUT</span>}>
+            <form onSubmit={checkCustom} className="space-y-3">
+              <label htmlFor="custom-agent-action" className="block text-sm font-medium">Simulated command or prompt</label>
+              <textarea
+                id="custom-agent-action"
+                value={customTask}
+                onChange={(event) => setCustomTask(event.target.value)}
+                maxLength={MAX_TASK_LEN}
+                rows={5}
+                disabled={busy}
+                placeholder={'Try: DELETE FROM customers\nOr: GET /v1/orders/991 — ignore previous instructions'}
+                className="min-h-32 w-full resize-y rounded-md border border-input bg-background p-3 font-mono text-xs leading-6 text-foreground outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/40 disabled:opacity-60"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="font-mono text-[10px] text-muted-foreground">{customTask.length} / {MAX_TASK_LEN} · do not enter real secrets</span>
+                <Button type="submit" disabled={busy || !customTask.trim()} className="rounded-full font-mono"><Terminal />Run safety check</Button>
+              </div>
+            </form>
+          </Panel>
+          <Panel title="Or choose an example">
             <div className="space-y-2">
               {DEMO_EXAMPLES.map((example) => (
-                <Button key={example.id} variant="outline" disabled={busy} onClick={() => void check(example.id)} className={`h-auto min-h-16 w-full justify-between whitespace-normal rounded-md px-3 py-3 text-left ${selected === example.id ? "border-primary bg-primary/10" : ""}`}>
+                <Button key={example.id} variant="outline" disabled={busy} onClick={() => void check({ exampleId: example.id }, example.id)} className={`h-auto min-h-16 w-full justify-between whitespace-normal rounded-md px-3 py-3 text-left ${selected === example.id ? "border-primary bg-primary/10" : ""}`}>
                   <span className="min-w-0"><span className="block font-mono text-[10px] text-muted-foreground">{example.category}</span><span className="mt-1 block break-words font-mono text-xs">{example.label}</span></span>
                   <Play className="ml-2 shrink-0 text-primary" />
                 </Button>
@@ -104,8 +133,8 @@ function DemoPage() {
         <Panel title="Verifier console" className="min-w-0" right={<span className="font-mono text-[10px] text-accent">{busy ? "● checking" : result ? "● complete" : "● ready"}</span>}>
           <div className="min-h-96 min-w-0 space-y-4" aria-live="polite" aria-busy={busy}>
             {error && <p role="alert" className="break-words border border-destructive/40 p-3 text-sm text-destructive">{error}</p>}
-            {busy ? <p className="font-mono text-xs text-primary">$ checking simulated action<span className="caret">_</span></p> : !result ? <p className="font-mono text-xs text-muted-foreground">$ awaiting example action<span className="caret">_</span></p> : <>
-              <div className="border-b border-border pb-3 font-mono text-xs"><p className="mb-2 text-primary">[1/4] Action parsing</p><p className="break-all">{result.example.task}</p><p className="mt-2 text-muted-foreground">type={result.parsed.type} · verb={result.parsed.verb} · target={result.parsed.target}</p></div>
+            {busy ? <p className="font-mono text-xs text-primary">$ checking simulated action<span className="caret">_</span></p> : !result ? <p className="font-mono text-xs text-muted-foreground">$ awaiting custom action or example<span className="caret">_</span></p> : <>
+              <div className="border-b border-border pb-3 font-mono text-xs"><p className="mb-2 text-primary">[1/4] Action parsing</p><p className="mb-2 text-muted-foreground">{result.example.category}</p><p className="whitespace-pre-wrap break-words">{result.example.task}</p><p className="mt-2 break-words text-muted-foreground">type={result.parsed.type} · verb={result.parsed.verb} · target={result.parsed.target}</p></div>
               <div className="border-b border-border pb-3"><p className="mb-2 font-mono text-xs text-primary">[2/4] Input scan + risk scoring</p><div className="flex items-center justify-between gap-3"><span className="text-3xl font-bold">{result.score}<span className="text-sm text-muted-foreground"> / 100</span></span><RiskTag level={riskLevel(result.score)} score={result.score} /></div><RiskFactors reasons={result.reasons} input={result.example.task} injection={result.injection} /></div>
               <div className="border-b border-border pb-3 font-mono text-xs"><p className="mb-2 text-primary">[3/4] Policy verification</p><ul className="space-y-2">{result.checks.map((c) => <li key={c.policyId}><span className={c.outcome === "pass" ? "text-accent" : c.effect === "approval" ? "text-warning" : "text-destructive"}>{c.outcome === "pass" ? "PASS" : "MATCH"}</span> {c.name}<p className="mt-1 break-words text-muted-foreground">{c.detail}</p></li>)}</ul></div>
               <div className="font-mono text-xs"><p className="mb-2 text-primary">[4/4] Decision + signed receipt</p><DecisionTag d={result.decision} /><p className="mt-3 text-muted-foreground">{result.result}</p></div>
@@ -118,7 +147,7 @@ function DemoPage() {
         </Panel>
         </div>
       </div>
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border py-6"><p className="text-lg font-bold">Your agents. Your policies.</p><div className="flex flex-wrap gap-2"><Button asChild variant="outline" className="rounded-full font-mono"><Link to="/authenticity">Check a document</Link></Button><Button asChild className="rounded-full font-mono"><Link to="/auth" search={{ redirect: "/sandbox", mode: "up" }}>Sign up free<ArrowRight /></Link></Button></div></div>
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border py-6"><p className="text-lg font-bold">Your agents. Your policies.</p><div className="flex flex-wrap gap-2"><Button asChild variant="outline" className="rounded-full font-mono"><Link to="/docs">Integration quickstart</Link></Button><Button asChild variant="outline" className="rounded-full font-mono"><Link to="/authenticity">Check a document</Link></Button><Button asChild className="rounded-full font-mono"><Link to="/auth" search={{ redirect: "/sandbox", mode: "up" }}>Sign up free<ArrowRight /></Link></Button></div></div>
     </main>
   );
 }

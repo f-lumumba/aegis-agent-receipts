@@ -1,4 +1,7 @@
 # Roadmap
+- [x] Custom-action Live Demo console with bounded input, real policy/injection evaluation and signed simulated receipts; desktop/mobile browser flows and receipt chains verified
+- [x] Practical `/docs` quickstart with tested five-line Python and Node.js examples; copy, syntax and responsive overflow verified
+- [x] Buyer-ready Privacy, Terms and Security Architecture pages with accurate product claims; browser content and metadata verified
 - [x] Homepage EU AI Act/SOC 2/ISO 42001 capability mapping and buyer-input exposure calculator; five model tests passed; framework switching, $6,000 calculation, export, invalid inputs, zero rate and demo booking verified at desktop/tablet/phone with no runtime errors or page overflow
 - [x] Original migration-led homepage and interactive Big Five presentation; desktop/tablet/phone image, switching, booking and document-check navigation verified; security tools unchanged
 - [x] Authenticity Lab: PDF receipt, payment image, email or AegisCore receipt in, forgery verdict with evidence out — public, browser-local; 134 tests passed and browser verified (samples, real file upload, pasted text, mobile, zero console errors)

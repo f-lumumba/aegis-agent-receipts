@@ -1,4 +1,4 @@
-import { DEFAULT_POLICIES, decide, evaluatePolicies, parseAction, scoreRisk, type Policy } from "./engine";
+import { DEFAULT_POLICIES, MAX_TASK_LEN, decide, evaluatePolicies, parseAction, scoreRisk, type Policy } from "./engine";
 import { GENESIS } from "./receipt-core";
 
 export const DEMO_EXAMPLES = [
@@ -15,20 +15,41 @@ export const DEMO_POLICIES: Policy[] = [
 ];
 
 export function validateDemoInput(input: unknown) {
-  if (!input || typeof input !== "object") throw new Error("Choose a demo action.");
+  if (!input || typeof input !== "object") throw new Error("Choose a demo action or enter a custom action.");
   const value = input as Record<string, unknown>;
-  const example = DEMO_EXAMPLES.find((e) => e.id === value["exampleId"]);
-  if (!example) throw new Error("Choose a demo action.");
   const prevHash = value["prevHash"] ?? GENESIS;
   if (typeof prevHash !== "string" || !/^[a-f0-9]{64}$/.test(prevHash)) throw new Error("Invalid previous demo receipt.");
+
+  const hasExample = typeof value["exampleId"] === "string";
+  const hasCustom = typeof value["customTask"] === "string";
+  if (hasExample === hasCustom) throw new Error("Submit exactly one example or custom action.");
+
+  if (hasCustom) {
+    const customTask = (value["customTask"] as string).trim();
+    if (!customTask || customTask.length > MAX_TASK_LEN) throw new Error(`Custom action must be 1–${MAX_TASK_LEN} characters.`);
+    return { customTask, prevHash };
+  }
+
+  const example = DEMO_EXAMPLES.find((e) => e.id === value["exampleId"]);
+  if (!example) throw new Error("Choose a demo action.");
   return { exampleId: example.id, prevHash };
+}
+
+function evaluateTask(example: { id: string; label: string; task: string; category: string }) {
+  const parsed = parseAction(example.task);
+  const risk = scoreRisk(parsed, example.task);
+  const checks = evaluatePolicies(parsed, risk.score, example.task, DEMO_POLICIES);
+  return { example, parsed, score: risk.score, reasons: risk.reasons, injection: risk.injection, checks, decision: decide(checks), result: "Demo mode — simulated data. Evaluated only; no action executed." };
 }
 
 export function evaluateDemo(exampleId: string) {
   const example = DEMO_EXAMPLES.find((e) => e.id === exampleId);
   if (!example) throw new Error("Choose a demo action.");
-  const parsed = parseAction(example.task);
-  const risk = scoreRisk(parsed, example.task);
-  const checks = evaluatePolicies(parsed, risk.score, example.task, DEMO_POLICIES);
-  return { example, parsed, score: risk.score, reasons: risk.reasons, injection: risk.injection, checks, decision: decide(checks), result: "Demo mode — simulated data. Evaluated only; no action executed." };
+  return evaluateTask(example);
+}
+
+export function evaluateCustomDemo(task: string) {
+  const validated = validateDemoInput({ customTask: task });
+  if (!("customTask" in validated)) throw new Error("Enter a custom action.");
+  return evaluateTask({ id: "custom", label: validated.customTask, task: validated.customTask, category: "Custom simulated action" });
 }

@@ -1,16 +1,28 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPage } from "@/components/LegalPage";
 
 export const Route = createFileRoute("/terms")({
-  head: () => ({ meta: [{ title: "Terms of Service — Luspa Crest" }, { name: "description", content: "Terms governing use of the Luspa Crest platform." }, { property: "og:title", content: "Terms of Service — Luspa Crest" }, { property: "og:description", content: "Terms for using Luspa Crest." }] }),
+  head: () => ({ meta: [
+    { title: "Terms of Service — Luspa Crest" },
+    { name: "description", content: "Terms for using the Luspa Crest website, public tools, customer console and agent Check API." },
+    { property: "og:title", content: "Terms of Service — Luspa Crest" },
+    { property: "og:description", content: "Service responsibilities, acceptable use, customer control and evaluation-only API terms." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: () => (
-    <LegalPage k="LEGAL" title="Terms of Service" sub="The rules for using Luspa Crest." updated="December 6, 2026">
-      <section><h2>The service</h2><p>Luspa Crest checks AI agent actions against your organization's scopes and policies, returns a decision, and issues a signed receipt. It does not execute actions; your systems remain responsible for acting on the decision.</p></section>
-      <section><h2>Accounts</h2><p>You are responsible for your account, two-step verification device and agent keys. Keep keys secret and revoke any key you believe is exposed.</p></section>
-      <section><h2>Acceptable use</h2><p>Do not attempt to access another organization's data, overload the service, bypass rate limits or use it for unlawful activity.</p></section>
-      <section><h2>Your data</h2><p>You own the policies, actions and records you submit. Handling is described in the <a href="/privacy">Privacy Policy</a>.</p></section>
-      <section><h2>Assessments</h2><p>Risk scores, authenticity verdicts and compliance mappings support human judgment; they are not legal, audit or certification opinions.</p></section>
-      <section><h2>Contact</h2><p>Questions: <a href="mailto:franciscan.lumumba@gmail.com">franciscan.lumumba@gmail.com</a>.</p></section>
+    <LegalPage k="LEGAL / TERMS" title="Terms of Service" sub="The agreement governing access to Luspa Crest." updated="December 6, 2026">
+      <section><h2>1. Agreement and eligibility</h2><p>By accessing Luspa Crest, you agree to these terms. If you use it for an organization, you confirm that you have authority to bind that organization. You must be legally able to enter this agreement and may not use the service where prohibited by law.</p></section>
+      <section><h2>2. The service</h2><p>Luspa Crest evaluates intended AI-agent actions against emergency controls, agent scopes and active policies; returns risk information and an allow, block or approval decision; and issues signed receipts. It does not execute actions. Your application must enforce the response and remains responsible for every action it chooses to execute.</p></section>
+      <section><h2>3. Accounts, organizations and keys</h2><p>You are responsible for accurate account details, your authenticator device, organization memberships and all agent keys. Keep keys in server-side secret storage, configure each agent's scope before use, and rotate or revoke exposed keys immediately. You are responsible for activity performed with your credentials, subject to applicable law.</p></section>
+      <section><h2>4. Customer responsibilities</h2><p>You control the lawfulness, accuracy and sensitivity of actions and other content you submit. Obtain any required permissions and notices for personal data. Configure and test policies, spending limits, approval deadlines and emergency controls for your environment. Risk scores and detections support—not replace—your engineering, security and legal review.</p></section>
+      <section><h2>5. Acceptable use</h2><p>You may not access another organization's data, probe or disrupt the service, bypass authentication or rate limits, submit malicious code intended to compromise the service, misrepresent a demo receipt as a production receipt, infringe intellectual-property rights, or use Luspa Crest for unlawful, deceptive or harmful activity. Public tools accept simulated or authorized assessment material only.</p></section>
+      <section><h2>6. Public demo and authenticity tools</h2><p>The demo uses simulated data and never executes an action. Authenticity findings indicate observed technical signals; they do not conclusively prove fraud, innocence, authorship or legal validity. Do not upload material you lack permission to assess. Browser-local checks and public demo limits may change to protect the service.</p></section>
+      <section><h2>7. Your data and our intellectual property</h2><p>You retain ownership of the policies, actions and records you submit and grant us the limited rights needed to operate and secure the service. Luspa Crest retains ownership of the platform, software, design and documentation. These terms do not transfer either party's pre-existing intellectual property.</p></section>
+      <section><h2>8. Privacy, retention and security</h2><p>Our <Link to="/privacy">Privacy Policy</Link> explains data handling and website analytics. Our <Link to="/security">Security Architecture</Link> describes encryption, organization isolation, signing, access control and current retention choices. Security capabilities support your control program but do not constitute SOC 2 certification, ISO certification, legal compliance or a guarantee that no incident will occur.</p></section>
+      <section><h2>9. Availability and changes</h2><p>We may maintain, improve, suspend or discontinue features, apply usage limits, and update documentation. A signed enterprise order may provide different service levels or data terms; that order controls where it expressly conflicts with these terms. We may update these terms by publishing a revised date; continued use after an update constitutes acceptance where permitted by law.</p></section>
+      <section><h2>10. Disclaimers and liability</h2><p>To the extent permitted by law, the service is provided on an “as is” and “as available” basis without warranties of uninterrupted availability, detection of every threat, fitness for a particular purpose or non-infringement. Nothing in these terms excludes liability that cannot legally be excluded. Neither party is liable for indirect or consequential losses to the extent permitted by law; any specific liability limits agreed in an enterprise order apply to that order.</p></section>
+      <section><h2>11. Suspension and termination</h2><p>You may stop using the public site at any time. We may restrict access where necessary to protect users, investigate abuse, comply with law or address a material breach. Organization administrators may request account or data-deletion assistance through the contact below. Signed receipts and audit records may need to be retained where required for security, dispute handling or legal obligations.</p></section>
+      <section><h2>12. Contact</h2><p>Questions about these terms, enterprise orders or data terms: <a href="mailto:franciscan.lumumba@gmail.com">franciscan.lumumba@gmail.com</a>.</p></section>
     </LegalPage>
   ),
 });
