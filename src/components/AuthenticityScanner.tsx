@@ -96,9 +96,11 @@ export function AuthenticityScanner({ trustedKey, onSave, onReceipt }: {
               event.preventDefault();
               void takeFile(file);
             }}
-            rows={5}
+            rows={6}
+            autoFocus={false}
+            spellCheck={false}
             placeholder="A receipt JSON body, or an email: Received: from … / From: …"
-            className="mt-1 w-full rounded border border-input bg-background p-3 font-mono text-xs outline-none focus:border-primary"
+            className="relative z-10 mt-1 min-h-32 w-full cursor-text rounded border border-input bg-background p-3 font-mono text-sm outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/40"
           />
           <Button
             disabled={busy || !pasted.trim()}
