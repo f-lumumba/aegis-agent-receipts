@@ -50,3 +50,4 @@ use the editor.
 - Transport hardening runs through `transportSecurityMiddleware` in `src/start.ts`: TLS floor, HTTPS redirect for eligible public GET/HEAD, HSTS and hardening headers. Keep it first in the request middleware chain.
 - Demo-request contact fields are sealed with `sealLead`/`openLead` in `leads-crypto.server.ts` before persistence and decrypted only inside `listLeads`; the `leads` column checks are sized for ciphertext, while plaintext limits stay in `validateLead`.
 - Authenticity triage lives in `src/lib/authenticity.ts`: every finding quotes bytes the artifact itself carries (chunk CRCs, xref offsets, software strings, SPF/DKIM/DMARC, link hosts). The public scanner runs it locally; signed-in verdicts save to org-scoped `authenticity_checks`.
+- Keep wildlife storytelling presentation-only and homepage-scoped; the Big Five links to existing capabilities without changing security rules.

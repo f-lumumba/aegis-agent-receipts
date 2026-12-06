@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,6 +14,7 @@ const pill = "whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-xs text-
 const active = { className: "bg-primary text-primary-foreground hover:text-primary-foreground" };
 
 export function Nav() {
+  const home = useRouterState({ select: (s) => s.location.pathname === "/" });
   const [email, setEmail] = useState<string | null>(null);
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -34,7 +35,7 @@ export function Nav() {
   }, [email]);
   const items = email ? [...app.filter((i) => i.to !== "/leads" || platformAdmin), ...pub.slice(1)] : pub;
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur">
+    <header className={`sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur ${home ? "crest-nav" : ""}`}>
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
         <Link to="/" className="flex items-center gap-2 font-mono text-sm font-bold tracking-wider">
           <span className="grid h-7 w-7 place-items-center rounded border border-primary text-primary glow text-[10px]">LC</span>
