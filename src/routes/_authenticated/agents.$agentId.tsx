@@ -16,10 +16,10 @@ import { AGENT_IDS, CAN, EMPTY_SCOPE, SCOPE_OPERATIONS, evaluateScopedAction, va
 
 export const Route = createFileRoute("/_authenticated/agents/$agentId")({
   head: ({ params }) => ({ meta: [
-    { title: `${params.agentId} scope — AegisCore Engine` },
+    { title: `${params.agentId} scope — Luspa Crest` },
     { name: "description", content: "Explicit agent action permissions, API and database allow-lists, and spending limits." },
     { property: "og:title", content: `${params.agentId} — Agent scope` },
-    { property: "og:description", content: "Pre-policy agent permissions and spending controls in AegisCore Engine." },
+    { property: "og:description", content: "Pre-policy agent permissions and spending controls in Luspa Crest." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   component: AgentPage,

@@ -5,9 +5,9 @@ import { getPublicKey } from "@/lib/receipts.functions";
 export const Route = createFileRoute("/security")({
   loader: () => getPublicKey(),
   head: () => ({ meta: [
-    { title: "Security & Public Key — AegisCore Engine" },
-    { name: "description", content: "AegisCore's published Ed25519 receipt-signing key and security architecture." },
-    { property: "og:title", content: "Security — AegisCore" },
+    { title: "Security & Public Key — Luspa Crest" },
+    { name: "description", content: "Luspa Crest's published Ed25519 receipt-signing key and security architecture." },
+    { property: "og:title", content: "Security — Luspa Crest" },
     { property: "og:description", content: "Published signing key and security posture." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),

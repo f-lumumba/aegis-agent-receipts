@@ -15,9 +15,9 @@ import {
 
 export const Route = createFileRoute("/_authenticated/policies")({
   head: () => ({ meta: [
-    { title: "Policy Editor — AegisCore Engine" },
+    { title: "Policy Editor — Luspa Crest" },
     { name: "description", content: "Build agent guardrails from action, condition and decision, or describe them in plain English and let AI structure them." },
-    { property: "og:title", content: "Policy Editor — AegisCore" },
+    { property: "og:title", content: "Policy Editor — Luspa Crest" },
     { property: "og:description", content: "Structured agent guardrail rule builder." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),

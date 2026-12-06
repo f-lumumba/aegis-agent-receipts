@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "AegisCore Engine — Stop risky AI agent actions before they execute" },
+      { title: "Luspa Crest — Stop risky AI agent actions before they execute" },
       { name: "description", content: "Intercept, score and sign every autonomous agent action. Policy verification and cryptographic execution receipts." },
-      { property: "og:title", content: "AegisCore Engine" },
+      { property: "og:title", content: "Luspa Crest" },
       { property: "og:description", content: "Pre-execution security and verifiable receipts for production AI agents." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -36,7 +36,7 @@ function Landing() {
             Stop risky agent actions <span className="text-primary">before</span> they execute.
           </h1>
           <p className="mt-5 max-w-lg text-lg text-muted-foreground">
-            AegisCore intercepts every API call, query and file operation your autonomous agents attempt — scores it, checks it against policy, and issues a signed, tamper-evident receipt.
+            Luspa Crest intercepts every API call, query and file operation your autonomous agents attempt — scores it, checks it against policy, and issues a signed, tamper-evident receipt.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild className="h-auto rounded-full px-5 py-2.5 font-mono"><Link to="/demo">Try Live Demo →</Link></Button>
@@ -48,8 +48,8 @@ function Landing() {
         <Panel title="agent.ts" right={<span className="font-mono text-[10px] text-accent">● 3 lines</span>}>
           <pre className="overflow-x-auto font-mono text-sm leading-7">
 <span className="text-muted-foreground">{"// wrap any agent tool runtime"}</span>{"\n"}
-<span className="text-primary">import</span> {"{ aegis }"} <span className="text-primary">from</span> <span className="text-accent">"@aegiscore/sdk"</span>;{"\n"}
-<span className="text-primary">const</span> guard = aegis({"{"} agentId: <span className="text-accent">"agt_billing_07"</span>, key: process.env.AEGIS_KEY {"}"});{"\n"}
+<span className="text-primary">import</span> {"{ luspaCrest }"} <span className="text-primary">from</span> <span className="text-accent">"@luspacrest/sdk"</span>;{"\n"}
+<span className="text-primary">const</span> guard = luspaCrest({"{"} agentId: <span className="text-accent">"agt_billing_07"</span>, key: process.env.LUSPA_CREST_KEY {"}"});{"\n"}
 <span className="text-primary">const</span> tools = guard.wrap(agent.tools); <span className="text-muted-foreground">{"// every call: checked, scored, receipted"}</span>
           </pre>
         </Panel>

@@ -28,7 +28,7 @@ export function DemoModal({ open, onOpenChange }: { open: boolean; onOpenChange:
       <DialogContent className="border-border bg-card">
         <DialogHeader>
           <DialogTitle className="font-mono">Book a demo</DialogTitle>
-          <DialogDescription>See AegisCore intercept your agents' riskiest actions live.</DialogDescription>
+          <DialogDescription>See Luspa Crest intercept your agents' riskiest actions live.</DialogDescription>
         </DialogHeader>
         {done ? (
           <p className="py-6 text-center font-mono text-sm text-accent">Request received. We'll be in touch.</p>

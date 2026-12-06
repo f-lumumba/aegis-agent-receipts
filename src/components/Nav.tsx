@@ -37,8 +37,8 @@ export function Nav() {
     <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
         <Link to="/" className="flex items-center gap-2 font-mono text-sm font-bold tracking-wider">
-          <span className="grid h-7 w-7 place-items-center rounded border border-primary text-primary glow">Æ</span>
-          AEGISCORE<span className="text-accent">.engine</span>
+          <span className="grid h-7 w-7 place-items-center rounded border border-primary text-primary glow text-[10px]">LC</span>
+          LUSPA<span className="text-accent">.crest</span>
         </Link>
         <nav className="ml-auto flex max-w-full gap-1 overflow-x-auto rounded-full border border-border bg-card p-1">
           {items.map((i) => <Link key={i.to} to={i.to} activeOptions={{ exact: i.to === "/" }} className={pill} activeProps={active}>{i.label}</Link>)}

@@ -5,9 +5,9 @@ import { API_RATE_PER_MIN, API_MAX_BODY_BYTES, MAX_TASK_LEN } from "@/lib/engine
 
 export const Route = createFileRoute("/docs")({
   head: () => ({ meta: [
-    { title: "Check API docs — AegisCore Engine" },
+    { title: "Check API docs — Luspa Crest" },
     { name: "description", content: "POST /api/v1/check: evaluate any agent action against your policies and get a risk score, decision and Ed25519-signed receipt." },
-    { property: "og:title", content: "AegisCore Check API" },
+    { property: "og:title", content: "Luspa Crest Check API" },
     { property: "og:description", content: "Pre-execution policy checks for AI agents over one REST call." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
@@ -19,14 +19,14 @@ function Docs() {
   const [tab, setTab] = useState<"curl" | "js" | "py">("curl");
   const url = `${origin}/api/v1/check`;
   const snippets = {
-    curl: `curl -X POST ${url} \\\n  -H "Authorization: Bearer $AEGIS_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"action": "DELETE FROM customers"}'`,
-    js: `const headers = { Authorization: \`Bearer \${process.env.AEGIS_KEY}\`, "Content-Type": "application/json" };\nasync function check(body) {\n  const r = await fetch("${url}", { method: "POST", headers, body: JSON.stringify(body) });\n  if (!r.ok) throw new Error(\`AegisCore HTTP \${r.status}\`);\n  return r.json();\n}\nlet result = await check({ action: "Refund $80" });\nwhile (result.status === "pending") {\n  if (Date.now() >= Date.parse(result.approvalDeadline)) throw new Error("Approval timeout: denied");\n  await new Promise(resolve => setTimeout(resolve, 5000));\n  result = await check({ requestId: result.id });\n}\nif (result.decision !== "allow") throw new Error(\`AegisCore: \${result.decision}\`);\n// Only now may your agent execute its action.`,
-    py: `import os, requests, time\nfrom datetime import datetime, timezone\nheaders = {"Authorization": f"Bearer {os.environ['AEGIS_KEY']}"}\ndef check(body):\n    r = requests.post("${url}", headers=headers, json=body, timeout=10)\n    r.raise_for_status()\n    return r.json()\nresult = check({"action": "Refund $80"})\nwhile result["status"] == "pending":\n    deadline = datetime.fromisoformat(result["approvalDeadline"].replace("Z", "+00:00"))\n    if datetime.now(timezone.utc) >= deadline:\n        raise PermissionError("Approval timeout: denied")\n    time.sleep(5)\n    result = check({"requestId": result["id"]})\nif result["decision"] != "allow":\n    raise PermissionError(f"AegisCore: {result['decision']}")`,
+    curl: `curl -X POST ${url} \\\n  -H "Authorization: Bearer $LUSPA_CREST_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"action": "DELETE FROM customers"}'`,
+    js: `const headers = { Authorization: \`Bearer \${process.env.LUSPA_CREST_KEY}\`, "Content-Type": "application/json" };\nasync function check(body) {\n  const r = await fetch("${url}", { method: "POST", headers, body: JSON.stringify(body) });\n  if (!r.ok) throw new Error(\`Luspa Crest HTTP \${r.status}\`);\n  return r.json();\n}\nlet result = await check({ action: "Refund $80" });\nwhile (result.status === "pending") {\n  if (Date.now() >= Date.parse(result.approvalDeadline)) throw new Error("Approval timeout: denied");\n  await new Promise(resolve => setTimeout(resolve, 5000));\n  result = await check({ requestId: result.id });\n}\nif (result.decision !== "allow") throw new Error(\`Luspa Crest: \${result.decision}\`);\n// Only now may your agent execute its action.`,
+    py: `import os, requests, time\nfrom datetime import datetime, timezone\nheaders = {"Authorization": f"Bearer {os.environ['LUSPA_CREST_KEY']}"}\ndef check(body):\n    r = requests.post("${url}", headers=headers, json=body, timeout=10)\n    r.raise_for_status()\n    return r.json()\nresult = check({"action": "Refund $80"})\nwhile result["status"] == "pending":\n    deadline = datetime.fromisoformat(result["approvalDeadline"].replace("Z", "+00:00"))\n    if datetime.now(timezone.utc) >= deadline:\n        raise PermissionError("Approval timeout: denied")\n    time.sleep(5)\n    result = check({"requestId": result["id"]})\nif result["decision"] != "allow":\n    raise PermissionError(f"Luspa Crest: {result['decision']}")`,
   };
   const sample = `{\n  "id": "9b1c…",\n  "agentId": "agt_billing_07",\n  "action": { "type": "sql", "verb": "DELETE", "target": "customers" },\n  "riskScore": 70,\n  "riskLevel": "high",\n  "decision": "block",\n  "reasons": ["Destructive operation (+40)", "Unbounded data scope: no WHERE clause (+25)"],\n  "checks": [{ "name": "Block DELETE/UPDATE without WHERE clause", "outcome": "fail", "effect": "block", "detail": "verb=DELETE where=false" }],\n  "executed": false,\n  "latencyMs": 1.42,\n  "receipt": { "body": { … "prevHash": "…" }, "hash": "…", "signature": "…", "publicKey": "…", "alg": "Ed25519+SHA-256" }\n}`;
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
-      <PageHead k="API" title="POST /api/v1/check" sub="Evaluate an agent action before your agent runs it. AegisCore only scores and decides. It never executes the action." />
+      <PageHead k="API" title="POST /api/v1/check" sub="Evaluate an agent action before your agent runs it. Luspa Crest only scores and decides. It never executes the action." />
       <div className="grid gap-4">
         <Panel title="Request" right={<div className="flex gap-1"><Pill active={tab === "curl"} onClick={() => setTab("curl")}>curl</Pill><Pill active={tab === "js"} onClick={() => setTab("js")}>JavaScript</Pill><Pill active={tab === "py"} onClick={() => setTab("py")}>Python</Pill></div>}>
           <pre className="overflow-x-auto font-mono text-xs leading-6">{snippets[tab]}</pre>

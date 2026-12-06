@@ -6,9 +6,9 @@ import { AuthenticityScanner } from "@/components/AuthenticityScanner";
 
 export const Route = createFileRoute("/authenticity")({
   head: () => ({ meta: [
-    { title: "Authenticity Check — AegisCore Engine" },
+    { title: "Authenticity Check — Luspa Crest" },
     { name: "description", content: "Drop a PDF receipt, payment screenshot, email or signed receipt and get a forgery verdict with the evidence behind it. Runs in your browser." },
-    { property: "og:title", content: "Authenticity Check — AegisCore Engine" },
+    { property: "og:title", content: "Authenticity Check — Luspa Crest" },
     { property: "og:description", content: "Document, receipt and email forgery triage: edit traces, broken checksums, spoofed senders, hidden instructions." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
@@ -29,7 +29,7 @@ function AuthenticityPage() {
       <div className="mb-6 flex items-center gap-2 border-y border-accent/40 bg-accent/10 px-4 py-3 font-mono text-xs text-accent">
         <ShieldCheck className="h-4 w-4 shrink-0" />Local analysis — the artifact never leaves this browser.
       </div>
-      <PageHead k="FORENSICS" title="Authenticity check" sub="Put a document, receipt, payment screenshot or email in. AegisCore reads what the file says about itself and returns a verdict with the evidence." />
+      <PageHead k="FORENSICS" title="Authenticity check" sub="Put a document, receipt, payment screenshot or email in. Luspa Crest reads what the file says about itself and returns a verdict with the evidence." />
       <AuthenticityScanner />
 
       <section className="mt-10">

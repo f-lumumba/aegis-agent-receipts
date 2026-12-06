@@ -1098,7 +1098,7 @@ async function analyzeReceiptJson(text: string, name: string, size: number, trus
     findings.push({ id: "receipt.signature", label: "Signature does not verify", detail: "The Ed25519 signature was not produced by the key that ships with this receipt.", weight: 45, severity: "high" });
   }
   if (trustedKey) {
-    if (r.publicKey === trustedKey) findings.push({ id: "receipt.trusted", label: "Signed by the AegisCore production key", detail: "The signing key matches the one this deployment publishes.", weight: 0, severity: "info" });
+    if (r.publicKey === trustedKey) findings.push({ id: "receipt.trusted", label: "Signed by the Luspa Crest production key", detail: "The signing key matches the one this deployment publishes.", weight: 0, severity: "info" });
     else findings.push({ id: "receipt.unknown-key", label: "Signed by an unknown key", detail: "The signature may be mathematically valid, but the key is not the one this deployment publishes.", weight: 25, severity: "warn" });
   }
   const ts = Date.parse(r.body.timestamp ?? "");

@@ -14,9 +14,9 @@ import { RiskFactors } from "@/components/RiskFactors";
 
 export const Route = createFileRoute("/demo")({
   head: () => ({ meta: [
-    { title: "Live Demo — AegisCore Engine" },
-    { name: "description", content: "Try simulated agent actions without signing up. Inspect AegisCore policy checks, risk scores, decisions and signed demo receipts." },
-    { property: "og:title", content: "Live Demo — AegisCore Engine" },
+    { title: "Live Demo — Luspa Crest" },
+    { name: "description", content: "Try simulated agent actions without signing up. Inspect Luspa Crest policy checks, risk scores, decisions and signed demo receipts." },
+    { property: "og:title", content: "Live Demo — Luspa Crest" },
     { property: "og:description", content: "A public mock agent sandbox with live safety checks and verifiable signed receipts." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ] }),
@@ -81,7 +81,7 @@ function DemoPage() {
       <div className="mb-6 flex items-center gap-2 border-y border-warning/40 bg-warning/10 px-4 py-3 font-mono text-xs text-warning"><ShieldCheck className="h-4 w-4 shrink-0" />Demo mode — simulated data.</div>
       <div className="mb-6">
         <p className="font-mono text-xs text-accent">// PUBLIC SANDBOX</p>
-        <h1 className="mt-1 text-3xl font-bold">AegisCore Live Demo</h1>
+        <h1 className="mt-1 text-3xl font-bold">Luspa Crest Live Demo</h1>
         <p className="mt-2 text-sm text-muted-foreground">Mock API + mock database only · no real systems · evaluation only · 10 checks/minute per network</p>
       </div>
       <div className="grid items-start gap-4 md:grid-cols-[1fr_1.3fr]">

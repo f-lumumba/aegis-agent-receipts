@@ -11,9 +11,9 @@ export const Route = createFileRoute("/verify")({
   validateSearch: (search: Record<string, unknown>): { mode?: "json" } => (search["mode"] === "json" ? { mode: "json" } : {}),
   loader: () => getPublicKey(),
   head: () => ({ meta: [
-    { title: "Verify a Receipt — AegisCore Engine" },
+    { title: "Verify a Receipt — Luspa Crest" },
     { name: "description", content: "Drop or paste a document, receipt or email for a forgery verdict, or paste raw receipt JSON to check its SHA-256 hash, Ed25519 signature and chain link." },
-    { property: "og:title", content: "Verify a Receipt — AegisCore" },
+    { property: "og:title", content: "Verify a Receipt — Luspa Crest" },
     { property: "og:description", content: "Paste or drop a receipt and verify it independently — no sign-up." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),

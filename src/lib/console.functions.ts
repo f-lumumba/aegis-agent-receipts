@@ -365,7 +365,7 @@ export const addMember = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { admin, email } = await gate(context as Ctx, data.orgId, CAN.manageTeam);
     const { data: prof } = await admin.from("profiles").select("id").ilike("email", data.email).maybeSingle();
-    if (!prof) throw new Error("No AegisCore account with that email yet. Ask them to sign up first.");
+    if (!prof) throw new Error("No Luspa Crest account with that email yet. Ask them to sign up first.");
     const { error } = await admin.from("org_memberships").insert({ org_id: data.orgId, user_id: prof.id, role: data.role });
     if (error) throw new Error(error.code === "23505" ? "Already a member" : "Could not add member");
     await audit(admin, data.orgId, context.userId, email, "member.added", `${data.email} as ${data.role}`);

@@ -8,9 +8,9 @@ import { RiskFactors } from "@/components/RiskFactors";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [
-    { title: "Live Telemetry — AegisCore Engine" },
+    { title: "Live Telemetry — Luspa Crest" },
     { name: "description", content: "Real-time verification latency, blocks, approvals and policy violations across your agents." },
-    { property: "og:title", content: "Live Telemetry — AegisCore" },
+    { property: "og:title", content: "Live Telemetry — Luspa Crest" },
     { property: "og:description", content: "Real-time agent security telemetry." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),

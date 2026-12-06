@@ -10,9 +10,9 @@ import type { AuthenticityResult } from "@/lib/authenticity";
 
 export const Route = createFileRoute("/_authenticated/forensics")({
   head: () => ({ meta: [
-    { title: "Forensics — AegisCore Engine" },
+    { title: "Forensics — Luspa Crest" },
     { name: "description", content: "Run authenticity checks on documents, receipts and emails and keep the verdicts in your organization's history." },
-    { property: "og:title", content: "Forensics — AegisCore Engine" },
+    { property: "og:title", content: "Forensics — Luspa Crest" },
     { property: "og:description", content: "Team history for document, receipt and email forgery triage." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },

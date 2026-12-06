@@ -9,7 +9,7 @@ export function CheckRows({ res }: { res: CheckResult }) {
     <ul className="font-mono text-xs">
       <Row ok={res.hashOk} label="SHA-256 hash matches body" />
       <Row ok={res.sigOk} label="Ed25519 signature" />
-      <Row ok={res.trustedKey} label="Signed by AegisCore server key" note="unknown" />
+      <Row ok={res.trustedKey} label="Signed by Luspa Crest server key" note="unknown" />
       <Row ok={res.genesis ? true : res.chainOk} label="Chain link (prevHash)" note="add the previous receipt to check" />
       <li className="break-all pt-2 text-muted-foreground">computed: {res.computedHash}</li>
     </ul>

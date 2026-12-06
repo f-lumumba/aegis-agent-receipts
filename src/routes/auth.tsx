@@ -11,9 +11,9 @@ const safe = (r: unknown) => (typeof r === "string" && r.startsWith("/") && !r.s
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { redirect?: string; mode?: "up" } => ({ ...(typeof s["redirect"] === "string" ? { redirect: s["redirect"] } : {}), ...(s["mode"] === "up" ? { mode: "up" as const } : {}) }),
   head: () => ({ meta: [
-    { title: "Sign in — AegisCore Engine" },
-    { name: "description", content: "Sign in to the AegisCore agent security console." },
-    { property: "og:title", content: "Sign in — AegisCore" },
+    { title: "Sign in — Luspa Crest" },
+    { name: "description", content: "Sign in to the Luspa Crest agent security console." },
+    { property: "og:title", content: "Sign in — Luspa Crest" },
     { property: "og:description", content: "Access your agent security console." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
