@@ -207,7 +207,6 @@
   .migration-photo { object-position: 64% center; }
   .migration-shade { background: linear-gradient(90deg, color-mix(in oklab, var(--crest-overlay) 89%, transparent), color-mix(in oklab, var(--crest-overlay) 48%, transparent)), linear-gradient(0deg, var(--background), transparent 25%); }
   .migration-caption { left: 20px; right: 20px; font-size: 8px; }
-  .migration-caption span:last-child { display: none; }
   .crest-proof { padding-block: 24px; }
   .crest-intro, .crest-process, .crest-close { padding-block: 60px; }
   .crest-heading { font-size: 30px; }

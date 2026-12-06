@@ -56,7 +56,7 @@ function Landing() {
             <Button variant="outline" className="crest-outline rounded-full" onClick={() => setDemo(true)}>Book a demo <ArrowUpRight size={16} /></Button>
           </div>
         </div>
-        <div className="migration-caption"><span>01 / THE GREAT MIGRATION</span><span>MARA RIVER · EAST AFRICA</span></div>
+        <div className="migration-caption"><span>01 / THE GREAT MIGRATION</span></div>
       </section>
 
       <section className="crest-proof" aria-label="Security foundations">
