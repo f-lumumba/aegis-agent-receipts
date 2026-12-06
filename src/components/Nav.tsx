@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { OrgSwitcher } from "@/components/OrgSwitcher";
 import { Button } from "@/components/ui/button";
+import logo from "@/assets/luspa-crest-logo.webp.asset.json";
 
 const pub = [{ to: "/", label: "Overview" }, { to: "/docs", label: "API" }, { to: "/verify", label: "Verify" }, { to: "/authenticity", label: "Authenticity" }, { to: "/security", label: "Security" }] as const;
 const app = [
@@ -37,9 +38,8 @@ export function Nav() {
   return (
     <header className={`sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur ${home ? "crest-nav" : ""}`}>
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
-        <Link to="/" className="flex items-center gap-2 font-mono text-sm font-bold tracking-wider">
-          <span className="grid h-7 w-7 place-items-center rounded border border-primary text-primary glow text-[10px]">LC</span>
-          LUSPA<span className="text-accent">.crest</span>
+        <Link to="/" aria-label="Luspa Crest home" className="flex shrink-0 items-center">
+          <img src={logo.url} alt="Luspa Crest Big Five" width={880} height={284} className="h-auto w-48 object-contain sm:w-56" />
         </Link>
         <nav className="ml-auto flex max-w-full gap-1 overflow-x-auto rounded-full border border-border bg-card p-1">
           {items.map((i) => <Link key={i.to} to={i.to} activeOptions={{ exact: i.to === "/" }} className={pill} activeProps={active}>{i.label}</Link>)}
