@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AuthenticityScanner } from "@/components/AuthenticityScanner";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Panel, PageHead } from "@/components/kit";
 import { PasteButton } from "@/components/PasteButton";
 import { CheckRows, type CheckResult } from "@/components/ReceiptCheck";
@@ -28,6 +28,7 @@ function VerifyPage() {
   const { publicKey } = Route.useLoaderData();
   const { mode } = Route.useSearch();
   const [text, setText] = useState("");
+  const pasteRef = useRef<HTMLTextAreaElement>(null);
   const [prevText, setPrevText] = useState("");
   const [res, setRes] = useState<CheckResult | { error: string } | null>(null);
   const [detected, setDetected] = useState<Receipt | null>(null);
@@ -77,10 +78,10 @@ function VerifyPage() {
           <input type="file" accept=".json,application/json,text/plain" className="sr-only" aria-label="Upload receipt file" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setText(await f.text()); }} />
         </label>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <label className="font-mono text-xs text-muted-foreground">Receipt JSON — paste it here</label>
-          <PasteButton onText={(t) => { setText(t); void verify(t); }} />
+          <label htmlFor="receipt-paste" className="font-mono text-xs text-muted-foreground">Receipt JSON — paste it here</label>
+          <PasteButton onBlocked={() => pasteRef.current?.focus()} onText={(t) => { setText(t); void verify(t); }} />
         </div>
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={10} className={area} placeholder='{"body": {...}, "hash": "...", "signature": "...", "publicKey": "..."}' />
+        <textarea id="receipt-paste" ref={pasteRef} value={text} onChange={(e) => setText(e.target.value)} rows={10} className={area} placeholder='{"body": {...}, "hash": "...", "signature": "...", "publicKey": "..."}' />
         <label className="mt-3 block font-mono text-xs text-muted-foreground">Previous receipt JSON (optional, checks the chain link)</label>
         <textarea value={prevText} onChange={(e) => setPrevText(e.target.value)} rows={4} className={area} />
         <button onClick={() => void verify()} className="mt-3 w-full rounded-full bg-primary py-2 font-mono text-sm font-bold text-primary-foreground">Verify receipt</button>

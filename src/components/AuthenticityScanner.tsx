@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { FileSearch, ScanLine, ShieldCheck, Upload } from "lucide-react";
 import { Panel, Pill } from "@/components/kit";
 import { PasteButton } from "@/components/PasteButton";
+import { Button } from "@/components/ui/button";
 import { analyzeArtifact, analyzeText, MAX_BYTES, type AuthenticityResult, type Verdict } from "@/lib/authenticity";
 import { tryParseReceipt, type Receipt } from "@/lib/receipt-core";
 import { SAMPLES } from "@/lib/authenticity-samples";
@@ -32,6 +33,7 @@ export function AuthenticityScanner({ trustedKey, onSave, onReceipt }: {
   const [pasted, setPasted] = useState("");
   const [saved, setSaved] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const pasteRef = useRef<HTMLTextAreaElement>(null);
 
   async function run(work: () => Promise<AuthenticityResult>, source = "") {
     setBusy(true); setError(""); setSaved(false);
@@ -80,23 +82,31 @@ export function AuthenticityScanner({ trustedKey, onSave, onReceipt }: {
             />
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-            <label className="font-mono text-xs text-muted-foreground">…or paste a receipt, an email or any text</label>
-            <PasteButton onText={(t) => { setPasted(t); void run(() => analyzeText(t, "pasted-input", trustedKey ? { trustedKey } : {}), t); }} />
+            <label htmlFor="artifact-paste" className="font-mono text-xs text-muted-foreground">Paste a receipt, email, text or screenshot</label>
+            <PasteButton onBlocked={() => pasteRef.current?.focus()} onFile={(file) => void takeFile(file)} onText={(t) => { setPasted(t); void run(() => analyzeText(t, "pasted-input", trustedKey ? { trustedKey } : {}), t); }} />
           </div>
           <textarea
+            id="artifact-paste"
+            ref={pasteRef}
             value={pasted}
             onChange={(e) => setPasted(e.target.value)}
+            onPaste={(event) => {
+              const file = event.clipboardData.files[0];
+              if (!file) return;
+              event.preventDefault();
+              void takeFile(file);
+            }}
             rows={5}
             placeholder="A receipt JSON body, or an email: Received: from … / From: …"
             className="mt-1 w-full rounded border border-input bg-background p-3 font-mono text-xs outline-none focus:border-primary"
           />
-          <button
+          <Button
             disabled={busy || !pasted.trim()}
             onClick={() => void run(() => analyzeText(pasted, "pasted-input", trustedKey ? { trustedKey } : {}), pasted)}
-            className="mt-2 w-full rounded-full bg-primary py-2 font-mono text-sm font-bold text-primary-foreground disabled:opacity-40"
+            className="mt-2 w-full rounded-full font-mono text-sm font-bold"
           >
             Check pasted text
-          </button>
+          </Button>
         </Panel>
 
         <Panel title="Built-in samples" right={<span className="font-mono text-[10px] text-muted-foreground">synthetic fixtures</span>}>
