@@ -15,7 +15,9 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticityRouteImport } from './routes/authenticity'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as DocsRouteImport } from './routes/docs'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SecurityRouteImport } from './routes/security'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -57,9 +59,19 @@ const DocsRoute = DocsRouteImport.update({
   path: '/docs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SecurityRoute = SecurityRouteImport.update({
   id: '/security',
   path: '/security',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VerifyRoute = VerifyRouteImport.update({
@@ -126,7 +138,9 @@ export interface FileRoutesByFullPath {
   '/authenticity': typeof AuthenticityRoute
   '/demo': typeof DemoRoute
   '/docs': typeof DocsRoute
+  '/privacy': typeof PrivacyRoute
   '/security': typeof SecurityRoute
+  '/terms': typeof TermsRoute
   '/verify': typeof VerifyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -145,7 +159,9 @@ export interface FileRoutesByTo {
   '/authenticity': typeof AuthenticityRoute
   '/demo': typeof DemoRoute
   '/docs': typeof DocsRoute
+  '/privacy': typeof PrivacyRoute
   '/security': typeof SecurityRoute
+  '/terms': typeof TermsRoute
   '/verify': typeof VerifyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -166,7 +182,9 @@ export interface FileRoutesById {
   '/authenticity': typeof AuthenticityRoute
   '/demo': typeof DemoRoute
   '/docs': typeof DocsRoute
+  '/privacy': typeof PrivacyRoute
   '/security': typeof SecurityRoute
+  '/terms': typeof TermsRoute
   '/verify': typeof VerifyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -187,7 +205,9 @@ export interface FileRouteTypes {
     | '/authenticity'
     | '/demo'
     | '/docs'
+    | '/privacy'
     | '/security'
+    | '/terms'
     | '/verify'
     | '/admin'
     | '/dashboard'
@@ -206,7 +226,9 @@ export interface FileRouteTypes {
     | '/authenticity'
     | '/demo'
     | '/docs'
+    | '/privacy'
     | '/security'
+    | '/terms'
     | '/verify'
     | '/admin'
     | '/dashboard'
@@ -226,7 +248,9 @@ export interface FileRouteTypes {
     | '/authenticity'
     | '/demo'
     | '/docs'
+    | '/privacy'
     | '/security'
+    | '/terms'
     | '/verify'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
@@ -247,7 +271,9 @@ export interface RootRouteChildren {
   AuthenticityRoute: typeof AuthenticityRoute
   DemoRoute: typeof DemoRoute
   DocsRoute: typeof DocsRoute
+  PrivacyRoute: typeof PrivacyRoute
   SecurityRoute: typeof SecurityRoute
+  TermsRoute: typeof TermsRoute
   VerifyRoute: typeof VerifyRoute
   ApiV1CheckRoute: typeof ApiV1CheckRoute
 }
@@ -296,11 +322,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/security': {
       id: '/security'
       path: '/security'
       fullPath: '/security'
       preLoaderRoute: typeof SecurityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verify': {
@@ -417,7 +457,9 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticityRoute: AuthenticityRoute,
   DemoRoute: DemoRoute,
   DocsRoute: DocsRoute,
+  PrivacyRoute: PrivacyRoute,
   SecurityRoute: SecurityRoute,
+  TermsRoute: TermsRoute,
   VerifyRoute: VerifyRoute,
   ApiV1CheckRoute: ApiV1CheckRoute,
 }
