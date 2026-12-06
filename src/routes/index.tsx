@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ArrowDown, ArrowUpRight, ShieldCheck, Fingerprint, Radar, LockKeyhole, Power } from "lucide-react";
 import { DemoModal } from "@/components/DemoModal";
 import { Button } from "@/components/ui/button";
+import { ComplianceMapping, ExposureCalculator } from "@/components/EnterpriseReadiness";
 import migration from "@/assets/migration.jpg.asset.json";
 import lion from "@/assets/lion.jpg.asset.json";
 import elephant from "@/assets/elephant.jpg.asset.json";
@@ -20,6 +21,8 @@ export const Route = createFileRoute("/")({
     { property: "og:description", content: "Five pillars of protection. One command centre for autonomous AI agents." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
+    { property: "og:image", content: migration.url },
+    { name: "twitter:image", content: migration.url },
   ] }),
   component: Landing,
 });
@@ -94,6 +97,9 @@ function Landing() {
           ["03", "Keep the proof", "Read the decision, inspect the risk factors and verify the signed receipt. Accountability follows every check."],
         ].map(([number, title, text]) => <div key={number} className="border-t border-border pt-6"><p className="font-mono text-xs text-primary">{number}</p><h3 className="mt-5 text-xl">{title}</h3><p className="mt-3 text-sm leading-7 text-muted-foreground">{text}</p></div>)}</div>
       </section>
+
+      <ComplianceMapping onBookDemo={() => setDemo(true)} />
+      <ExposureCalculator onBookDemo={() => setDemo(true)} />
 
       <section className="crest-forensics"><div className="crest-shell grid gap-8 md:grid-cols-2 md:items-center"><div><p className="crest-eyebrow">TRUST THE EVIDENCE</p><h2 className="crest-heading mt-4">Question the document.<br /><span className="text-muted-foreground">Inspect the signals.</span></h2></div><div className="max-w-md md:justify-self-end"><p className="leading-7 text-muted-foreground">Receipts, PDFs, payment screenshots and emails. Upload or paste an artifact to inspect signs of manipulation — or independently verify a Luspa Crest signed receipt.</p><Button asChild className="crest-primary mt-6 rounded-full"><Link to="/verify">Check a document <ArrowUpRight size={16} /></Link></Button></div></div></section>
 

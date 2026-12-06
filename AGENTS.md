@@ -52,3 +52,4 @@ use the editor.
 - Authenticity triage lives in `src/lib/authenticity.ts`: every finding quotes bytes the artifact itself carries (chunk CRCs, xref offsets, software strings, SPF/DKIM/DMARC, link hosts). The public scanner runs it locally; signed-in verdicts save to org-scoped `authenticity_checks`.
 - Keep wildlife storytelling presentation-only and homepage-scoped; the Big Five links to existing capabilities without changing security rules.
 - Shared header and homepage footer use the same CDN logo pointer; derive the local browser favicon from its shield so branding stays consistent.
+- Homepage assurance mapping is presentation-only; the browser-only exposure model in `exposure.ts` uses explicit visitor assumptions, never security risk scores, invented losses or compliance guarantees.

@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Homepage EU AI Act/SOC 2/ISO 42001 capability mapping and buyer-input exposure calculator; five model tests passed; framework switching, $6,000 calculation, export, invalid inputs, zero rate and demo booking verified at desktop/tablet/phone with no runtime errors or page overflow
 - [x] Original migration-led homepage and interactive Big Five presentation; desktop/tablet/phone image, switching, booking and document-check navigation verified; security tools unchanged
 - [x] Authenticity Lab: PDF receipt, payment image, email or AegisCore receipt in, forgery verdict with evidence out — public, browser-local; 134 tests passed and browser verified (samples, real file upload, pasted text, mobile, zero console errors)
 - [x] Signed-in authenticity history: org-scoped `authenticity_checks` with RLS, save/list through the console gate, tenant-isolation SQL and server coverage
