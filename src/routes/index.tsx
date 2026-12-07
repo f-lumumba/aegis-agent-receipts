@@ -4,14 +4,14 @@ import { ArrowDown, ArrowUpRight, ShieldCheck, Fingerprint, Radar, LockKeyhole, 
 import { DemoModal } from "@/components/DemoModal";
 import { Button } from "@/components/ui/button";
 import { ComplianceMapping, ExposureCalculator } from "@/components/EnterpriseReadiness";
-import migration from "@/assets/migration.jpg.asset.json";
-import lion from "@/assets/lion.jpg.asset.json";
-import elephant from "@/assets/elephant.jpg.asset.json";
-import leopard from "@/assets/leopard.jpg.asset.json";
-import buffalo from "@/assets/buffalo.jpg.asset.json";
-import rhino from "@/assets/rhino.jpg.asset.json";
+const migration = { url: "/brand/migration.jpg" };
+const lion = { url: "/brand/lion.jpg" };
+const elephant = { url: "/brand/elephant.jpg" };
+const leopard = { url: "/brand/leopard.jpg" };
+const buffalo = { url: "/brand/buffalo.jpg" };
+const rhino = { url: "/brand/rhino.jpg" };
 import credits from "@/assets/wildlife-credits.json";
-import logo from "@/assets/luspa-crest-logo-clean.webp.asset.json";
+const logo = { url: "/brand/luspa-crest-logo-clean.webp" };
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [

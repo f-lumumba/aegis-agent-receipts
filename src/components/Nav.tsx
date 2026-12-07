@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { OrgSwitcher } from "@/components/OrgSwitcher";
 import { Button } from "@/components/ui/button";
-import logo from "@/assets/luspa-crest-logo-clean.webp.asset.json";
+const logo = { url: "/brand/luspa-crest-logo-clean.webp" };
 
 const pub = [{ to: "/", label: "Overview" }, { to: "/docs", label: "API" }, { to: "/verify", label: "Verify" }, { to: "/authenticity", label: "Authenticity" }, { to: "/security", label: "Security" }] as const;
 const app = [
