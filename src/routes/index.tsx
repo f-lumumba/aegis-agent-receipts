@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowDown, ArrowUpRight, Boxes, Crosshair, Fingerprint, ScanText, UserRoundCheck } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Boxes, Crosshair, Fingerprint, ScanText, ShieldCheck, UserRoundCheck } from "lucide-react";
 import { DemoModal } from "@/components/DemoModal";
 import { HomeTelemetry } from "@/components/HomeTelemetry";
 import { HomeVerifier } from "@/components/HomeVerifier";
@@ -72,6 +72,7 @@ function Landing() {
               <p className="hero-description">Intercept every action before execution. Enforce explicit boundaries. Escalate consequential decisions. Leave cryptographic proof.</p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Button asChild className="crest-primary rounded-full"><Link to="/demo">Try Live Demo <ArrowUpRight size={16} /></Link></Button>
+                <Button asChild variant="outline" className="crest-outline rounded-full"><a href="#verify">Verify a receipt <ShieldCheck size={16} /></a></Button>
                 <Button variant="outline" className="crest-outline rounded-full" onClick={() => setDemo(true)}>Book a demo <ArrowUpRight size={16} /></Button>
               </div>
             </div>
@@ -81,9 +82,11 @@ function Landing() {
               <div><dt>EVIDENCE OUTPUT</dt><dd>Ed25519 + SHA-256 receipt</dd></div>
             </dl>
           </div>
-          <HomeTelemetry />
         </div>
       </section>
+
+      <HomeVerifier />
+      <div className="crest-shell pb-16"><HomeTelemetry /></div>
 
       <section className="crest-proof" aria-label="Security foundations">
         <div className="crest-shell proof-grid">
@@ -146,7 +149,6 @@ function Landing() {
 
       <ComplianceMapping onBookDemo={() => setDemo(true)} />
       <ExposureCalculator onBookDemo={() => setDemo(true)} />
-      <HomeVerifier />
 
       <section className="crest-shell crest-close">
         <p className="crest-eyebrow">DEPLOY CONTROL. PRESERVE VELOCITY.</p>

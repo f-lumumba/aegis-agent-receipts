@@ -5,15 +5,15 @@ import { Button } from "@/components/ui/button";
 
 export function HomeVerifier() {
   return (
-    <section className="home-verifier" aria-labelledby="home-verifier-title">
+    <section id="verify" className="home-verifier scroll-mt-20" aria-labelledby="home-verifier-title">
       <div className="crest-shell">
         <div className="home-verifier-heading">
           <div>
             <p className="crest-eyebrow"><FileSearch size={15} /> INSTANT EVIDENCE / BROWSER-LOCAL ANALYSIS</p>
-            <h2 id="home-verifier-title" className="crest-heading">Drop the artifact.<br /><span className="text-primary">Inspect the proof.</span></h2>
+            <h2 id="home-verifier-title" className="crest-heading">Verify in five seconds.<br /><span className="text-primary">No sign-up.</span></h2>
           </div>
           <div className="max-w-md">
-            <p>Upload or paste a Luspa Crest receipt, PDF, payment image or email. Structural signals and receipt cryptography are checked in this browser; the artifact is not uploaded.</p>
+            <p>Click a built-in sample below, or upload or paste a Luspa Crest receipt, PDF, payment image or email. Structural signals and receipt cryptography are checked in this browser; the artifact is not uploaded.</p>
             <p className="mt-3 flex gap-2 text-xs text-muted-foreground"><ShieldCheck size={15} className="shrink-0 text-accent" />Authenticity signals support review; they do not prove legal authenticity on their own.</p>
           </div>
         </div>
