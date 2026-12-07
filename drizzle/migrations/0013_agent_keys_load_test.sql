@@ -1,0 +1,1 @@
+ALTER TABLE public.agent_keys ADD COLUMN IF NOT EXISTS load_test boolean NOT NULL DEFAULT false;

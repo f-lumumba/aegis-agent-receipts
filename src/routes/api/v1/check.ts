@@ -30,7 +30,7 @@ export const Route = createFileRoute("/api/v1/check")({
         if (!requestId && (!action || action.length > MAX_TASK_LEN)) return fail(400, "invalid_action", `"action" must be a string of 1–${MAX_TASK_LEN} characters`);
 
         const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
-        const { data: k } = await admin.from("agent_keys").select("id, org_id, agent_id, revoked_at, expires_at").eq("key_hash", await sha256Hex(key)).maybeSingle();
+        const { data: k } = await admin.from("agent_keys").select("id, org_id, agent_id, revoked_at, expires_at, load_test").eq("key_hash", await sha256Hex(key)).maybeSingle();
         if (!k || !k.org_id) return fail(401, "unauthorized", "Invalid API key");
         const status = keyStatus(k);
         if (status !== "active") return fail(401, `key_${status}`, `This API key is ${status}`);
@@ -70,7 +70,7 @@ export const Route = createFileRoute("/api/v1/check")({
         const { data: ev, error } = await admin.from("events").insert({
           org_id: orgId, user_id: null, agent_id: k.agent_id, task: action, action_type: parsed.type, parsed: parsed as any, risk: score,
           risk_level: riskLevel(score), reasons, checks: checks as any, decision, status: decision === "approval" ? "pending" : "done", latency_ms: latency,
-          violations: checks.filter((c) => c.outcome === "fail").map((c) => c.name), result, source: "api", key_id: k.id,
+          violations: checks.filter((c) => c.outcome === "fail").map((c) => c.name), result, source: k.load_test ? "loadtest" : "api", simulated: k.load_test === true, key_id: k.id,
         }).select("*").single();
         if (error || !ev) return fail(500, "internal", "Could not record check");
         decision = ev.decision as typeof decision; checks = ev.checks as unknown as typeof checks;

@@ -22,12 +22,14 @@ export type Database = {
           key_hash: string
           key_prefix: string
           last_used_at: string | null
+          load_test: boolean
           name: string
           org_id: string | null
           revoked_at: string | null
           rotated_at: string
           rotated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           agent_id: string
           expires_at?: string | null
@@ -35,6 +37,7 @@ export type Database = {
           key_hash: string
           key_prefix: string
           last_used_at?: string | null
+          load_test?: boolean
           name?: string
           org_id?: string | null
           revoked_at?: string | null
@@ -48,6 +51,7 @@ export type Database = {
           key_hash?: string
           key_prefix?: string
           last_used_at?: string | null
+          load_test?: boolean
           name?: string
           org_id?: string | null
           revoked_at?: string | null
@@ -69,21 +73,22 @@ export type Database = {
           actions_blocked: boolean
           agent_id: string
           org_id: string
-          scope: Json
+          scope: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           actions_blocked?: boolean
           agent_id: string
           org_id: string
-          scope?: Json
+          scope?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
           actions_blocked?: boolean
           agent_id?: string
           org_id?: string
-          scope?: Json
+          scope?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: [
@@ -106,6 +111,7 @@ export type Database = {
           id: string
           org_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_email?: string | null
@@ -139,21 +145,22 @@ export type Database = {
           artifact_kind: string
           created_at: string
           created_by: string
-          facts: Json
+          facts: NonNullable<Json>
           file_name: string
-          findings: Json
+          findings: NonNullable<Json>
           id: string
           org_id: string
           score: number
           verdict: string
         }
+        ComputedFields: never
         Insert: {
           artifact_kind: string
           created_at?: string
           created_by: string
-          facts?: Json
+          facts?: NonNullable<Json>
           file_name: string
-          findings?: Json
+          findings?: NonNullable<Json>
           id?: string
           org_id: string
           score: number
@@ -163,9 +170,9 @@ export type Database = {
           artifact_kind?: string
           created_at?: string
           created_by?: string
-          facts?: Json
+          facts?: NonNullable<Json>
           file_name?: string
-          findings?: Json
+          findings?: NonNullable<Json>
           id?: string
           org_id?: string
           score?: number
@@ -187,6 +194,7 @@ export type Database = {
           ip_hash: string
           window_started_at: string
         }
+        ComputedFields: never
         Insert: {
           checks?: number
           ip_hash: string
@@ -204,7 +212,7 @@ export type Database = {
           action_type: string
           agent_id: string
           approval_deadline: string | null
-          checks: Json
+          checks: NonNullable<Json>
           created_at: string
           decided_at: string | null
           decided_by: string | null
@@ -214,8 +222,8 @@ export type Database = {
           key_id: string | null
           latency_ms: number
           org_id: string | null
-          parsed: Json
-          reasons: Json
+          parsed: NonNullable<Json>
+          reasons: NonNullable<Json>
           result: string | null
           reviewer_email: string | null
           risk: number
@@ -225,13 +233,14 @@ export type Database = {
           status: string
           task: string
           user_id: string | null
-          violations: Json
+          violations: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           action_type: string
           agent_id: string
           approval_deadline?: string | null
-          checks?: Json
+          checks?: NonNullable<Json>
           created_at?: string
           decided_at?: string | null
           decided_by?: string | null
@@ -241,8 +250,8 @@ export type Database = {
           key_id?: string | null
           latency_ms: number
           org_id?: string | null
-          parsed: Json
-          reasons?: Json
+          parsed: NonNullable<Json>
+          reasons?: NonNullable<Json>
           result?: string | null
           reviewer_email?: string | null
           risk: number
@@ -252,13 +261,13 @@ export type Database = {
           status: string
           task: string
           user_id?: string | null
-          violations?: Json
+          violations?: NonNullable<Json>
         }
         Update: {
           action_type?: string
           agent_id?: string
           approval_deadline?: string | null
-          checks?: Json
+          checks?: NonNullable<Json>
           created_at?: string
           decided_at?: string | null
           decided_by?: string | null
@@ -268,8 +277,8 @@ export type Database = {
           key_id?: string | null
           latency_ms?: number
           org_id?: string | null
-          parsed?: Json
-          reasons?: Json
+          parsed?: NonNullable<Json>
+          reasons?: NonNullable<Json>
           result?: string | null
           reviewer_email?: string | null
           risk?: number
@@ -279,7 +288,7 @@ export type Database = {
           status?: string
           task?: string
           user_id?: string | null
-          violations?: Json
+          violations?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -302,6 +311,7 @@ export type Database = {
           name: string
           use_case: string
         }
+        ComputedFields: never
         Insert: {
           agents: string
           company: string
@@ -332,6 +342,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -365,6 +376,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           actions_blocked?: boolean
           approval_timeout_seconds?: number
@@ -388,6 +400,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           user_id: string
@@ -406,8 +419,9 @@ export type Database = {
           id: string
           name: string
           org_id: string | null
-          rule: Json
+          rule: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -415,7 +429,7 @@ export type Database = {
           id?: string
           name: string
           org_id?: string | null
-          rule: Json
+          rule: NonNullable<Json>
         }
         Update: {
           created_at?: string
@@ -424,7 +438,7 @@ export type Database = {
           id?: string
           name?: string
           org_id?: string | null
-          rule?: Json
+          rule?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -442,6 +456,7 @@ export type Database = {
           email: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -456,7 +471,7 @@ export type Database = {
       }
       receipts: {
         Row: {
-          body: Json
+          body: NonNullable<Json>
           created_at: string
           event_id: string | null
           hash: string
@@ -466,8 +481,9 @@ export type Database = {
           public_key: string
           signature: string
         }
+        ComputedFields: never
         Insert: {
-          body: Json
+          body: NonNullable<Json>
           created_at?: string
           event_id?: string | null
           hash: string
@@ -478,7 +494,7 @@ export type Database = {
           signature: string
         }
         Update: {
-          body?: Json
+          body?: NonNullable<Json>
           created_at?: string
           event_id?: string | null
           hash?: string
@@ -504,6 +520,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -535,7 +552,7 @@ export type Database = {
           action_type: string
           agent_id: string
           approval_deadline: string | null
-          checks: Json
+          checks: NonNullable<Json>
           created_at: string
           decided_at: string | null
           decided_by: string | null
@@ -545,8 +562,8 @@ export type Database = {
           key_id: string | null
           latency_ms: number
           org_id: string | null
-          parsed: Json
-          reasons: Json
+          parsed: NonNullable<Json>
+          reasons: NonNullable<Json>
           result: string | null
           reviewer_email: string | null
           risk: number
@@ -556,7 +573,7 @@ export type Database = {
           status: string
           task: string
           user_id: string | null
-          violations: Json
+          violations: NonNullable<Json>
         }[]
         SetofOptions: {
           from: "*"
@@ -587,9 +604,9 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_aal2: { Args: never; Returns: boolean }
+      is_aal2: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_org_member: { Args: { _org: string; _user: string }; Returns: boolean }
-      is_platform_admin: { Args: never; Returns: boolean }
+      is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       provision_org: {
         Args: { _name: string; _owner: string }
         Returns: string
@@ -608,7 +625,7 @@ export type Database = {
           action_type: string
           agent_id: string
           approval_deadline: string | null
-          checks: Json
+          checks: NonNullable<Json>
           created_at: string
           decided_at: string | null
           decided_by: string | null
@@ -618,8 +635,8 @@ export type Database = {
           key_id: string | null
           latency_ms: number
           org_id: string | null
-          parsed: Json
-          reasons: Json
+          parsed: NonNullable<Json>
+          reasons: NonNullable<Json>
           result: string | null
           reviewer_email: string | null
           risk: number
@@ -629,7 +646,7 @@ export type Database = {
           status: string
           task: string
           user_id: string | null
-          violations: Json
+          violations: NonNullable<Json>
         }[]
         SetofOptions: {
           from: "*"
