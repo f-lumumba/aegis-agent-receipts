@@ -6,7 +6,7 @@ import { OrgSwitcher } from "@/components/OrgSwitcher";
 import { Button } from "@/components/ui/button";
 const logo = { url: "/brand/luspa-crest-logo-clean.webp" };
 
-const pub = [{ to: "/", label: "Overview" }, { to: "/docs", label: "API" }, { to: "/verify", label: "Verify" }, { to: "/authenticity", label: "Authenticity" }, { to: "/security", label: "Security" }] as const;
+const pub = [{ to: "/", label: "Platform" }, { to: "/demo", label: "Sandbox" }, { to: "/security", label: "Compliance" }, { to: "/verify", label: "Verify Receipt" }, { to: "/docs", label: "API Docs" }] as const;
 const app = [
   { to: "/dashboard", label: "Telemetry" }, { to: "/sandbox", label: "Sandbox" }, { to: "/receipts", label: "Receipts" },
   { to: "/policies", label: "Policies" }, { to: "/assurance", label: "Assurance" }, { to: "/forensics", label: "Forensics" }, { to: "/admin", label: "Admin" }, { to: "/leads", label: "Leads" },
@@ -34,7 +34,7 @@ export function Nav() {
     if (!email) { setPlatformAdmin(false); return; }
     void supabase.from("platform_admins").select("user_id").limit(1).then(({ data }) => setPlatformAdmin(!!data?.length));
   }, [email]);
-  const items = email ? [...app.filter((i) => i.to !== "/leads" || platformAdmin), ...pub.slice(1)] : pub;
+  const items = email ? [...app.filter((i) => i.to !== "/leads" || platformAdmin), ...pub.slice(1).filter((i) => i.to !== "/demo")] : pub;
   return (
     <header className={`sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur ${home ? "crest-nav" : ""}`}>
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
@@ -45,11 +45,11 @@ export function Nav() {
           {items.map((i) => <Link key={i.to} to={i.to} activeOptions={{ exact: i.to === "/" }} className={pill} activeProps={active}>{i.label}</Link>)}
         </nav>
         {email && <AalOrgSwitcher />}
-        {!email && <Button asChild size="sm" variant="outline" className="rounded-full font-mono"><Link to="/demo">Try Live Demo</Link></Button>}
+        {!email && <Button asChild size="sm" className="rounded-full font-mono font-bold"><Link to="/auth" search={{ redirect: "/admin", mode: "up" }}>Get API Key</Link></Button>}
         {email ? (
           <button onClick={signOut} title={email} className="rounded-full border border-border px-3 py-1.5 font-mono text-xs text-muted-foreground hover:text-foreground">Sign out</button>
         ) : (
-          <Link to="/auth" className="rounded-full bg-primary px-3 py-1.5 font-mono text-xs font-bold text-primary-foreground">Sign in</Link>
+          <Link to="/auth" className="rounded-full border border-border px-3 py-1.5 font-mono text-xs text-muted-foreground hover:text-foreground">Sign in</Link>
         )}
       </div>
     </header>
