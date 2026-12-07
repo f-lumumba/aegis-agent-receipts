@@ -56,22 +56,31 @@ export function LiveTest() {
 }
 
 const frameworks = {
-  openai: { label: "OpenAI tool_calls", code: `// Gate every tool call before your code runs it
-const msg = (await openai.chat.completions.create({ model, messages, tools })).choices[0].message;
-for (const call of msg.tool_calls ?? []) {
-  const check = await luspaCheck(\`\${call.function.name} \${call.function.arguments}\`);
-  const output = check.decision === "allow"
-    ? await tools[call.function.name](JSON.parse(call.function.arguments))
-    : { blocked: true, decision: check.decision, reasons: check.reasons, receipt: check.receipt.hash };
-  messages.push(msg, { role: "tool", tool_call_id: call.id, content: JSON.stringify(output) });
+  openai: { label: "OpenAI tool_calls", code: `import OpenAI from "openai";
+const openai = new OpenAI();
+
+// Drop-in wrapper: intercept OpenAI tool_calls before execution
+async function executeWithLuspaCrest(toolCall) {
+  const actionPayload = \`\${toolCall.function.name}(\${toolCall.function.arguments})\`;
+  const check = await fetch("https://luspacrest.com/api/v1/check", {
+    method: "POST",
+    headers: { Authorization: \`Bearer \${process.env.LUSPA_CREST_KEY}\`, "Content-Type": "application/json" },
+    body: JSON.stringify({ action: actionPayload.slice(0, 500) }),
+  });
+  if (!check.ok) throw new Error(\`Luspa Crest API error: \${check.status}\`);
+  const verdict = await check.json(); // 202 = pending human approval, also not "allow"
+  if (verdict.decision !== "allow") {
+    throw new Error(\`Blocked by Luspa Crest [\${verdict.id}]: \${verdict.reasons.join(", ")}\`);
+  }
+  return { allowed: true, receipt: verdict.receipt }; // safe to run your tool; keep the receipt
 }
 
-async function luspaCheck(action) {
-  const r = await fetch("https://luspacrest.com/api/v1/check", { method: "POST",
-    headers: { Authorization: \`Bearer \${process.env.LUSPA_CREST_KEY}\`, "Content-Type": "application/json" },
-    body: JSON.stringify({ action }) });
-  if (!r.ok && r.status !== 202) throw new Error(\`Luspa Crest HTTP \${r.status}\`);
-  return r.json(); // 202 = pending human approval: treat as not allowed until polled
+// In your loop
+for (const call of msg.tool_calls ?? []) {
+  const { receipt } = await executeWithLuspaCrest(call);
+  const output = await tools[call.function.name](JSON.parse(call.function.arguments));
+  messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(output) });
+  audit.log(receipt);
 }` },
   anthropic: { label: "Anthropic / MCP", code: `// Wrap an MCP server's tool handler so every call is checked first
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -80,7 +89,7 @@ import { z } from "zod";
 const server = new McpServer({ name: "billing-tools", version: "1.0.0" });
 
 server.tool("run_sql", { query: z.string() }, async ({ query }) => {
-  const check = await luspaCheck(query);            // same helper as the OpenAI tab
+  const check = await luspaCheck(query); // POST /api/v1/check, returns the verdict JSON
   if (check.decision !== "allow") {
     return { isError: true, content: [{ type: "text",
       text: \`Blocked by Luspa Crest (\${check.decision}): \${check.reasons.join("; ")}\` }] };
