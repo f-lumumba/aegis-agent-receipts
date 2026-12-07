@@ -59,9 +59,13 @@ const frameworks = {
   openai: { label: "OpenAI tool_calls", code: `import OpenAI from "openai";
 const openai = new OpenAI();
 
+const ACTION_OF = { run_sql: (a) => a.query, issue_refund: (a) => \`refund $\${a.amount_usd} to order \${a.order_id}\` };
+
 // Drop-in wrapper: intercept OpenAI tool_calls before execution
 async function executeWithLuspaCrest(toolCall) {
-  const actionPayload = \`\${toolCall.function.name}(\${toolCall.function.arguments})\`;
+  // Send the action itself (SQL, "METHOD /path", "refund $X", "read file"), not the tool name
+  const args = JSON.parse(toolCall.function.arguments);
+  const actionPayload = ACTION_OF[toolCall.function.name]?.(args) ?? \`\${toolCall.function.name}(\${toolCall.function.arguments})\`; // unknown tools fail closed
   const check = await fetch("https://luspacrest.com/api/v1/check", {
     method: "POST",
     headers: { Authorization: \`Bearer \${process.env.LUSPA_CREST_KEY}\`, "Content-Type": "application/json" },
@@ -88,8 +92,16 @@ from anthropic import Anthropic
 client = Anthropic()
 
 # Drop-in guard for Anthropic tool_use blocks before execution
+# Map each tool to the concrete action it performs, so scopes can check it
+ACTION_OF = {
+    "run_sql": lambda i: i["query"],
+    "issue_refund": lambda i: f"refund \${i['amount_usd']} to order {i['order_id']}",
+}
+
 def guard_tool_use(tool_block) -> dict:
-    action_str = f"{tool_block.name}: {json.dumps(tool_block.input)}"[:500]
+    to_action = ACTION_OF.get(tool_block.name)
+    # Unknown tools fall back to name + JSON, which default-deny scopes block (fail closed)
+    action_str = (to_action(tool_block.input) if to_action else f"{tool_block.name}: {json.dumps(tool_block.input)}")[:500]
     resp = requests.post(
         "https://luspacrest.com/api/v1/check",
         headers={"Authorization": f"Bearer {os.environ['LUSPA_CREST_KEY']}",
@@ -137,7 +149,7 @@ def luspa_check(action: str) -> dict:
 @tool
 def issue_refund(order_id: str, amount_usd: float) -> str:
     """Refund an order."""
-    check = luspa_check(f"refund {order_id} \${amount_usd}")
+    check = luspa_check(f"refund \${amount_usd} to order {order_id}")
     if check["decision"] != "allow":
         return f"Blocked ({check['decision']}): {'; '.join(check['reasons'])}"
     return payments.refund(order_id, amount_usd)` },
