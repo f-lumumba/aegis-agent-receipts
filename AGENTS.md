@@ -53,3 +53,4 @@ use the editor.
 - Keep wildlife storytelling presentation-only and homepage-scoped; the Big Five links to existing capabilities without changing security rules.
 - Shared header and homepage footer use the same CDN logo pointer; derive the local browser favicon from its shield so branding stays consistent.
 - Homepage assurance mapping is presentation-only; the browser-only exposure model in `exposure.ts` uses explicit visitor assumptions, never security risk scores, invented losses or compliance guarantees.
+- The Executive Assurance Deck (`/assurance`) derives every figure via pure `src/lib/assurance.ts` from recorded org events/receipts; no synthetic or projected numbers.

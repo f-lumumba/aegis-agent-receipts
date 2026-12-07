@@ -20,6 +20,7 @@ import { Route as SecurityRouteImport } from './routes/security'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedAssuranceRouteImport } from './routes/_authenticated/assurance'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedForensicsRouteImport } from './routes/_authenticated/forensics'
 import { Route as AuthenticatedLeadsRouteImport } from './routes/_authenticated/leads'
@@ -84,6 +85,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAssuranceRoute = AuthenticatedAssuranceRouteImport.update({
+  id: '/assurance',
+  path: '/assurance',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -143,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/verify': typeof VerifyRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/assurance': typeof AuthenticatedAssuranceRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/forensics': typeof AuthenticatedForensicsRoute
   '/leads': typeof AuthenticatedLeadsRoute
@@ -164,6 +171,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/verify': typeof VerifyRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/assurance': typeof AuthenticatedAssuranceRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/forensics': typeof AuthenticatedForensicsRoute
   '/leads': typeof AuthenticatedLeadsRoute
@@ -187,6 +195,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/verify': typeof VerifyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/assurance': typeof AuthenticatedAssuranceRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/forensics': typeof AuthenticatedForensicsRoute
   '/_authenticated/leads': typeof AuthenticatedLeadsRoute
@@ -210,6 +219,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/verify'
     | '/admin'
+    | '/assurance'
     | '/dashboard'
     | '/forensics'
     | '/leads'
@@ -231,6 +241,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/verify'
     | '/admin'
+    | '/assurance'
     | '/dashboard'
     | '/forensics'
     | '/leads'
@@ -253,6 +264,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/verify'
     | '/_authenticated/admin'
+    | '/_authenticated/assurance'
     | '/_authenticated/dashboard'
     | '/_authenticated/forensics'
     | '/_authenticated/leads'
@@ -357,6 +369,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/assurance': {
+      id: '/_authenticated/assurance'
+      path: '/assurance'
+      fullPath: '/assurance'
+      preLoaderRoute: typeof AuthenticatedAssuranceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -425,6 +444,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedAssuranceRoute: typeof AuthenticatedAssuranceRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedForensicsRoute: typeof AuthenticatedForensicsRoute
   AuthenticatedLeadsRoute: typeof AuthenticatedLeadsRoute
@@ -437,6 +457,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedAssuranceRoute: AuthenticatedAssuranceRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedForensicsRoute: AuthenticatedForensicsRoute,
   AuthenticatedLeadsRoute: AuthenticatedLeadsRoute,

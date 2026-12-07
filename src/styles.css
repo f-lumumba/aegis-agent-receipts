@@ -219,3 +219,8 @@
   .crest-forensics { padding-block: 55px; }
 }
 @media (prefers-reduced-motion: reduce) { .guardian-photo { transition: none; } }
+
+@media print {
+  header, .print\:hidden { display: none !important; }
+  .assurance-deck { max-width: none; padding: 0; }
+}
