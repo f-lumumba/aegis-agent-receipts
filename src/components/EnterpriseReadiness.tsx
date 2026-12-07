@@ -45,10 +45,10 @@ export function ComplianceMapping({ onBookDemo }: { onBookDemo: () => void }) {
           <h2 id="compliance-title" className="crest-heading">Make governance tangible.<br /><span className="text-primary">Bring the evidence.</span></h2>
           <p className="max-w-md text-sm leading-7 text-muted-foreground">Map existing Luspa Crest controls to oversight and assurance needs. Turn agent decisions into evidence your review team can inspect.</p>
         </div>
-        <div className="guardian-tabs" role="tablist" aria-label="Compliance frameworks">
+        <div className="crest-tabs" role="tablist" aria-label="Compliance frameworks">
           {frameworks.map((item, index) => (
             <Button key={item.name} variant="ghost" role="tab" id={`framework-${index}`} aria-selected={index === selected} aria-controls="framework-panel" tabIndex={index === selected ? 0 : -1}
-              className={`guardian-tab rounded-full ${index === selected ? "guardian-tab-active" : ""}`} onClick={() => setSelected(index)}
+              className={`crest-tab rounded-full ${index === selected ? "crest-tab-active" : ""}`} onClick={() => setSelected(index)}
               onKeyDown={(event) => {
                 if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
                 event.preventDefault();

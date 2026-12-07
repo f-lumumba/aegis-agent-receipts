@@ -50,7 +50,7 @@ use the editor.
 - Transport hardening runs through `transportSecurityMiddleware` in `src/start.ts`: TLS floor, HTTPS redirect for eligible public GET/HEAD, HSTS and hardening headers. Keep it first in the request middleware chain.
 - Demo-request contact fields are sealed with `sealLead`/`openLead` in `leads-crypto.server.ts` before persistence and decrypted only inside `listLeads`; the `leads` column checks are sized for ciphertext, while plaintext limits stay in `validateLead`.
 - Authenticity triage lives in `src/lib/authenticity.ts`: every finding quotes bytes the artifact itself carries (chunk CRCs, xref offsets, software strings, SPF/DKIM/DMARC, link hosts). The public scanner runs it locally; signed-in verdicts save to org-scoped `authenticity_checks`.
-- Keep wildlife storytelling presentation-only and homepage-scoped; the Big Five links to existing capabilities without changing security rules.
-- Shared header and homepage footer use the same `public/brand/` logo file, and homepage photos live in `public/brand/`, so they render on any host (Vercel has no Lovable asset proxy); derive the favicon from the logo shield.
+- Homepage telemetry, security pillars and inline verification are presentation-only and use existing capabilities; never invent latency, uptime, certification or cryptographic claims.
+- Shared header and homepage footer use the same `public/brand/` logo file so it renders on any host (Vercel has no Lovable asset proxy); derive the favicon from the logo shield.
 - Homepage assurance mapping is presentation-only; the browser-only exposure model in `exposure.ts` uses explicit visitor assumptions, never security risk scores, invented losses or compliance guarantees.
 - The Executive Assurance Deck (`/assurance`) derives every figure via pure `src/lib/assurance.ts` from recorded org events/receipts; no synthetic or projected numbers.
