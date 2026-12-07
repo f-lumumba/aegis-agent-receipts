@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ArrowRight, Check, Copy, KeyRound, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Panel, Pill, PageHead } from "@/components/kit";
+import { FrameworkExamples, LiveTest, ReceiptSpec } from "@/components/DocsExtras";
 import { API_RATE_PER_MIN, API_MAX_BODY_BYTES, MAX_TASK_LEN } from "@/lib/engine";
 
 export const Route = createFileRoute("/docs")({
@@ -60,8 +61,11 @@ function Docs() {
           </div>
           <pre aria-label={`${tab === "js" ? "Node.js" : "Python"} five-line quickstart`} className="mt-4 max-w-full overflow-x-auto rounded border border-border bg-background p-4 font-mono text-xs leading-7 text-foreground"><code>{snippets[tab]}</code></pre>
           <p className="mt-4 text-sm leading-6 text-muted-foreground">This quickstart stops on any non-allow decision. In production, handle <span className="font-mono text-warning">202 / pending</span> by polling before execution, as described below.</p>
+          <LiveTest />
         </Panel>
       </section>
+
+      <FrameworkExamples />
 
       <section aria-label="API contract" className="mt-4 grid gap-4 md:grid-cols-2">
         <Panel title="Decision contract">
@@ -82,6 +86,8 @@ function Docs() {
       </section>
 
       <Panel title="Example blocked response" className="mt-4"><pre className="overflow-x-auto font-mono text-xs leading-6">{sample}</pre></Panel>
+
+      <ReceiptSpec />
 
       <section className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
         <div><p className="font-semibold">See the decision before you connect a key.</p><p className="mt-1 text-sm text-muted-foreground">Write a custom simulated action in the public playground or inspect the security architecture.</p></div>
