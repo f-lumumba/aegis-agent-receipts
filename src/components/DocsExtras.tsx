@@ -82,7 +82,33 @@ for (const call of msg.tool_calls ?? []) {
   messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(output) });
   audit.log(receipt);
 }` },
-  anthropic: { label: "Anthropic / MCP", code: `// Wrap an MCP server's tool handler so every call is checked first
+  anthropic: { label: "Anthropic tool_use", code: `import os, json, requests
+from anthropic import Anthropic
+
+client = Anthropic()
+
+# Drop-in guard for Anthropic tool_use blocks before execution
+def guard_tool_use(tool_block) -> dict:
+    action_str = f"{tool_block.name}: {json.dumps(tool_block.input)}"[:500]
+    resp = requests.post(
+        "https://luspacrest.com/api/v1/check",
+        headers={"Authorization": f"Bearer {os.environ['LUSPA_CREST_KEY']}",
+                 "Content-Type": "application/json"},
+        json={"action": action_str},
+        timeout=5,
+    )
+    resp.raise_for_status()
+    verdict = resp.json()  # 202 = pending human approval, also not "allow"
+    if verdict["decision"] != "allow":
+        raise PermissionError(f"Luspa Crest blocked action ({verdict['decision']}): {verdict['reasons']}")
+    return verdict["receipt"]  # signed Ed25519 receipt alongside execution permission
+
+# In your loop
+for block in message.content:
+    if block.type == "tool_use":
+        receipt = guard_tool_use(block)
+        result = tools[block.name](**block.input)` },
+  mcp: { label: "MCP server", code: `// Wrap an MCP server's tool handler so every call is checked first
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
