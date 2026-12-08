@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { analyzeArtifact, analyzeText, MAX_BYTES, type AuthenticityResult, type Verdict } from "@/lib/authenticity";
 import { tryParseReceipt, type Receipt } from "@/lib/receipt-core";
 import { SAMPLES } from "@/lib/authenticity-samples";
+import { useServerFn } from "@tanstack/react-start";
+import { runDemo } from "@/lib/demo.functions";
 
 const VERDICT_STYLE: Record<Verdict, string> = {
   genuine: "border-accent/40 text-accent",
@@ -22,8 +24,15 @@ export function VerdictTag({ v }: { v: Verdict }) {
 /** Text of a small file, so pasted-style receipt JSON dropped as a file is recognised too. */
 const decode = (b: Uint8Array) => (b.length <= 20_000 ? new TextDecoder("utf-8", { fatal: false }).decode(b) : "");
 
-export function AuthenticityScanner({ trustedKey, onSave, onReceipt }: {
+const AGENT_SAMPLES = [
+  { id: "agent-sql", label: "Agent SQL delete — fresh signed receipt", task: "DELETE FROM customers" },
+  { id: "agent-refund", label: "Agent refund $5,000 — fresh signed receipt", task: "Refund $5,000 to customer cus_demo_1042" },
+];
+
+export function AuthenticityScanner({ trustedKey, onSave, onReceipt, agentOnly }: {
   trustedKey?: string;
+  /** Homepage mode: only AI agent execution receipts as samples. */
+  agentOnly?: boolean;
   onSave?: (r: AuthenticityResult) => Promise<void>;
   onReceipt?: (r: Receipt | null) => void;
 }) {
@@ -49,7 +58,22 @@ export function AuthenticityScanner({ trustedKey, onSave, onReceipt }: {
     await run(() => analyzeArtifact(bytes, file.name, trustedKey ? { trustedKey } : {}), decode(bytes));
   }
 
+  const demo = useServerFn(runDemo);
+  const [agentNote, setAgentNote] = useState("");
+
+  async function loadAgentSample(task: string) {
+    setBusy(true); setError("");
+    try {
+      const r = await demo({ data: { customTask: task } });
+      if (!r.ok) { setError(`Demo limit reached. Try again in ${r.retryAfter}s.`); setBusy(false); return; }
+      const body = JSON.stringify(r.receipt, null, 2);
+      setAgentNote(`Signed just now by the live engine (decision: ${r.decision}). Simulated action — nothing was executed.`);
+      await run(() => analyzeText(body, "agent-receipt.json", trustedKey ? { trustedKey } : {}), body);
+    } catch (e) { setError(e instanceof Error ? e.message : "The check failed."); setBusy(false); }
+  }
+
   function loadSample(id: string) {
+    setAgentNote("");
     const s = SAMPLES.find((x) => x.id === id);
     if (!s) return;
     if (s.file) {
@@ -113,9 +137,10 @@ export function AuthenticityScanner({ trustedKey, onSave, onReceipt }: {
 
         <Panel title="Built-in samples" right={<span className="font-mono text-[10px] text-muted-foreground">synthetic fixtures</span>}>
           <div className="flex flex-wrap gap-2">
-            {SAMPLES.map((s) => <Pill key={s.id} onClick={() => loadSample(s.id)}>{s.label}</Pill>)}
+            {agentOnly && AGENT_SAMPLES.map((s) => <Pill key={s.id} onClick={() => void loadAgentSample(s.task)}>{s.label}</Pill>)}
+            {SAMPLES.filter((s) => !agentOnly || s.kind === "Receipt").map((s) => <Pill key={s.id} onClick={() => loadSample(s.id)}>{agentOnly && s.id === "receipt-tampered" ? "Tampered agent receipt — broken seal" : s.label}</Pill>)}
           </div>
-          {result && <p className="mt-3 font-mono text-[10px] text-muted-foreground">{SAMPLES.find((s) => s.label === result.name)?.note ?? "Your own file — nothing here is a fixture."}</p>}
+          {result && <p className="mt-3 font-mono text-[10px] text-muted-foreground">{agentNote || (SAMPLES.find((s) => s.label === result.name || s.text?.name === result.name)?.note ?? "Your own file — nothing here is a fixture.")}</p>}
         </Panel>
       </div>
 
