@@ -65,6 +65,16 @@ function Docs() {
         </Panel>
       </section>
 
+      <section aria-labelledby="bench-title" className="mt-4 rounded border border-border bg-card p-4">
+        <h2 id="bench-title" className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Measured benchmark · 1,000 signed checks</h2>
+        <dl className="mt-3 grid grid-cols-2 gap-3 font-mono sm:grid-cols-4">
+          {[["p50", "536 ms"], ["p95", "673 ms"], ["p99", "705 ms"], ["Signed", "1,000 / 1,000"]].map(([k, v]) => (
+            <div key={k} className="rounded border border-border bg-background p-3"><dt className="text-[10px] uppercase text-muted-foreground">{k}</dt><dd className="mt-1 text-lg text-foreground">{v}</dd></div>
+          ))}
+        </dl>
+        <p className="mt-3 text-xs leading-5 text-muted-foreground">Full round trip over the public internet to POST /api/v1/check, including key lookup, scope and policy evaluation, and Ed25519 receipt signing. Run as labelled load-test traffic, excluded from live Assurance figures.</p>
+      </section>
+
       <FrameworkExamples />
 
       <section aria-label="API contract" className="mt-4 grid gap-4 md:grid-cols-2">
