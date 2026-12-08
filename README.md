@@ -1,31 +1,33 @@
 
+
 # Luspa Crest | Autonomous AI Security & Cryptographic Checkpoint
 > **The zero-trust pre-execution enforcement layer and verifiable audit ledger for enterprise AI agents.**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](#)
-[![TypeScript](https://img.shields.io/badge/TypeScript-92%25-3178C6?logo=typescript)](#)
-[![Cryptography: Ed25519](https://img.shields.io/badge/Cryptography-Ed25519%20%2B%20SHA--256-00C781)](#)
-[![Compliance](https://img.shields.io/badge/Compliance-EU%20AI%20Act%20Art.%2014%20%7C%20ISO%2042001-blueviolet)](#)
-[![Throughput](https://img.shields.io/badge/Benchmark-p50%20536ms%20%7C%20p95%20673ms-success)](#)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
+[![TypeScript](https://shields.io)](#)
+[![Cryptography: Ed25519](https://shields.io)](#)
+[![Compliance](https://shields.io)](#)
+[![Benchmark](https://shields.io)](#)
 
 ---
 
 ## Executive Overview
 
-**Luspa Crest** is a high-throughput cryptographic proxy that intercepts autonomous AI agent tool executions (destructive SQL, external API payments, data exfiltration attempts, unauthorized file mutations) **before execution occurs**.
+**Luspa Crest** is a zero-execution cryptographic proxy that intercepts autonomous AI agent tool calls (destructive SQL, external API payments, data exfiltration attempts, unauthorized file mutations) **before execution occurs**.
 
 Every evaluated action is strictly parsed against tenant-defined default-deny scopes, scanned for prompt injections, audited under database-locked emergency kill switches, and issued an **immutable, offline-verifiable Ed25519 cryptographic execution receipt**.
 
-Live Platform: **[https://luspacrest.com](https://luspacrest.com)**  
-API Documentation: **[https://luspacrest.com/docs](https://luspacrest.com/docs)**  
-Offline Verifier: **[https://luspacrest.com/verify](https://luspacrest.com/verify)**
+* **Live Platform:** [https://luspacrest.com](https://luspacrest.com)
+* **Interactive Sandbox:** [https://luspacrest.com](https://luspacrest.com)
+* **API Documentation:** [https://luspacrest.com/docs](https://luspacrest.com/docs)
+* **Offline Receipt Verifier:** [https://luspacrest.com/verify](https://luspacrest.com/verify)
 
 ---
 
 ## Architectural Pipeline
 
 ```text
-   Autonomous AI Agent (OpenAI / Anthropic / LangChain / CrewAI)
+   Autonomous AI Agent (OpenAI / Anthropic / LangChain / MCP)
                              │
                              ▼
               [ POST /api/v1/check (Bearer ak_live_...) ]
@@ -37,13 +39,72 @@ Offline Verifier: **[https://luspacrest.com/verify](https://luspacrest.com/verif
    │ 4. Structured Policy Evaluation Engine            │
    └─────────────────────────┬─────────────────────────┘
                              │
-            ┌────────────────┴────────────────┐
-            ▼                                 ▼
-   [ ALLOWED (HTTP 200) ]            [ BLOCKED (HTTP 200) ]
-            │                                 │
-            └───────────────┬─────────────────┘
-                            ▼
-      [ Immutable Ed25519 Server Signing Engine ]
-                            │
-                            ▼
-    Returns Cryptographic Receipt & Execution Nonce
+         ┌───────────────────┼───────────────────┐
+         ▼                   ▼                   ▼
+  [ ALLOW (200) ]     [ BLOCK (200) ]   [ APPROVAL (202) ]
+         │                   │                   │
+         └───────────────────┼───────────────────┘
+                             ▼
+       [ Immutable Ed25519 Server Signing Engine ]
+                             │
+                             ▼
+     Returns Signed JSON Receipt & Chain prevHash
+```
+
+---
+
+## Quickstart: Wrap Any Agent Tool in 5 Lines
+
+### 1. TypeScript / Node.js SDK
+
+```bash
+npm install @luspacrest/guard
+```
+
+```typescript
+import { LuspaGuard } from "@luspacrest/guard";
+
+const guard = new LuspaGuard({ apiKey: process.env.LUSPA_CREST_KEY });
+
+// Wrap any high-risk tool execution before it touches production:
+const { result, receipt } = await guard.protect(
+  { action: "refund_payment", amount: 5000, currency: "USD" },
+  async () => {
+    // Executes ONLY if Luspa Crest returns "allow"
+    return await stripe.refunds.create({ charge: "ch_123", amount: 500000 });
+  }
+);
+```
+
+### 2. Direct HTTP Check API (`fetch`)
+
+```javascript
+const res = await fetch("https://luspacrest.com", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.LUSPA_CREST_KEY}`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({ action: "DELETE FROM customers" }),
+});
+
+const verdict = await res.json();
+if (verdict.decision !== "allow") {
+  throw new Error(`Blocked [${verdict.id}]: ${verdict.reasons.join(", ")}`);
+}
+```
+
+---
+
+## Core Security & Compliance Guarantees
+
+* **Zero-Execution Proxy:** Luspa Crest evaluates intent and returns `allow`, `block`, or `approval` (`202` pending human sign-off)—your infrastructure retains 100% execution control.
+* **Hashed Agent Credentials:** API keys (`ak_live_...`) are shown once at issuance; only SHA-256 hashes are persisted at rest.
+* **Tamper-Evident Receipt Chain:** Every decision includes a canonical SHA-256 payload hash, `prevHash` chain link, and Ed25519 signature verifiable offline without calling Luspa Crest servers.
+* **Governance Mapping:** Engineered to support **EU AI Act Article 14** (human oversight & stop controls), **SOC 2**, and **ISO/IEC 42001** audit trails.
+
+---
+
+## License
+
+MIT © 2026 Luspa Crest
