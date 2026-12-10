@@ -1,0 +1,12 @@
+asset,status,required_evidence,observed_basis
+Code and repository,Unresolved,Identify actual copyright holder and sale authority; provide signed assignments,Owner answered no to combined company-ownership/assignments question
+Contributor work,Unresolved,List all contributors/contracts and executed invention/IP assignments,No agreements supplied
+Luspa Crest name and logo,Unverified,"Source art, commission terms, trademark search and license/assignment",Current shield displays Luspa Crest
+Montclair corporate identity,Unverified,"Entity formation, good standing and authority to sell any included assets",Homepage name is not proof of ownership
+montclairlmk.com,Confirm exclusion/inclusion,Registrar account proof and asset-level sale decision; protect corporate email,Configured primary site; corporate-email dependency
+luspacrest.com,Unverified,Registrar ownership/access and inclusion decision,Still embedded in docs/SDK
+Other domains and mailboxes,Exclude unless agreed,Enumerate explicitly; no automatic inclusion of reserves or office mailbox,No domain transfer action performed
+Open-source dependencies,License review required,"Generate locked-version SBOM, notices and license inventory",Dependencies are not proprietary seller IP
+README MIT claim,Unsubstantiated,Approve actual license and resolve contradictory private/proprietary position,No LICENSE file found
+SDK / npm identity,Not established,"Publishable package, registry availability/owner and distribution license",Empty package.json and nested untested wrapper
+Customer data/contracts,Consent review required,"Contracts, lawful transfer basis, processor terms and retention obligations",Aggregate evidence only; no customer data released

@@ -1,0 +1,10 @@
+source,simulated,current_decision,events
+api,False,allow,2
+api,False,block,7
+loadtest,True,allow,126
+loadtest,True,block,877
+sandbox,False,approval,1
+sandbox,False,block,3
+sandbox,True,allow,98
+sandbox,True,approval,21
+sandbox,True,block,49

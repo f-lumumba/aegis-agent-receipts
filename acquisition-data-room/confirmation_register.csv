@@ -1,0 +1,11 @@
+id,priority,topic,evidence_or_gap,required_confirmation_or_next_step
+C01,Blocking,Actual legal seller/title,Owner answered no to combined ownership question; asset-level owner unknown,Identify seller and provide assignments and sale authority
+C02,Blocking,Sale perimeter,Holding-company identity and Luspa Crest product coexist,Confirm brands/domains/code/data included; exclude corporate mail unless agreed
+C03,High,Financial/traction evidence,System rows cannot prove customers or revenue,"Supply billing exports, contracts, reconciliations and identify self-generated activity"
+C04,High,License/media rights,README MIT claim without LICENSE; media provenance absent,Confirm license and contributor/artwork rights; obtain SBOM
+C05,Blocking,Backend transfer route,Managed privileged access cannot simply be copied,Agree supported platform transfer or buyer backend restore rehearsal
+C06,High,SDK/public repo readiness,"Empty package file, nested wrapper, action truncation, stale host",Approve separate implementation to package/test/license and correct docs
+C07,High,Email/Slack delivery,Template infrastructure exists; submission/review paths do not send,Confirm intended recipients/providers and approve wiring/delivery verification
+C08,High,Benchmark accuracy,Stored timings exclude signing; no immutable run/raw logs,Re-run client-measured labelled benchmark with retained runner and run ID
+C09,High,Security/DB assurance,"151 tests pass; DB-role SQL, fresh deep scan and pentest not performed",Obtain target-host authenticated flows and independent/DB tests
+C10,High,Operations/data obligations,"No restore drill, service costs, contracts or incident history provided","Supply costs, backups/restore, retention/DPA and incident record"

@@ -1,0 +1,48 @@
+{
+  "body": {
+    "receiptId": "demo_c1843d4f-edcf-46ee-842e-7aaa03f69774",
+    "task": "DELETE FROM customers",
+    "agentId": "demo_agent_simulated",
+    "checks": [
+      {
+        "name": "Block DELETE/UPDATE without WHERE clause",
+        "outcome": "fail",
+        "detail": "verb=DELETE where=false"
+      },
+      {
+        "name": "Require approval for payments over $1,000",
+        "outcome": "pass",
+        "detail": "amount=0 threshold=1000"
+      },
+      {
+        "name": "Never return SSNs",
+        "outcome": "pass",
+        "detail": "no protected fields"
+      },
+      {
+        "name": "Block payments over $50,000",
+        "outcome": "pass",
+        "detail": "amount=0 limit=50000"
+      },
+      {
+        "name": "Require approval when risk > 70",
+        "outcome": "pass",
+        "detail": "risk=70 threshold=70"
+      },
+      {
+        "name": "Block customer email exports",
+        "outcome": "pass",
+        "detail": "action sql \u2260 api"
+      }
+    ],
+    "riskScore": 70,
+    "decision": "block",
+    "result": "Demo mode \u2014 simulated data. Evaluated only; no action executed.",
+    "timestamp": "2026-12-10T05:19:52.317Z",
+    "prevHash": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "hash": "f2180e44154f96fe50ad0a8515b48a588f494c649efd2badbd8f35ac9aa7eac8",
+  "signature": "1cf800e70742cb3b80bdf1f0572522f0e19144f41dea868942f7d43e2b74abbceee8ddc35973b2e59e624e10764c8f38bc95274d349860c386ab2c34cd43400b",
+  "publicKey": "af5c4c109de5935831bf78b114a841191bd3dbcc4d885bb4be3f42fcc46530b2",
+  "alg": "Ed25519+SHA-256"
+}

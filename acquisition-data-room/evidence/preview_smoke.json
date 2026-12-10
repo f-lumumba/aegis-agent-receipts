@@ -1,0 +1,48 @@
+{
+  "environment": "local preview; not published deployment",
+  "routes": [
+    {
+      "route": "/",
+      "status": 200,
+      "title": "Montclair LMK Holdings, LLC \u2014 Frontier Industrial Technology & Strategic Asset Governance"
+    },
+    {
+      "route": "/docs",
+      "status": 200,
+      "title": "Agent Check API Quickstart \u2014 Montclair LMK Holdings, LLC"
+    },
+    {
+      "route": "/verify",
+      "status": 200,
+      "title": "Verify a Receipt \u2014 Montclair LMK Holdings, LLC"
+    },
+    {
+      "route": "/auth",
+      "status": 200,
+      "title": "Sign in \u2014 Montclair LMK Holdings, LLC"
+    },
+    {
+      "route": "/privacy",
+      "status": 200,
+      "title": "Privacy Policy \u2014 Montclair LMK Holdings, LLC"
+    },
+    {
+      "route": "/terms",
+      "status": 200,
+      "title": "Terms of Service \u2014 Montclair LMK Holdings, LLC"
+    },
+    {
+      "route": "/security",
+      "status": 200,
+      "title": "Security Architecture & Data Controls \u2014 Montclair LMK Holdings, LLC"
+    },
+    {
+      "route": "/demo",
+      "status": 200,
+      "title": "Interactive AI Agent Security Demo \u2014 Montclair LMK Holdings, LLC"
+    }
+  ],
+  "api_missing_key_status": 401,
+  "demo_decision": "block",
+  "page_errors": []
+}

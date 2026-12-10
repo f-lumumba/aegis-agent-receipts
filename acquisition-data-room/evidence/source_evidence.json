@@ -1,0 +1,151 @@
+{
+  "reviewed_commit": "d0708161564568137d41a8eedf54cae3497747ba",
+  "date": "2026-12-10",
+  "purpose": "reproducible source identifiers; not source code or proof of ownership",
+  "files": [
+    {
+      "path": "package.json",
+      "sha256": "42839fef5bcdbf7ee03fa0d5e5404682b89d4864344bbb2511f521063d282f91"
+    },
+    {
+      "path": "bun.lock",
+      "sha256": "449f48f401fbf671b5ae0d3ec6ca7fa2dfea9da3ea35525da0d63be3c2c4b565"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "0ecd97feb8614a3d6b23b9684f56e61fbd629844365a2aa5c6cb8a7c1184965f"
+    },
+    {
+      "path": "README.md",
+      "sha256": "1673a83e9ed9b498101f696b814dd5b1eaaebc0b2034ee449d46756ccf8c13ba"
+    },
+    {
+      "path": "src/start.ts",
+      "sha256": "2d9f38c5eed97d62ce7678c2ddb28cc6dc02615bfbf09732bc1e7783b16c0ca2"
+    },
+    {
+      "path": "src/routes/api/v1/check.ts",
+      "sha256": "72fa3f53bad6c03215078f879168039596cb0b740d96a984c21a4957aed32fc7"
+    },
+    {
+      "path": "src/lib/engine.ts",
+      "sha256": "cffca050271132487792492e66b85cc4a584f4f51b6a56cf22718209276c8185"
+    },
+    {
+      "path": "src/lib/receipt-core.ts",
+      "sha256": "5caca53b311851dfd5142c991b58839361520d42ec9750e3250a5ced2718d88d"
+    },
+    {
+      "path": "src/lib/receipt-sign.server.ts",
+      "sha256": "dfcbbc7a5b91270212736ede913b4d0030acddb3cbe3e944156ee87cf76d9e5c"
+    },
+    {
+      "path": "src/lib/receipts.functions.ts",
+      "sha256": "478abef467e5784c5ae9115821e7c815fa35abecdf343dc2ad533b89fe735965"
+    },
+    {
+      "path": "src/lib/field-encryption.server.ts",
+      "sha256": "2d36236a1ca327e69db0f88c36e8b7785ad686d54a1c7fd1851c28ec9a97d90f"
+    },
+    {
+      "path": "src/lib/tenant-guard.ts",
+      "sha256": "4aff3bb26f022619fb6891ce2de2f0aefa53b794fc790800ffc9ba2011abff98"
+    },
+    {
+      "path": "src/lib/console.functions.ts",
+      "sha256": "4e27b2cfd77ef13bddf3feb489869f8618efedf0e073cde23b72dd83767eff84"
+    },
+    {
+      "path": "src/lib/approvals.server.ts",
+      "sha256": "6c7f9bb3b040f7357f44c12044de83e584ebdfaeb20fc62bcfd32a84f885f58c"
+    },
+    {
+      "path": "src/lib/leads.functions.ts",
+      "sha256": "b246de9b82fcfbe7164da4f67fa2a9faf019065fbfcff85caf6eebdf0bd1287a"
+    },
+    {
+      "path": "src/lib/leads-crypto.server.ts",
+      "sha256": "cdcdc538ff11120a4ac26dea720cc6d3d07ed96a58ba4a025abc53535a48a883"
+    },
+    {
+      "path": "src/lib/transport-security.ts",
+      "sha256": "494cc04cb2a7078e51d3f48a61d6d9691c6a35358d02792f3fb2c4c866026412"
+    },
+    {
+      "path": "src/routes/docs.tsx",
+      "sha256": "65e667540dfaf6ec1abeb3a60830dfe7a055bcb37017237100e19c70893dd23f"
+    },
+    {
+      "path": "src/components/DocsExtras.tsx",
+      "sha256": "cce8033615ac0f29e4a94758a0e535695c88c7eda8b6de00aa7a7ede0ee9e69f"
+    },
+    {
+      "path": "packages/guard/package.json",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "path": "packages/guard/packages/guard/src/index.ts",
+      "sha256": "b6919b13ef289a7fdf3dad5278a29956965419063054fc37c3799fd53682fcaa"
+    },
+    {
+      "path": "tests/sql/tenant_isolation.sql",
+      "sha256": "430c2c76dc36d3d2edc89f96de5af2e05846ac57112d081d54af0700545f141e"
+    },
+    {
+      "path": "drizzle/migrations/0000_migration.sql",
+      "sha256": "4e451141fdce3c006662ac5a7ce3f1d9bdeab34538ef7a826847d78ff75dd86b"
+    },
+    {
+      "path": "drizzle/migrations/0001_multi_tenant_orgs.sql",
+      "sha256": "5a4d5219dbae0308341311a048f7e21716e9df73f8d6b6ed3df5b5541e9a4a66"
+    },
+    {
+      "path": "drizzle/migrations/0002_api_keys_leads.sql",
+      "sha256": "195fde950432aaf94ff80118fdbb71ea7bdd664556f73b82c74575f1db012ca1"
+    },
+    {
+      "path": "drizzle/migrations/0003_public_demo_rate_limit.sql",
+      "sha256": "b2023b950a29cb576a69fa300f293111e090e66cfe089320220fadd830d6bbda"
+    },
+    {
+      "path": "drizzle/migrations/0004_fix_demo_counter_timestamp.sql",
+      "sha256": "ddfbdda788373b1ddbbd6741af494920f3fd76713dafeb77be9521bbca56ed29"
+    },
+    {
+      "path": "drizzle/migrations/0005_widen_lead_field_checks_for_encrypted_columns.sql",
+      "sha256": "5e788d1211891a016c31b002dc0977cf08213b0d078f1111803e7c359d0dc514"
+    },
+    {
+      "path": "drizzle/migrations/0006_agent_scopes.sql",
+      "sha256": "c28931682b4c1772a3cc7b817f966be12b93aac4df9678edd34b1f619d132ffa"
+    },
+    {
+      "path": "drizzle/migrations/0007_optimize_agent_scope_policy.sql",
+      "sha256": "dd3452e0db51f31312762a4779c5e53f22745088842ee27bf6f5c037cb0e9bf5"
+    },
+    {
+      "path": "drizzle/migrations/0008_approval_deadlines_and_review_audit.sql",
+      "sha256": "b0090929ca12b118a4462bb6a4476f58fbca48889df03a2e905fe310f4e9fe9c"
+    },
+    {
+      "path": "drizzle/migrations/0009_agent_kill_switch.sql",
+      "sha256": "004141f903457d513e69434c14cc2b4f70eed358f9fb3c8ac8393de715c29bb0"
+    },
+    {
+      "path": "drizzle/migrations/0010_kill_switch_json_check_records.sql",
+      "sha256": "be9b9216db11f2c74041f392b5d6175cd562597bc7b1c41217318ba7250c74ae"
+    },
+    {
+      "path": "drizzle/migrations/0011_authenticity_checks_history.sql",
+      "sha256": "6cf693a81440873b1f1008ff2657d1523538018183c43f16ad0ab0352b139cdd"
+    },
+    {
+      "path": "drizzle/migrations/0012_authenticity_checks_policy_initplan.sql",
+      "sha256": "3f45427b5a2b68f012f9853c562f6351edf13eb5dace5c18a8dcbaa240bb63c5"
+    },
+    {
+      "path": "drizzle/migrations/0013_agent_keys_load_test.sql",
+      "sha256": "57e2fc4a8ace0bd6b71489242abd998eb2281c93ab5c649c90990c08260a1cd3"
+    }
+  ]
+}

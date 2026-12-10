@@ -1,0 +1,18 @@
+id,priority,workstream,responsible_party,action,acceptance_evidence,current_status
+T01,Blocking,Legal seller and perimeter,Seller,Confirm legal owner and included/excluded assets,Signed asset schedule and sale authority,Unresolved
+T02,Blocking,IP chain of title,Seller,Collect contributor and media assignments/licenses,Written rights covering each included asset,Unresolved
+T03,High,Repository and dependency handover,Seller + buyer,Grant buyer scoped access; locked dependencies and history audit; SBOM,Buyer builds and tests without seller credentials,Not rehearsed
+T04,Blocking,Backend ownership/supportability,Seller + buyer + platform,Determine supported workspace/project transfer or export to buyer-managed backend,Buyer-controlled auth/database with functioning RLS/RPCs,Needs transfer terms
+T05,Blocking,Database restore,Buyer engineer,Secure encrypted export incl schema/RPCs/triggers/grants; restore staging,Counts reconcile; tenant isolation and integrity pass,Not rehearsed
+T06,Blocking,Signing continuity,Security owners,Securely provision seed or rotation/trust plan outside data room,Fresh receipt passes published-key verification; old receipts remain verifiable,Not rehearsed
+T07,Blocking,Field-encryption continuity,Security owners,Preserve versioned key or controlled decrypt/re-encrypt migration,Existing ciphertext decrypts under correct binding; no plaintext leaks,Not rehearsed
+T08,High,Agent credentials,Buyer engineer,Transfer hashed rows with correct scopes or coordinated reissue,"Expiry, revoke, rotate and default-deny demonstrated",Not rehearsed
+T09,Blocking,Target runtime deployment,Buyer engineer,"Validate runtime adapter, server imports, API and SSR on target host",Allow/block/approval and signed receipts on buyer host,Not rehearsed
+T10,Blocking,Auth and MFA cutover,Buyer engineer,"Configure email/Google callbacks, sessions, MFA recovery and org roles",Admin/Engineer/Viewer end-to-end role boundary test,Not rehearsed
+T11,High,DNS/domain and corporate mail,Seller + buyer,Agree domain scope; preserve MX/SPF/DKIM/DMARC; test site cutover,Product host works; excluded corporate email unchanged,Owner confirmation
+T12,High,AI/email provider adapters,Buyer engineer,Transfer supported service access or replace gateway/email adapter,AI draft and confirmed notification delivery with tenant-safe recipients,Delivery not wired
+T13,High,SDK/docs readiness,Seller engineer,"Repair package contract, truncation, URLs, README and license; test publish",Clean install; exact action submitted; fail-closed verified,Incomplete
+T14,High,Security acceptance,Buyer security,"Fresh scans, SQL RLS tests, concurrency/rate-limit tests and independent review",Dated accepted evidence; known issues agreed,Partial evidence
+T15,High,Privacy/contracts/data consent,Seller legal,"Agree personal-data transfer basis, retention and processor contracts",Lawful documented handling and buyer obligations,Unverified
+T16,High,Operations and rollback,Seller + buyer,"Document backups, incident ownership, monitoring, costs and rollback",Restore + rollback rehearsal and buyer alert access,Unverified
+T17,Blocking,Final acceptance and access cleanup,Seller + buyer,Rotate integration credentials; remove seller access after acceptance,Buyer-only control; logs; agreed support window,Pending prerequisites

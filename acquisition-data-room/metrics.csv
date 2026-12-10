@@ -1,0 +1,12 @@
+metric,value,interpretation
+Organizations,7,Provisioned rows; not customers
+Membership rows,6,Not distinct users or paid seats
+Profiles,0,Does not measure auth accounts
+Lead submissions,0,Not a revenue measurement
+Events,1184,Includes test and sandbox traffic
+Receipts,1016,Not customer traction or unique executions
+Agent keys,1,Stored rows; active status not checked
+Policies,43,Provisioned plus configured rows
+Authenticity checks,0,Saved org checks; browser-local scans not counted
+Agent scopes,35,Stored configuration rows
+Audit entries,5,Current stored row count

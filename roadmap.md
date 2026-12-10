@@ -1,4 +1,9 @@
 # Roadmap
+- [x] Acquisition data room: dated aggregate product metrics, architecture, security evidence, and buyer-facing documents
+- [x] Acquisition IP register: record owner's "no" answer; flag asset ownership and contributor assignments as unresolved
+- [x] Acquisition transfer checklist: dependencies, secret handover, restore rehearsal, and confirmation gates
+- [x] Acquisition evidence verification: 151 tests passed, read-only receipt/RLS checks, eight preview routes and signed demo verified; six PDF pages inspected
+- [ ] Acquisition seller confirmation — blocked: actual legal owner, asset-level rights/assignments, financial evidence and included sale assets must be supplied by owner (tracked in data-room registers)
 - [x] Custom-action Live Demo console with bounded input, real policy/injection evaluation and signed simulated receipts; desktop/mobile browser flows and receipt chains verified
 - [x] Practical `/docs` quickstart with tested five-line Python and Node.js examples; copy, syntax and responsive overflow verified
 - [x] Buyer-ready Privacy, Terms and Security Architecture pages with accurate product claims; browser content and metadata verified

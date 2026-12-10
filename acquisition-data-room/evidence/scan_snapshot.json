@@ -1,0 +1,22 @@
+{
+  "retrieved_on": "2026-12-10",
+  "app_mcp": {
+    "timestamp": "2026-12-10T05:15:30Z",
+    "complete": true,
+    "findings": 0,
+    "up_to_date": true
+  },
+  "database": {
+    "timestamp": "2026-12-10T03:16:10Z",
+    "complete": true,
+    "findings": 0,
+    "up_to_date": false
+  },
+  "supply_chain": {
+    "timestamp": "2026-12-10T03:22:04Z",
+    "complete": true,
+    "findings": 0,
+    "up_to_date": false
+  },
+  "deep_application_scan": "not returned; not an independent audit"
+}

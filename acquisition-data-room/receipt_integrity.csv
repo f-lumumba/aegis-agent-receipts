@@ -1,0 +1,8 @@
+check,observed_value
+Receipt rows inspected,1016
+64-hex hash format,1016
+128-hex signature format,1016
+64-hex public-key format,1016
+Missing same-org event,0
+Missing same-org predecessor excluding genesis,0
+Duplicate org/prev_hash groups,0

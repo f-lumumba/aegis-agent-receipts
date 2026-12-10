@@ -1,0 +1,16 @@
+{
+  "evidence_label": "historical recorded aggregate; not rerun; original raw runner/timings not included",
+  "n": 1000,
+  "codes": {
+    "200": 1000
+  },
+  "decisions": {
+    "allow": 125,
+    "block": 875
+  },
+  "unsigned": 0,
+  "engine_ms_p50": 536.065,
+  "engine_ms_p95": 673.55,
+  "wall_s": 1056,
+  "source_record": "earlier conversation tool output reading /tmp/bench/out.json"
+}
