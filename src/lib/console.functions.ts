@@ -366,6 +366,9 @@ export const addMember = createServerFn({ method: "POST" })
     const { admin, email } = await gate(context as Ctx, data.orgId, CAN.manageTeam);
     const { data: prof } = await admin.from("profiles").select("id").ilike("email", data.email).maybeSingle();
     if (!prof) throw new Error("No Montclair LMK Holdings, LLC account with that email yet. Ask them to sign up first.");
+    const { data: au } = await admin.auth.admin.getUserById(prof.id);
+    const u = au?.user;
+    if (!u || !u.email_confirmed_at || (u.email ?? "").toLowerCase() !== data.email) throw new Error("That account has not confirmed its email address yet.");
     const { error } = await admin.from("org_memberships").insert({ org_id: data.orgId, user_id: prof.id, role: data.role });
     if (error) throw new Error(error.code === "23505" ? "Already a member" : "Could not add member");
     await audit(admin, data.orgId, context.userId, email, "member.added", `${data.email} as ${data.role}`);

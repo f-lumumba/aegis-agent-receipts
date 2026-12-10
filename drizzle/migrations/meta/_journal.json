@@ -99,6 +99,13 @@
       "when": 1796618207364,
       "tag": "0013_agent_keys_load_test",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796918010714,
+      "tag": "0014_harden_role_checks",
+      "breakpoints": true
     }
   ]
 }
