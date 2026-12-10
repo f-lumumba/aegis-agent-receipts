@@ -94,6 +94,7 @@ function readTlsVersion(request: Request): string | null {
  * TLS 1.2+ floor, http -> https for public hosts, HSTS and hardening headers.
  */
 export const transportSecurityMiddleware = createMiddleware().server(async ({ next, request }) => {
+  if (new URL(request.url).pathname.startsWith("/lovable/")) return next();
   const tlsVersion = readTlsVersion(request);
   if (tlsVersion && !tlsVersionAtLeast(tlsVersion)) {
     return new Response(JSON.stringify({ error: `TLS ${MIN_TLS_VERSION} or higher is required` }), {
