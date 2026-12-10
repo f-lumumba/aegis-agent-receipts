@@ -1,4 +1,8 @@
 # Roadmap
+- [x] Wire and verify lead alerts to office@montclairlmk.com and organization reviewer approval emails
+- [x] Grant confirmed office account platform-admin access and verify
+- [x] Finish fail-closed SDK, tests and correct integration links
+- [ ] SDK license — blocked: owner is unsure of SDK release rights; keep private/unlicensed and remove unsupported MIT claims
 - [x] Acquisition data room: dated aggregate product metrics, architecture, security evidence, and buyer-facing documents
 - [x] Acquisition IP register: record owner's "no" answer; flag asset ownership and contributor assignments as unresolved
 - [x] Acquisition transfer checklist: dependencies, secret handover, restore rehearsal, and confirmation gates
@@ -16,7 +20,7 @@
 - [ ] Injection evidence in authenticated screens — blocked: temporary test-account two-step enrollment limitation
 - [x] Approval deadlines/settings, default denial, reviewer identity/time/reason and API status polling; live waiting/expiry/reviewer audit verified
 - [x] Approval review links and Slack webhook placeholder payload with Approve/Deny buttons
-- [ ] Approval alert email delivery — blocked: user-owned sender domain must be configured before email templates can be scaffolded and sent
+- [x] Approval alert email delivery — confirmed real HTTP 202 simulated check and managed sent event on 2026-12-10; organization reviewers only
 - [x] Approval security regression tests (101 tests passed)
 - [ ] Approval UI end-to-end verification — blocked: temporary test account cannot enroll a two-step factor
 - [x] Agent scopes: explicit action/API/table/file allow-lists and per-action USD spending ceiling (default deny)
@@ -27,7 +31,7 @@
 - [x] Agent API keys: name, expiry, rotate, revoke, last used, audit
 - [x] POST /api/v1/check + docs page + telemetry [API] tag
 - [x] Book a demo modal, Leads page, spam protection, rate limit
-- [ ] Email lead alerts to franciscan.lumumba@gmail.com — blocked: needs a verified sender domain
+- [x] Lead alert to office@montclairlmk.com — real submission stored encrypted, managed sent event confirmed, test row removed
 
 - [x] Public Live Demo: simulated actions, signed receipts, landing links, sign-up CTA
 - [x] Demo abuse protection — approved shared 10 checks/minute/network limiter

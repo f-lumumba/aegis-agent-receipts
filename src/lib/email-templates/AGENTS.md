@@ -1,0 +1,2 @@
+- Send fixed feature templates synchronously after persistence; approval recipients must come from confirmed Admin/Engineer memberships in the event organization to prevent cross-tenant disclosure.
+- Keep contact fields out of notification logs and audit details; alerts contain references and authenticated review links, not secrets.

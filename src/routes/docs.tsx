@@ -17,7 +17,7 @@ export const Route = createFileRoute("/docs")({
   component: Docs,
 });
 
-const ENDPOINT = "https://luspacrest.com/api/v1/check";
+const ENDPOINT = "https://montclairlmk.com/api/v1/check";
 const snippets = {
   js: `const r = await fetch("${ENDPOINT}", { method: "POST", headers: { Authorization: \`Bearer \${process.env.LUSPA_CREST_KEY}\`, "Content-Type": "application/json" }, body: JSON.stringify({ action: "DELETE FROM customers" }) });\nif (!r.ok) throw new Error(\`Check failed: HTTP \${r.status}\`);\nconst result = await r.json();\nif (result.decision !== "allow") throw new Error(\`Action \${result.decision}: \${result.reasons.join(", ")}\`);\nconsole.log(result.riskScore, result.receipt.signature);`,
   py: `import os, requests\nr = requests.post("${ENDPOINT}", headers={"Authorization": f"Bearer {os.environ['LUSPA_CREST_KEY']}"}, json={"action": "DELETE FROM customers"}, timeout=10)\nr.raise_for_status()\nresult = r.json()\nprint(result["decision"], result["riskScore"], result["receipt"]["signature"])`,

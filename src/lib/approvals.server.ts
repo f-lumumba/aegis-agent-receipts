@@ -22,11 +22,28 @@ export async function approvalReceipt(admin: any, orgId: string, event: any) {
   });
 }
 
-/** Integration placeholder only: never pretend that email or Slack has been delivered. */
+/** Email delivery uses current org reviewers. Slack remains explicitly a placeholder. */
 export async function recordApprovalAlert(admin: any, orgId: string, event: any, origin: string) {
+  if (event.org_id !== orgId || event.status !== 'pending' || event.decision !== 'approval') throw new Error('Invalid approval alert scope');
   const links = approvalLinks(origin, orgId, event.id);
   const slack = slackApprovalPayload(event.agent_id, event.risk, event.approval_deadline, links);
-  const { error } = await admin.from("audit_log").insert({ org_id: orgId, action: "approval.alert_pending", detail: `${event.id}: email requires sender domain; Slack webhook placeholder only` });
+  let sent = 0, suppressed = 0, failed = 0;
+  try {
+    const { organizationReviewers } = await import('./notifications.server');
+    const { sendTemplateEmail } = await import('./email-templates/send-email');
+    const reviewers = await organizationReviewers(admin, orgId);
+    for (const reviewer of reviewers) {
+      try {
+        const delivery = await sendTemplateEmail('approval-alert', reviewer.email, {
+          templateData: { agentId: event.agent_id, risk: event.risk, deadline: event.approval_deadline, approveUrl: links.approve, denyUrl: links.deny },
+          idempotencyKey: `approval-alert-${event.id}-${reviewer.id}`,
+        });
+        if (delivery.sent) sent++; else suppressed++;
+      } catch { failed++; }
+    }
+  } catch { failed++; }
+  const email = failed ? 'send_failed' : sent ? 'sent' : suppressed ? 'recipient_suppressed' : 'no_reviewers';
+  const { error } = await admin.from("audit_log").insert({ org_id: orgId, action: "approval.alert_delivery", detail: `${event.id}: email=${email}; sent=${sent}; suppressed=${suppressed}; failed=${failed}; Slack webhook placeholder only` });
   if (error) throw new Error("Could not record alert delivery state");
-  return { email: "sender_domain_required" as const, slack: "placeholder" as const, links, slackPayload: slack };
+  return { email, slack: "placeholder" as const, links, slackPayload: slack };
 }

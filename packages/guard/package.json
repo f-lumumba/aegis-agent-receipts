@@ -1,1 +1,14 @@
-
+{
+  "name": "@luspacrest/guard",
+  "version": "0.1.0",
+  "description": "Fail-closed action guard for the Luspa Crest Check API",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": { ".": { "types": "./src/index.d.ts", "import": "./src/index.js" } },
+  "files": ["src", "README.md"],
+  "engines": { "node": ">=20" },
+  "dependencies": { "@noble/ed25519": "^3.2.0" }
+}

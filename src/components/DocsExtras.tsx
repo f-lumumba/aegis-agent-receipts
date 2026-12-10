@@ -66,10 +66,11 @@ async function executeWithLuspaCrest(toolCall) {
   // Send the action itself (SQL, "METHOD /path", "refund $X", "read file"), not the tool name
   const args = JSON.parse(toolCall.function.arguments);
   const actionPayload = ACTION_OF[toolCall.function.name]?.(args) ?? \`\${toolCall.function.name}(\${toolCall.function.arguments})\`; // unknown tools fail closed
-  const check = await fetch("https://luspacrest.com/api/v1/check", {
+  if (!actionPayload || actionPayload.length > 500) throw new Error("Action must contain 1–500 characters; never truncate");
+  const check = await fetch("https://montclairlmk.com/api/v1/check", {
     method: "POST",
     headers: { Authorization: \`Bearer \${process.env.LUSPA_CREST_KEY}\`, "Content-Type": "application/json" },
-    body: JSON.stringify({ action: actionPayload.slice(0, 500) }),
+    body: JSON.stringify({ action: actionPayload }),
   });
   if (!check.ok) throw new Error(\`Montclair LMK Holdings, LLC API error: \${check.status}\`);
   const verdict = await check.json(); // 202 = pending human approval, also not "allow"
@@ -101,9 +102,11 @@ ACTION_OF = {
 def guard_tool_use(tool_block) -> dict:
     to_action = ACTION_OF.get(tool_block.name)
     # Unknown tools fall back to name + JSON, which default-deny scopes block (fail closed)
-    action_str = (to_action(tool_block.input) if to_action else f"{tool_block.name}: {json.dumps(tool_block.input)}")[:500]
+    action_str = (to_action(tool_block.input) if to_action else f"{tool_block.name}: {json.dumps(tool_block.input)}")
+    if not action_str or len(action_str) > 500:
+        raise ValueError("Action must contain 1–500 characters; never truncate")
     resp = requests.post(
-        "https://luspacrest.com/api/v1/check",
+        "https://montclairlmk.com/api/v1/check",
         headers={"Authorization": f"Bearer {os.environ['LUSPA_CREST_KEY']}",
                  "Content-Type": "application/json"},
         json={"action": action_str},
@@ -140,7 +143,7 @@ import os, requests
 from langchain_core.tools import tool
 
 def luspa_check(action: str) -> dict:
-    r = requests.post("https://luspacrest.com/api/v1/check",
+    r = requests.post("https://montclairlmk.com/api/v1/check",
         headers={"Authorization": f"Bearer {os.environ['LUSPA_CREST_KEY']}"},
         json={"action": action}, timeout=10)
     if r.status_code not in (200, 202): r.raise_for_status()

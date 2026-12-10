@@ -24,6 +24,8 @@ export const submitLead = createServerFn({ method: "POST" })
     const sealed = await sealLead(id, v.lead);
     const { error } = await admin.from("leads").insert({ id, ...sealed, agents: v.lead.agents, ip_hash: ipHash });
     if (error) throw new Error("Could not submit, please try again");
+    const { notifyLead } = await import('./notifications.server');
+    await notifyLead(id);
     return { ok: true as const };
   });
 
@@ -31,6 +33,7 @@ export const submitLead = createServerFn({ method: "POST" })
 export const listLeads = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    if (context.claims['aal'] !== 'aal2') throw new Error('Two-step verification is required to view demo requests');
     const { data: adminRow } = await context.supabase
       .from("platform_admins")
       .select("user_id")

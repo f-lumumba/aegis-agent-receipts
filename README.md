@@ -3,7 +3,7 @@
 # Luspa Crest | Autonomous AI Security & Cryptographic Checkpoint
 > **The zero-trust pre-execution enforcement layer and verifiable audit ledger for enterprise AI agents.**
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
+**Licensing: private/unlicensed pending ownership confirmation.**
 [![TypeScript](https://shields.io)](#)
 [![Cryptography: Ed25519](https://shields.io)](#)
 [![Compliance](https://shields.io)](#)
@@ -15,12 +15,12 @@
 
 **Luspa Crest** is a zero-execution cryptographic proxy that intercepts autonomous AI agent tool calls (destructive SQL, external API payments, data exfiltration attempts, unauthorized file mutations) **before execution occurs**.
 
-Every evaluated action is strictly parsed against tenant-defined default-deny scopes, scanned for prompt injections, audited under database-locked emergency kill switches, and issued an **immutable, offline-verifiable Ed25519 cryptographic execution receipt**.
+Every evaluated action is strictly parsed against tenant-defined default-deny scopes, scanned for prompt injections, audited under database-locked emergency kill switches, and issued an **tamper-evident, offline-verifiable Ed25519 cryptographic execution receipt**.
 
-* **Live Platform:** [https://luspacrest.com](https://luspacrest.com)
-* **Interactive Sandbox:** [https://luspacrest.com](https://luspacrest.com)
-* **API Documentation:** [https://luspacrest.com/docs](https://luspacrest.com/docs)
-* **Offline Receipt Verifier:** [https://luspacrest.com/verify](https://luspacrest.com/verify)
+* **Live Platform:** [https://montclairlmk.com](https://montclairlmk.com)
+* **Interactive Sandbox:** [https://montclairlmk.com](https://montclairlmk.com)
+* **API Documentation:** [https://montclairlmk.com/docs](https://montclairlmk.com/docs)
+* **Offline Receipt Verifier:** [https://montclairlmk.com/verify](https://montclairlmk.com/verify)
 
 ---
 
@@ -45,7 +45,7 @@ Every evaluated action is strictly parsed against tenant-defined default-deny sc
          │                   │                   │
          └───────────────────┼───────────────────┘
                              ▼
-       [ Immutable Ed25519 Server Signing Engine ]
+       [ Tamper-Evident Ed25519 Signing Engine ]
                              │
                              ▼
      Returns Signed JSON Receipt & Chain prevHash
@@ -58,7 +58,7 @@ Every evaluated action is strictly parsed against tenant-defined default-deny sc
 ### 1. TypeScript / Node.js SDK
 
 ```bash
-npm install @luspacrest/guard
+npm install ./packages/guard  # local package; not published to npm
 ```
 
 ```typescript
@@ -68,7 +68,7 @@ const guard = new LuspaGuard({ apiKey: process.env.LUSPA_CREST_KEY });
 
 // Wrap any high-risk tool execution before it touches production:
 const { result, receipt } = await guard.protect(
-  { action: "refund_payment", amount: 5000, currency: "USD" },
+  { action: "refund $5000 to order 123" },
   async () => {
     // Executes ONLY if Luspa Crest returns "allow"
     return await stripe.refunds.create({ charge: "ch_123", amount: 500000 });
@@ -79,7 +79,7 @@ const { result, receipt } = await guard.protect(
 ### 2. Direct HTTP Check API (`fetch`)
 
 ```javascript
-const res = await fetch("https://luspacrest.com", {
+const res = await fetch("https://montclairlmk.com/api/v1/check", {
   method: "POST",
   headers: {
     Authorization: `Bearer ${process.env.LUSPA_CREST_KEY}`,
@@ -107,4 +107,4 @@ if (verdict.decision !== "allow") {
 
 ## License
 
-MIT © 2026 Luspa Crest
+No open-source license is granted. The SDK remains private/unlicensed until the owner confirms release rights; application and contributor ownership remain under review.

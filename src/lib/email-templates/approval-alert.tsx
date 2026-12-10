@@ -1,0 +1,7 @@
+import { Body, Button, Container, Head, Heading, Html, Preview, Text } from '@react-email/components';
+import type { TemplateEntry } from './registry';
+
+function ApprovalAlert({ agentId = '', risk = 0, deadline = '', approveUrl = '', denyUrl = '' }: { agentId?: string; risk?: number; deadline?: string; approveUrl?: string; denyUrl?: string }) {
+  return <Html lang="en"><Head /><Preview>An agent action requires your review.</Preview><Body style={{ backgroundColor: '#ffffff', fontFamily: 'Arial, sans-serif' }}><Container style={{ padding: '24px' }}><Heading>Agent action awaiting review</Heading><Text>Agent: {agentId}</Text><Text>Risk score: {risk}. Review deadline: {deadline}.</Text><Text>The action has not executed. It is denied by default when the deadline expires.</Text><Button href={approveUrl}>Review approval</Button><Text /><Button href={denyUrl}>Review denial</Button><Text>These links open a signed-in review form; clicking a link does not authorize an action.</Text><Text>Montclair LMK Holdings, LLC</Text></Container></Body></Html>;
+}
+export const template = { component: ApprovalAlert, subject: 'Luspa Crest: agent approval required', displayName: 'Organization reviewer approval alert' } satisfies TemplateEntry;

@@ -1,0 +1,2 @@
+- Validate exact action text and signed receipts before invoking callbacks; never truncate actions, retry execution, or authorize pending approvals.
+- Keep package publication disabled until the owner confirms release rights; a public application repository does not establish those rights.
