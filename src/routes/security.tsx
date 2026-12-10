@@ -7,9 +7,9 @@ import { getPublicKey } from "@/lib/receipts.functions";
 export const Route = createFileRoute("/security")({
   loader: () => getPublicKey(),
   head: () => ({ meta: [
-    { title: "Security Architecture & Data Controls — Luspa Crest" },
-    { name: "description", content: "Inspect Luspa Crest encryption, tenant isolation, agent scopes, receipt signing, retention choices and SOC 2 readiness controls." },
-    { property: "og:title", content: "Security Architecture — Luspa Crest" },
+    { title: "Security Architecture & Data Controls — Montclair LMK Holdings, LLC" },
+    { name: "description", content: "Inspect Montclair LMK Holdings, LLC encryption, tenant isolation, agent scopes, receipt signing, retention choices and SOC 2 readiness controls." },
+    { property: "og:title", content: "Security Architecture — Montclair LMK Holdings, LLC" },
     { property: "og:description", content: "Technical controls for AI-agent governance, evidence and organization isolation." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
@@ -79,7 +79,7 @@ function Security() {
 
         <Panel title="SOC 2 readiness support">
           <ShieldCheck className="mb-4 text-primary" strokeWidth={1.3} />
-          <p className="text-sm leading-6 text-muted-foreground">Luspa Crest provides technical evidence that can support a customer's SOC 2 control program. It is not a SOC 2 report, certification or compliance determination.</p>
+          <p className="text-sm leading-6 text-muted-foreground">Montclair LMK Holdings, LLC provides technical evidence that can support a customer's SOC 2 control program. It is not a SOC 2 report, certification or compliance determination.</p>
           <ul className="mt-4 space-y-3 text-sm leading-6">
             {[
               ["Access control", "Organization roles, mandatory authenticator verification and revocable per-agent credentials."],

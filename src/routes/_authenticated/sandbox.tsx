@@ -15,9 +15,9 @@ import { RiskFactors } from "@/components/RiskFactors";
 
 export const Route = createFileRoute("/_authenticated/sandbox")({
   head: () => ({ meta: [
-    { title: "Agent Sandbox — Luspa Crest" },
+    { title: "Agent Sandbox — Montclair LMK Holdings, LLC" },
     { name: "description", content: "Submit an agent task and watch it get parsed, risk-scored, policy-verified and receipted in real time." },
-    { property: "og:title", content: "Agent Sandbox — Luspa Crest" },
+    { property: "og:title", content: "Agent Sandbox — Montclair LMK Holdings, LLC" },
     { property: "og:description", content: "Watch the verifier pipeline stream live." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),

@@ -8,9 +8,9 @@ import { verifyReceipt, GENESIS, type Receipt, type ReceiptBody } from "@/lib/re
 
 export const Route = createFileRoute("/_authenticated/receipts")({
   head: () => ({ meta: [
-    { title: "Receipt Ledger — Luspa Crest" },
+    { title: "Receipt Ledger — Montclair LMK Holdings, LLC" },
     { name: "description", content: "The team's tamper-evident chain of signed agent execution receipts." },
-    { property: "og:title", content: "Receipt Ledger — Luspa Crest" },
+    { property: "og:title", content: "Receipt Ledger — Montclair LMK Holdings, LLC" },
     { property: "og:description", content: "Signed, hash-chained agent receipts." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),

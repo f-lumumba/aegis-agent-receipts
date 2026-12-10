@@ -15,8 +15,8 @@ import { RiskFactors } from "@/components/RiskFactors";
 export const Route = createFileRoute("/_authenticated/approvals/$eventId")({
   validateSearch: (s: Record<string, unknown>) => ({ orgId: typeof s["orgId"] === "string" ? s["orgId"] : "", choice: s["choice"] === "approve" ? "approve" : s["choice"] === "deny" ? "deny" : "" }),
   head: () => ({ meta: [
-    { title: "Review agent request — Luspa Crest" }, { name: "description", content: "Approve or deny an agent action with a recorded reason and enforced deadline." },
-    { property: "og:title", content: "Agent approval review — Luspa Crest" }, { property: "og:description", content: "Authenticated, audited human review of agent actions." },
+    { title: "Review agent request — Montclair LMK Holdings, LLC" }, { name: "description", content: "Approve or deny an agent action with a recorded reason and enforced deadline." },
+    { property: "og:title", content: "Agent approval review — Montclair LMK Holdings, LLC" }, { property: "og:description", content: "Authenticated, audited human review of agent actions." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }), component: ApprovalPage,
 });

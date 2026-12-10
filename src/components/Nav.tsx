@@ -38,8 +38,8 @@ export function Nav() {
   return (
     <header className={`sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur ${home ? "crest-nav" : ""}`}>
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
-        <Link to="/" aria-label="Luspa Crest home" className="flex shrink-0 items-center">
-          <img src={logo.url} alt="Luspa Crest" width={880} height={284} className="h-auto w-48 object-contain sm:w-56" />
+        <Link to="/" aria-label="Montclair LMK Holdings, LLC home" className="flex shrink-0 items-center">
+          <img src={logo.url} alt="Montclair LMK Holdings, LLC" width={880} height={284} className="h-auto w-48 object-contain sm:w-56" />
         </Link>
         <nav className="ml-auto flex max-w-full gap-1 overflow-x-auto rounded-full border border-border bg-card p-1">
           {items.map((i) => <Link key={i.to} to={i.to} activeOptions={{ exact: i.to === "/" }} className={pill} activeProps={active}>{i.label}</Link>)}

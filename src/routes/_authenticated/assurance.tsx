@@ -9,9 +9,9 @@ import { summarize } from "@/lib/assurance";
 
 export const Route = createFileRoute("/_authenticated/assurance")({
   head: () => ({ meta: [
-    { title: "Executive Assurance Deck — Luspa Crest" },
+    { title: "Executive Assurance Deck — Montclair LMK Holdings, LLC" },
     { name: "description", content: "Board-ready AI agent oversight evidence mapped to EU AI Act Article 14 and ISO/IEC 42001." },
-    { property: "og:title", content: "Executive Assurance Deck — Luspa Crest" },
+    { property: "og:title", content: "Executive Assurance Deck — Montclair LMK Holdings, LLC" },
     { property: "og:description", content: "Exportable, evidence-backed AI governance reporting." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
@@ -37,7 +37,7 @@ function Assurance() {
   ];
 
   function exportJson() {
-    const blob = new Blob([JSON.stringify({ report: "Luspa Crest Executive Assurance Deck", organization: org?.name, generated, scope: live ? "live" : "live+simulated", summary: s, controls }, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ report: "Montclair LMK Holdings, LLC Executive Assurance Deck", organization: org?.name, generated, scope: live ? "live" : "live+simulated", summary: s, controls }, null, 2)], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `luspa-crest-assurance-${generated.slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(a.href);
   }
 
@@ -71,7 +71,7 @@ function Assurance() {
       <section className="mt-6 rounded-lg border border-border bg-card p-6">
         <p className="font-mono text-[10px] uppercase tracking-widest text-primary">Board summary</p>
         <p className="mt-3 max-w-4xl text-lg leading-8">
-          Across <b>{s.agents}</b> autonomous agents, Luspa Crest evaluated <b>{s.total}</b> actions before execution. <b>{s.interventionRate}%</b> required
+          Across <b>{s.agents}</b> autonomous agents, Montclair LMK Holdings, LLC evaluated <b>{s.total}</b> actions before execution. <b>{s.interventionRate}%</b> required
           intervention: <b>{s.blocked}</b> were stopped outright and <b>{s.approvalRequired}</b> were escalated to human oversight. Every decision is sealed in a
           cryptographically signed receipt — <b>{s.receipts}</b> on record — that any auditor can verify independently.
         </p>

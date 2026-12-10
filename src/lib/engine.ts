@@ -327,7 +327,7 @@ export function approvalLinks(origin: string, orgId: string, eventId: string) {
   return { review: base.href, approve: approve.href, deny: deny.href };
 }
 export function slackApprovalPayload(agentId: string, risk: number, deadline: string, links: ReturnType<typeof approvalLinks>) {
-  return { text: `Luspa Crest approval required · ${agentId} · risk ${risk} · deadline ${deadline}`, blocks: [
+  return { text: `Montclair LMK Holdings, LLC approval required · ${agentId} · risk ${risk} · deadline ${deadline}`, blocks: [
     { type: "section", text: { type: "plain_text", text: `Approval required: ${agentId} · risk ${risk}\nDeadline: ${deadline}` } },
     { type: "actions", elements: [
       { type: "button", text: { type: "plain_text", text: "Approve" }, url: links.approve, action_id: "review_approve", style: "primary" },

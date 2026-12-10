@@ -16,10 +16,10 @@ import { AGENT_IDS, CAN, EMPTY_SCOPE, SCOPE_OPERATIONS, evaluateScopedAction, va
 
 export const Route = createFileRoute("/_authenticated/agents/$agentId")({
   head: ({ params }) => ({ meta: [
-    { title: `${params.agentId} scope — Luspa Crest` },
+    { title: `${params.agentId} scope — Montclair LMK Holdings, LLC` },
     { name: "description", content: "Explicit agent action permissions, API and database allow-lists, and spending limits." },
     { property: "og:title", content: `${params.agentId} — Agent scope` },
-    { property: "og:description", content: "Pre-policy agent permissions and spending controls in Luspa Crest." },
+    { property: "og:description", content: "Pre-policy agent permissions and spending controls in Montclair LMK Holdings, LLC." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   component: AgentPage,

@@ -8,9 +8,9 @@ import { API_RATE_PER_MIN, API_MAX_BODY_BYTES, MAX_TASK_LEN } from "@/lib/engine
 
 export const Route = createFileRoute("/docs")({
   head: () => ({ meta: [
-    { title: "Agent Check API Quickstart — Luspa Crest" },
-    { name: "description", content: "Integrate Luspa Crest with five lines of Python or Node.js. Check agent actions before execution and return a signed receipt." },
-    { property: "og:title", content: "Agent Check API Quickstart — Luspa Crest" },
+    { title: "Agent Check API Quickstart — Montclair LMK Holdings, LLC" },
+    { name: "description", content: "Integrate Montclair LMK Holdings, LLC with five lines of Python or Node.js. Check agent actions before execution and return a signed receipt." },
+    { property: "og:title", content: "Agent Check API Quickstart — Montclair LMK Holdings, LLC" },
     { property: "og:description", content: "Five-line Python and Node.js integration for pre-execution AI agent policy checks." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
@@ -40,13 +40,13 @@ function Docs() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
-      <PageHead k="DEVELOPER QUICKSTART" title="Five lines to your first check." sub="Send the intended action. Enforce the decision. Keep the signed evidence. Luspa Crest evaluates only—it never executes your agent's action." />
+      <PageHead k="DEVELOPER QUICKSTART" title="Five lines to your first check." sub="Send the intended action. Enforce the decision. Keep the signed evidence. Montclair LMK Holdings, LLC evaluates only—it never executes your agent's action." />
 
       <section aria-labelledby="quickstart-title" className="mt-8 grid min-w-0 gap-4 lg:grid-cols-[0.72fr_1.28fr]">
         <Panel title="Before you run it" className="min-w-0">
           <ol className="space-y-5 text-sm">
             <li className="flex gap-3"><span className="font-mono text-xs text-primary">01</span><div><b className="text-foreground">Create an agent and scope</b><p className="mt-1 leading-6 text-muted-foreground">Admins define its allowed actions, APIs, tables, files and spending limit. New agents start with no permissions.</p></div></li>
-            <li className="flex gap-3"><span className="font-mono text-xs text-primary">02</span><div><b className="text-foreground">Issue an agent key</b><p className="mt-1 leading-6 text-muted-foreground">Create it in Admin. Copy it once; Luspa Crest stores only its SHA-256 hash.</p></div></li>
+            <li className="flex gap-3"><span className="font-mono text-xs text-primary">02</span><div><b className="text-foreground">Issue an agent key</b><p className="mt-1 leading-6 text-muted-foreground">Create it in Admin. Copy it once; Montclair LMK Holdings, LLC stores only its SHA-256 hash.</p></div></li>
             <li className="flex gap-3"><span className="font-mono text-xs text-primary">03</span><div><b className="text-foreground">Set the server environment variable</b><pre className="mt-2 overflow-x-auto rounded border border-border bg-background p-3 font-mono text-xs text-accent">export LUSPA_CREST_KEY=ak_live_…</pre><p className="mt-2 leading-6 text-muted-foreground">Node.js 18+ includes fetch. Python uses <span className="font-mono text-foreground">pip install requests</span>. Never expose the key in browser code.</p></div></li>
           </ol>
           <Button asChild variant="outline" className="mt-6 rounded-full font-mono"><Link to="/auth" search={{ redirect: "/admin", mode: "up" }}>Create your agent key<KeyRound /></Link></Button>
@@ -80,7 +80,7 @@ function Docs() {
       <section aria-label="API contract" className="mt-4 grid gap-4 md:grid-cols-2">
         <Panel title="Decision contract">
           <ul className="space-y-3 text-sm leading-6">
-            <li><span className="font-mono text-accent">allow</span><p className="text-muted-foreground">Your application may execute through its own systems. Luspa Crest never executes for you.</p></li>
+            <li><span className="font-mono text-accent">allow</span><p className="text-muted-foreground">Your application may execute through its own systems. Montclair LMK Holdings, LLC never executes for you.</p></li>
             <li><span className="font-mono text-destructive">block</span><p className="text-muted-foreground">Do not execute. Read the reasons, matched policies and signed receipt.</p></li>
             <li><span className="font-mono text-warning">approval / 202 pending</span><p className="text-muted-foreground">Do not execute. Poll the same endpoint with the same key and <span className="font-mono text-foreground">{'{ "requestId": "id-from-response" }'}</span> every five seconds. Expired requests deny by default.</p></li>
           </ul>

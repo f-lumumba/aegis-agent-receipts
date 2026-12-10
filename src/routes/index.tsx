@@ -11,9 +11,9 @@ const logo = { url: "/brand/luspa-crest-logo-clean.webp" };
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
-    { title: "Luspa Crest — The Cryptographic Checkpoint for Autonomous AI" },
+    { title: "Montclair LMK Holdings, LLC — The Cryptographic Checkpoint for Autonomous AI" },
     { name: "description", content: "Intercept AI agent actions before execution with default-deny scopes, policy controls, human approvals and independently verifiable signed receipts." },
-    { property: "og:title", content: "Luspa Crest — The Cryptographic Checkpoint for Autonomous AI" },
+    { property: "og:title", content: "Montclair LMK Holdings, LLC — The Cryptographic Checkpoint for Autonomous AI" },
     { property: "og:description", content: "A pre-execution control plane for AI agent security, oversight and cryptographic evidence." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
@@ -24,9 +24,9 @@ export const Route = createFileRoute("/")({
 const controls = [
   {
     name: "Pre-Execution Proxy", icon: Crosshair, label: "01 / PRE-EXECUTION PROXY", title: "Decide before anything executes.",
-    text: "Inspect tool payloads in real time before they touch production databases or external APIs. Submit API calls, database queries and file operations to the Check API. Luspa Crest evaluates the intended action and returns allow, block or require approval; your system retains execution control.",
+    text: "Inspect tool payloads in real time before they touch production databases or external APIs. Submit API calls, database queries and file operations to the Check API. Montclair LMK Holdings, LLC evaluates the intended action and returns allow, block or require approval; your system retains execution control.",
     detail: "Evaluation only · Per-agent credentials · Bounded requests", redirect: "/sandbox",
-    readouts: [["GATE POSITION", "Before execution"], ["DECISIONS", "Allow / Block / Approval"], ["REQUEST AUTH", "Hashed agent key"], ["ACTION EXECUTION", "Never by Luspa Crest"]],
+    readouts: [["GATE POSITION", "Before execution"], ["DECISIONS", "Allow / Block / Approval"], ["REQUEST AUTH", "Hashed agent key"], ["ACTION EXECUTION", "Never by Montclair LMK Holdings, LLC"]],
   },
   {
     name: "Deterministic Guardrails", icon: ScanText, label: "02 / DETERMINISTIC GUARDRAILS", title: "Strict boundaries on every agent key.",
@@ -141,7 +141,7 @@ function Landing() {
       <section className="crest-shell crest-process">
         <div className="section-heading-row"><div><p className="crest-eyebrow">INTEGRATION / FROM INTENT TO EVIDENCE</p><h2 className="crest-heading">Connect. Govern. Verify.</h2></div><ArrowDown className="text-primary" strokeWidth={1} size={32} /></div>
         <div className="process-grid">{[
-          ["01", "Connect your agent", "Submit an action through the Check API using a per-agent key. Evaluation only — Luspa Crest never executes the action."],
+          ["01", "Connect your agent", "Submit an action through the Check API using a per-agent key. Evaluation only — Montclair LMK Holdings, LLC never executes the action."],
           ["02", "Enforce your boundaries", "Emergency stops and scopes come first. Injection signals and active policies then allow, block or request a human decision."],
           ["03", "Keep the proof", "Read the decision, inspect the risk factors and verify the signed receipt. Accountability follows every check."],
         ].map(([number, title, text]) => <div key={number}><p>{number}</p><h3>{title}</h3><p>{text}</p></div>)}</div>
@@ -166,10 +166,10 @@ function Landing() {
             <div><span>ASSURANCE</span><b>SOC 2 readiness support</b></div>
           </div>
           <div className="footer-main">
-            <Link to="/" aria-label="Luspa Crest home"><img src={logo.url} alt="Luspa Crest" width={880} height={284} className="h-auto w-64 max-w-full object-contain" loading="lazy" /></Link>
+            <Link to="/" aria-label="Montclair LMK Holdings, LLC home"><img src={logo.url} alt="Montclair LMK Holdings, LLC" width={880} height={284} className="h-auto w-64 max-w-full object-contain" loading="lazy" /></Link>
             <nav aria-label="Company" className="footer-links"><Link to="/security">Security</Link><Link to="/docs">API docs</Link><Link to="/verify">Verify</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><a href="mailto:franciscan.lumumba@gmail.com">Contact</a></nav>
           </div>
-          <p className="footer-legal">© 2026 Luspa Crest. All rights reserved. · AI agent security, oversight and verifiable evidence.</p>
+          <p className="footer-legal">© 2026 Montclair LMK Holdings, LLC. All rights reserved. · AI agent security, oversight and verifiable evidence.</p>
         </div>
       </footer>
     </main>

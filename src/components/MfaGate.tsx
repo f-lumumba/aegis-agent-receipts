@@ -19,7 +19,7 @@ export function MfaGate({ children }: { children: ReactNode }) {
     const verified = f?.totp.find((x) => x.status === "verified");
     if (verified) return setStage({ s: "challenge", factorId: verified.id });
     for (const x of f?.all ?? []) if (x.status !== "verified") await supabase.auth.mfa.unenroll({ factorId: x.id });
-    const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `Luspa Crest ${Date.now()}` });
+    const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `Montclair LMK Holdings, LLC ${Date.now()}` });
     if (error || !data) { setStage({ s: "error", msg: error?.message || "Could not start two-step setup" }); return; }
     setStage({ s: "enroll", factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
   }

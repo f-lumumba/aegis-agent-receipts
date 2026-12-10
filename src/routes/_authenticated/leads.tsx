@@ -7,9 +7,9 @@ import { listLeads } from "@/lib/leads.functions";
 
 export const Route = createFileRoute("/_authenticated/leads")({
   head: () => ({ meta: [
-    { title: "Leads — Luspa Crest" },
-    { name: "description", content: "Demo requests from the Luspa Crest landing page." },
-    { property: "og:title", content: "Leads — Luspa Crest" },
+    { title: "Leads — Montclair LMK Holdings, LLC" },
+    { name: "description", content: "Demo requests from the Montclair LMK Holdings, LLC landing page." },
+    { property: "og:title", content: "Leads — Montclair LMK Holdings, LLC" },
     { property: "og:description", content: "Inbound demo requests." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),

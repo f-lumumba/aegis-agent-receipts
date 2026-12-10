@@ -14,9 +14,9 @@ import { RiskFactors } from "@/components/RiskFactors";
 
 export const Route = createFileRoute("/demo")({
   head: () => ({ meta: [
-    { title: "Interactive AI Agent Security Demo — Luspa Crest" },
-    { name: "description", content: "Type a simulated SQL command, payment or prompt injection. Watch Luspa Crest scan, score and decide before issuing a signed demo receipt." },
-    { property: "og:title", content: "Interactive AI Agent Security Demo — Luspa Crest" },
+    { title: "Interactive AI Agent Security Demo — Montclair LMK Holdings, LLC" },
+    { name: "description", content: "Type a simulated SQL command, payment or prompt injection. Watch Montclair LMK Holdings, LLC scan, score and decide before issuing a signed demo receipt." },
+    { property: "og:title", content: "Interactive AI Agent Security Demo — Montclair LMK Holdings, LLC" },
     { property: "og:description", content: "A public mock playground with custom actions, live policy checks, injection evidence and verifiable receipts." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ] }),

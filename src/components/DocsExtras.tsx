@@ -43,7 +43,7 @@ export function LiveTest() {
         <Input type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder="Optional: paste an agent key (ak_live_…) to call /api/v1/check" aria-label="Agent key for live test" className="font-mono text-xs" />
         <Button onClick={() => void run()} disabled={busy} className="rounded-full font-mono">{busy ? <Loader2 className="animate-spin" /> : <Play />}Run live test</Button>
       </div>
-      <p className="mt-2 text-xs leading-5 text-muted-foreground">Sends <span className="font-mono text-foreground">{`{ "action": "${TEST_ACTION}" }`}</span>. Nothing executes. Without a key it runs in the public sandbox, which uses the same engine and signs a demo receipt. Your key stays in this tab and is sent only to Luspa Crest.</p>
+      <p className="mt-2 text-xs leading-5 text-muted-foreground">Sends <span className="font-mono text-foreground">{`{ "action": "${TEST_ACTION}" }`}</span>. Nothing executes. Without a key it runs in the public sandbox, which uses the same engine and signs a demo receipt. Your key stays in this tab and is sent only to Montclair LMK Holdings, LLC.</p>
       {out && (
         <div className="mt-4" aria-live="polite">
           <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]"><span className="text-muted-foreground">{out.target}</span><span className="text-primary">{out.status}</span></div>
@@ -71,10 +71,10 @@ async function executeWithLuspaCrest(toolCall) {
     headers: { Authorization: \`Bearer \${process.env.LUSPA_CREST_KEY}\`, "Content-Type": "application/json" },
     body: JSON.stringify({ action: actionPayload.slice(0, 500) }),
   });
-  if (!check.ok) throw new Error(\`Luspa Crest API error: \${check.status}\`);
+  if (!check.ok) throw new Error(\`Montclair LMK Holdings, LLC API error: \${check.status}\`);
   const verdict = await check.json(); // 202 = pending human approval, also not "allow"
   if (verdict.decision !== "allow") {
-    throw new Error(\`Blocked by Luspa Crest [\${verdict.id}]: \${verdict.reasons.join(", ")}\`);
+    throw new Error(\`Blocked by Montclair LMK Holdings, LLC [\${verdict.id}]: \${verdict.reasons.join(", ")}\`);
   }
   return { allowed: true, receipt: verdict.receipt }; // safe to run your tool; keep the receipt
 }
@@ -112,7 +112,7 @@ def guard_tool_use(tool_block) -> dict:
     resp.raise_for_status()
     verdict = resp.json()  # 202 = pending human approval, also not "allow"
     if verdict["decision"] != "allow":
-        raise PermissionError(f"Luspa Crest blocked action ({verdict['decision']}): {verdict['reasons']}")
+        raise PermissionError(f"Montclair LMK Holdings, LLC blocked action ({verdict['decision']}): {verdict['reasons']}")
     return verdict["receipt"]  # signed Ed25519 receipt alongside execution permission
 
 # In your loop
@@ -130,7 +130,7 @@ server.tool("run_sql", { query: z.string() }, async ({ query }) => {
   const check = await luspaCheck(query); // POST /api/v1/check, returns the verdict JSON
   if (check.decision !== "allow") {
     return { isError: true, content: [{ type: "text",
-      text: \`Blocked by Luspa Crest (\${check.decision}): \${check.reasons.join("; ")}\` }] };
+      text: \`Blocked by Montclair LMK Holdings, LLC (\${check.decision}): \${check.reasons.join("; ")}\` }] };
   }
   return { content: [{ type: "text", text: JSON.stringify(await db.query(query)) }] };
 });
@@ -174,7 +174,7 @@ const schema: [string, string, string][] = [
   ["body.checks[]", "{name, outcome, detail}", "Every check run: emergency stop, scope, injection scan, each matched policy by name"],
   ["body.riskScore", "0–100", "Computed risk score"],
   ["body.decision", "allow | block | approval", "The enforced decision"],
-  ["body.result", "string", "Human-readable outcome; actions are never executed by Luspa Crest"],
+  ["body.result", "string", "Human-readable outcome; actions are never executed by Montclair LMK Holdings, LLC"],
   ["body.prevHash", "hex (64)", "Hash of the organization's previous receipt; zeros for the first"],
   ["hash", "hex (64)", "SHA-256 of the canonical body (keys sorted, no whitespace)"],
   ["signature", "hex (128)", "Ed25519 signature over the hash bytes"],
@@ -219,7 +219,7 @@ export function ReceiptSpec() {
           </table>
         </div>
       </Panel>
-      <Panel title="Verify offline — no call to Luspa Crest" className="min-w-0" right={<div className="flex gap-1"><Pill active={lang === "js"} onClick={() => setLang("js")}>Node.js</Pill><Pill active={lang === "py"} onClick={() => setLang("py")}>Python</Pill></div>}>
+      <Panel title="Verify offline — no call to Montclair LMK Holdings, LLC" className="min-w-0" right={<div className="flex gap-1"><Pill active={lang === "js"} onClick={() => setLang("js")}>Node.js</Pill><Pill active={lang === "py"} onClick={() => setLang("py")}>Python</Pill></div>}>
         <ol className="space-y-2 text-sm leading-6 text-muted-foreground">
           <li><b className="text-foreground">1.</b> Pin the trusted public key once from <Link to="/security" className="text-primary underline">Security</Link>.</li>
           <li><b className="text-foreground">2.</b> Recompute SHA-256 over the canonical body and compare with <span className="font-mono">hash</span>.</li>

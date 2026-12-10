@@ -120,7 +120,7 @@ describe("email messages", () => {
   });
 });
 
-describe("Luspa Crest receipts", () => {
+describe("Montclair LMK Holdings, LLC receipts", () => {
   it("catches a receipt whose body was changed after signing", async () => {
     const r = await textResult("receipt-tampered");
     expect(ids(r)).toEqual(expect.arrayContaining(["receipt.hash", "receipt.signature"]));

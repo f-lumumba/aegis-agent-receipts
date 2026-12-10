@@ -15,9 +15,9 @@ import { KillSwitch } from "@/components/KillSwitch";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [
-    { title: "Admin — Luspa Crest" },
+    { title: "Admin — Montclair LMK Holdings, LLC" },
     { name: "description", content: "Team roles, per-agent API keys with rotation, and the full audit log." },
-    { property: "og:title", content: "Admin — Luspa Crest" },
+    { property: "og:title", content: "Admin — Montclair LMK Holdings, LLC" },
     { property: "og:description", content: "Roles, keys and audit trail." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
@@ -100,7 +100,7 @@ function Admin() {
               {(["admin", "engineer", "viewer"] as Role[]).map((r) => <Pill key={r} active={newRole === r} onClick={() => setNewRole(r)}>{r}</Pill>)}
               <button className="rounded-full bg-primary px-3 py-1 font-mono text-xs font-bold text-primary-foreground">Add</button>
             </form>
-            <p className="mt-2 font-mono text-[10px] text-muted-foreground">Teammates need an Luspa Crest account first. Everyone who signs up gets their own organization.</p>
+            <p className="mt-2 font-mono text-[10px] text-muted-foreground">Teammates need an Montclair LMK Holdings, LLC account first. Everyone who signs up gets their own organization.</p>
           </Panel>
         )}
         {isAdmin && (

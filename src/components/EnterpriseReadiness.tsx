@@ -43,7 +43,7 @@ export function ComplianceMapping({ onBookDemo }: { onBookDemo: () => void }) {
         <p className="crest-eyebrow"><FileCheck2 size={15} /> ENTERPRISE ASSURANCE / CONTROL MAPPING</p>
         <div className="mt-5 flex flex-wrap items-end justify-between gap-6">
           <h2 id="compliance-title" className="crest-heading">Make governance tangible.<br /><span className="text-primary">Bring the evidence.</span></h2>
-          <p className="max-w-md text-sm leading-7 text-muted-foreground">Map existing Luspa Crest controls to oversight and assurance needs. Turn agent decisions into evidence your review team can inspect.</p>
+          <p className="max-w-md text-sm leading-7 text-muted-foreground">Map existing Montclair LMK Holdings, LLC controls to oversight and assurance needs. Turn agent decisions into evidence your review team can inspect.</p>
         </div>
         <div className="crest-tabs" role="tablist" aria-label="Compliance frameworks">
           {frameworks.map((item, index) => (
@@ -74,7 +74,7 @@ export function ComplianceMapping({ onBookDemo }: { onBookDemo: () => void }) {
             <Button asChild variant="link" className="h-auto whitespace-normal p-0 text-primary"><a href={framework.source} target="_blank" rel="noreferrer">{framework.sourceName} <ArrowUpRight size={14} /></a></Button>
           </div>
         </div>
-        <p className="mt-6 max-w-3xl text-xs leading-6 text-muted-foreground">Capability mapping, not a certification or compliance determination. Luspa Crest does not confer SOC 2 attestation, ISO certification or EU AI Act compliance. Agent integrations must honour check decisions; Luspa Crest evaluates actions but never executes them.</p>
+        <p className="mt-6 max-w-3xl text-xs leading-6 text-muted-foreground">Capability mapping, not a certification or compliance determination. Montclair LMK Holdings, LLC does not confer SOC 2 attestation, ISO certification or EU AI Act compliance. Agent integrations must honour check decisions; Montclair LMK Holdings, LLC evaluates actions but never executes them.</p>
       </div>
     </section>
   );
