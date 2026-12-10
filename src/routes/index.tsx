@@ -167,7 +167,7 @@ function Landing() {
           </div>
           <div className="footer-main">
             <Link to="/" aria-label="Montclair LMK Holdings, LLC home"><img src={logo.url} alt="Montclair LMK Holdings, LLC" width={880} height={284} className="h-auto w-64 max-w-full object-contain" loading="lazy" /></Link>
-            <nav aria-label="Company" className="footer-links"><Link to="/security">Security</Link><Link to="/docs">API docs</Link><Link to="/verify">Verify</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><a href="mailto:franciscan.lumumba@gmail.com">Contact</a></nav>
+            <nav aria-label="Company" className="footer-links"><Link to="/security">Security</Link><Link to="/docs">API docs</Link><Link to="/verify">Verify</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><a href="mailto:office@montclairlmk.com">Contact</a></nav>
           </div>
           <p className="footer-legal">© 2026 Montclair LMK Holdings, LLC. All rights reserved. · AI agent security, oversight and verifiable evidence.</p>
         </div>
