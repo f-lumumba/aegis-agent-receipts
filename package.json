@@ -1,6 +1,8 @@
 {
-  "name": "tanstack_start_ts",
+  "name": "luspa-crest",
   "private": true,
+  "author": "Montclair LMK Holdings, LLC",
+  "license": "UNLICENSED",
   "sideEffects": false,
   "type": "module",
   "scripts": {

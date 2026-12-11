@@ -3,7 +3,9 @@
 # Luspa Crest | Autonomous AI Security & Cryptographic Checkpoint
 > **The zero-trust pre-execution enforcement layer and verifiable audit ledger for enterprise AI agents.**
 
-**Licensing: private/unlicensed pending ownership confirmation.**
+**Operator: Montclair LMK Holdings, LLC, operating Luspa Crest.**
+**Application licensing: proprietary and confidential; see [LICENSE](LICENSE).**
+**SDK licensing: private/unlicensed pending release-rights confirmation.**
 [![TypeScript](https://shields.io)](#)
 [![Cryptography: Ed25519](https://shields.io)](#)
 [![Compliance](https://shields.io)](#)
@@ -107,4 +109,4 @@ if (verdict.decision !== "allow") {
 
 ## License
 
-No open-source license is granted. The SDK remains private/unlicensed until the owner confirms release rights; application and contributor ownership remain under review.
+Copyright (c) 2026 Montclair LMK Holdings, LLC. All rights reserved. Proprietary and confidential. See [LICENSE](LICENSE). No open-source license is granted. Third-party components retain their own licenses and copyright notices. The SDK remains private/unlicensed until the owner confirms release rights; application and contributor ownership remain under review. This repository notice does not establish contributor assignments or transfer rights.
