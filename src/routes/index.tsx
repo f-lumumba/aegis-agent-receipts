@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowUpRight, Cpu, FlaskConical, Landmark, Mail } from "lucide-react";
+import { ArrowUpRight, Cpu, Fingerprint, FlaskConical, Landmark, Mail, ShieldCheck, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -89,19 +89,25 @@ function Landing() {
   return (
     <main className="crest-home">
       <section className="institutional-hero" aria-labelledby="hero-title">
-        <div className="crest-shell flex min-h-[70vh] flex-col justify-center gap-8 py-24">
-          <p className="crest-eyebrow"><span className="crest-signal" /> LUSPA CREST · AI AGENT PRE-EXECUTION CONTROL</p>
+        <div className="crest-shell flex min-h-[70vh] flex-col items-center justify-center gap-8 py-24 text-center">
+          <Link to="/demo" className="crest-eyebrow inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 transition-colors hover:border-primary">
+            <span className="crest-signal" /> Try the live sandbox <ArrowUpRight size={14} />
+          </Link>
           <h1 id="hero-title" className="hero-title max-w-4xl text-balance">
             Control what your AI agents do <span>before they do it.</span>
           </h1>
           <p className="hero-description max-w-2xl text-pretty">
             Luspa Crest sits in front of every API call, database query, and file operation your agents attempt. It enforces default-deny scopes, escalates high-consequence actions to a human, and signs each decision with an Ed25519 receipt you can verify.
           </p>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-3">
             <Button asChild className="crest-primary rounded-full"><Link to="/demo">Open the sandbox <ArrowUpRight size={16} /></Link></Button>
             <Button asChild variant="outline" className="crest-outline rounded-full"><a href="mailto:office@montclairlmk.com">Talk to sales <Mail size={16} /></a></Button>
           </div>
-          <p className="font-mono text-xs text-muted-foreground">Default-deny scopes · Human-in-the-loop escalation · Verifiable Ed25519 receipts</p>
+          <ul aria-label="Key capabilities" className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 font-mono text-xs text-muted-foreground">
+            <li className="flex items-center gap-2"><ShieldCheck size={16} className="text-primary" aria-hidden="true" /> Default-deny scopes</li>
+            <li className="flex items-center gap-2"><UserCheck size={16} className="text-primary" aria-hidden="true" /> Human-in-the-loop escalation</li>
+            <li className="flex items-center gap-2"><Fingerprint size={16} className="text-primary" aria-hidden="true" /> Verifiable Ed25519 receipts</li>
+          </ul>
         </div>
       </section>
 
