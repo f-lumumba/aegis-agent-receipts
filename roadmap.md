@@ -47,3 +47,4 @@
 - [ ] Kill-switch confirmation UI verification — blocked: temporary test account cannot enroll a two-step factor
 
 - [x] Public contact links: Gmail, Outlook, email app and copy-address chooser on homepage, Terms and Privacy
+- [x] Replace site branding with the supplied Montclair LMK Holding — DBA Luspa Crest mark: top bar, homepage footer and browser icon; logo loads in nav/footer, favicon serves 200, zero mobile overflow and console errors

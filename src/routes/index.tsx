@@ -205,8 +205,8 @@ function Landing() {
         <div className="crest-shell">
           <div className="footer-main">
             <div>
-              <p className="font-mono text-xs tracking-widest text-foreground">MONTCLAIR LMK HOLDINGS, LLC</p>
-              <p className="mt-1 font-mono text-[10px] text-muted-foreground">Office of the Managing Principal · office@montclairlmk.com</p>
+              <img src="/brand/montclair-lmk-logo.png" alt="Montclair LMK Holdings, LLC — DBA Luspa Crest" width={1035} height={252} className="h-12 w-auto object-contain" />
+              <p className="mt-2 font-mono text-[10px] text-muted-foreground">Office of the Managing Principal · office@montclairlmk.com</p>
             </div>
             <nav aria-label="Company" className="footer-links">
               <Link to="/demo">Luspa Crest</Link>
