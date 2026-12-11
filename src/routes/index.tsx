@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowDown, ArrowUpRight, Cpu, FlaskConical, Landmark, Mail } from "lucide-react";
+import { ArrowUpRight, Cpu, FlaskConical, Landmark, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -88,24 +88,20 @@ function Landing() {
 
   return (
     <main className="crest-home">
-      <section className="institutional-hero" aria-labelledby="holding-title">
-        <div className="crest-shell">
-          <div className="hero-intro">
-            <div>
-              <p className="crest-eyebrow"><span className="crest-signal" /> MONTCLAIR LMK HOLDINGS, LLC · EXECUTIVE HOLDING</p>
-              <h1 id="holding-title" className="hero-title">Frontier industrial technology &amp;<br /><span>strategic asset governance.</span></h1>
-              <p className="hero-description">Directing capital and technological sovereignty across autonomous AI infrastructure, advanced diagnostics, and Industry 4.0 manufacturing.</p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Button asChild className="crest-primary rounded-full"><a href="mailto:office@montclairlmk.com">Inquire / Executive Office <Mail size={16} /></a></Button>
-                <Button asChild variant="outline" className="crest-outline rounded-full"><a href="#portfolio">Explore Portfolio Assets <ArrowDown size={16} /></a></Button>
-              </div>
-            </div>
-            <dl className="hero-spec">
-              <div><dt>HOLDING ENTITY</dt><dd>Montclair LMK Holdings, LLC</dd></div>
-              <div><dt>CORE MANDATE</dt><dd>Industry 4.0 &amp; Sovereign Systems</dd></div>
-              <div><dt>EXECUTIVE OFFICE</dt><dd><a href="mailto:office@montclairlmk.com" className="hover:text-primary">office@montclairlmk.com</a></dd></div>
-            </dl>
+      <section className="institutional-hero" aria-labelledby="hero-title">
+        <div className="crest-shell flex min-h-[70vh] flex-col justify-center gap-8 py-24">
+          <p className="crest-eyebrow"><span className="crest-signal" /> LUSPA CREST · AI AGENT PRE-EXECUTION CONTROL</p>
+          <h1 id="hero-title" className="hero-title max-w-4xl text-balance">
+            Control what your AI agents do <span>before they do it.</span>
+          </h1>
+          <p className="hero-description max-w-2xl text-pretty">
+            Luspa Crest sits in front of every API call, database query, and file operation your agents attempt. It enforces default-deny scopes, escalates high-consequence actions to a human, and signs each decision with an Ed25519 receipt you can verify.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Button asChild className="crest-primary rounded-full"><Link to="/demo">Open the sandbox <ArrowUpRight size={16} /></Link></Button>
+            <Button asChild variant="outline" className="crest-outline rounded-full"><a href="mailto:office@montclairlmk.com">Talk to sales <Mail size={16} /></a></Button>
           </div>
+          <p className="font-mono text-xs text-muted-foreground">Default-deny scopes · Human-in-the-loop escalation · Verifiable Ed25519 receipts</p>
         </div>
       </section>
 
