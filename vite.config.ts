@@ -15,4 +15,9 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    // Allow Vercel sandbox previews (*.vercel.run) to reach the dev server.
+    server: { allowedHosts: [".vercel.run", ".vercel.app"] },
+    preview: { allowedHosts: [".vercel.run", ".vercel.app"] },
+  },
 });
