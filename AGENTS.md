@@ -56,3 +56,5 @@ use the editor.
 - The Executive Assurance Deck (`/assurance`) derives every figure via pure `src/lib/assurance.ts` from recorded org events/receipts; no synthetic or projected numbers.
 - Load-test traffic uses agent keys with `agent_keys.load_test = true`; `/api/v1/check` records their events as `simulated` with source `loadtest` so benchmarks never count as live traction.
 - Acquisition evidence stays in `acquisition-data-room/`, never public routes; date snapshots and distinguish observations, historical results and owner confirmations to avoid disclosing diligence or overstating evidence.
+
+- Contact links share ContactEmail for webmail/clipboard fallback.

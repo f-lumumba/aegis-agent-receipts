@@ -1,3 +1,4 @@
+import { ContactEmail } from "@/components/ContactEmail";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowDown, ArrowUpRight, Cpu, FlaskConical, Landmark, Mail } from "lucide-react";
@@ -96,14 +97,14 @@ function Landing() {
               <h1 id="holding-title" className="hero-title">Frontier industrial technology &amp;<br /><span>strategic asset governance.</span></h1>
               <p className="hero-description">Directing capital and technological sovereignty across autonomous AI infrastructure, advanced diagnostics, and Industry 4.0 manufacturing.</p>
               <div className="mt-7 flex flex-wrap gap-3">
-                <Button asChild className="crest-primary rounded-full"><a href="mailto:office@montclairlmk.com">Inquire / Executive Office <Mail size={16} /></a></Button>
+                <Button asChild className="crest-primary rounded-full"><ContactEmail>Inquire / Executive Office <Mail size={16} /></ContactEmail></Button>
                 <Button asChild variant="outline" className="crest-outline rounded-full"><a href="#portfolio">Explore Portfolio Assets <ArrowDown size={16} /></a></Button>
               </div>
             </div>
             <dl className="hero-spec">
               <div><dt>HOLDING ENTITY</dt><dd>Montclair LMK Holdings, LLC</dd></div>
               <div><dt>CORE MANDATE</dt><dd>Industry 4.0 &amp; Sovereign Systems</dd></div>
-              <div><dt>EXECUTIVE OFFICE</dt><dd><a href="mailto:office@montclairlmk.com" className="hover:text-primary">office@montclairlmk.com</a></dd></div>
+              <div><dt>EXECUTIVE OFFICE</dt><dd><ContactEmail className="hover:text-primary">office@montclairlmk.com</ContactEmail></dd></div>
             </dl>
           </div>
         </div>
@@ -157,7 +158,7 @@ function Landing() {
                   </Button>
                 ))}
                 <Button asChild variant="outline" className="crest-outline rounded-full">
-                  <a href="mailto:office@montclairlmk.com">Executive inquiry <Mail size={16} /></a>
+                  <ContactEmail>Executive inquiry <Mail size={16} /></ContactEmail>
                 </Button>
               </div>
             </div>
@@ -195,7 +196,7 @@ function Landing() {
         <h2 id="office-title" className="crest-heading">Institutional inquiries &amp;<br /><span className="text-primary">strategic partnerships.</span></h2>
         <p className="hero-description">Direct correspondence for capital allocation, industrial deployments, and portfolio briefings.</p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Button asChild className="crest-primary rounded-full"><a href="mailto:office@montclairlmk.com">office@montclairlmk.com <ArrowUpRight size={16} /></a></Button>
+          <Button asChild className="crest-primary rounded-full"><ContactEmail>office@montclairlmk.com <ArrowUpRight size={16} /></ContactEmail></Button>
           <Button asChild variant="outline" className="crest-outline rounded-full"><Link to="/demo">Access Luspa Crest Portal <ArrowUpRight size={16} /></Link></Button>
         </div>
       </section>
@@ -214,7 +215,7 @@ function Landing() {
               <Link to="/security">Security</Link>
               <Link to="/privacy">Privacy</Link>
               <Link to="/terms">Terms</Link>
-              <a href="mailto:office@montclairlmk.com">Contact</a>
+              <ContactEmail>Contact</ContactEmail>
             </nav>
           </div>
           <p className="footer-legal">© 2026 Montclair LMK Holdings, LLC. All rights reserved. · Frontier Industrial Technology &amp; Strategic Asset Governance.</p>

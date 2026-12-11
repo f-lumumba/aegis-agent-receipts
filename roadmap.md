@@ -45,3 +45,5 @@
 
 - [x] Kill switches: confirmed agent/organization controls, atomic audit and pending denial, API/sandbox/approval enforcement; 108 tests and rollback database checks passed; live API stop/restore and signed receipts verified
 - [ ] Kill-switch confirmation UI verification — blocked: temporary test account cannot enroll a two-step factor
+
+- [x] Public contact links: Gmail, Outlook, email app and copy-address chooser on homepage, Terms and Privacy

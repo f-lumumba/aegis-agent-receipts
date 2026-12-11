@@ -1,3 +1,4 @@
+import { ContactEmail } from "@/components/ContactEmail";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPage } from "@/components/LegalPage";
 
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/terms")({
       <section><h2>9. Availability and changes</h2><p>We may maintain, improve, suspend or discontinue features, apply usage limits, and update documentation. A signed enterprise order may provide different service levels or data terms; that order controls where it expressly conflicts with these terms. We may update these terms by publishing a revised date; continued use after an update constitutes acceptance where permitted by law.</p></section>
       <section><h2>10. Disclaimers and liability</h2><p>To the extent permitted by law, the service is provided on an “as is” and “as available” basis without warranties of uninterrupted availability, detection of every threat, fitness for a particular purpose or non-infringement. Nothing in these terms excludes liability that cannot legally be excluded. Neither party is liable for indirect or consequential losses to the extent permitted by law; any specific liability limits agreed in an enterprise order apply to that order.</p></section>
       <section><h2>11. Suspension and termination</h2><p>You may stop using the public site at any time. We may restrict access where necessary to protect users, investigate abuse, comply with law or address a material breach. Organization administrators may request account or data-deletion assistance through the contact below. Signed receipts and audit records may need to be retained where required for security, dispute handling or legal obligations.</p></section>
-      <section><h2>12. Contact</h2><p>Questions about these terms, enterprise orders or data terms: <a href="mailto:office@montclairlmk.com">office@montclairlmk.com</a>.</p></section>
+      <section><h2>12. Contact</h2><p>Questions about these terms, enterprise orders or data terms: <ContactEmail>office@montclairlmk.com</ContactEmail>.</p></section>
     </LegalPage>
   ),
 });
