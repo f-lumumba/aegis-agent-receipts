@@ -5,6 +5,8 @@ import { useState } from "react";
 import { ArrowRight, ArrowUpRight, FileCheck2, Gauge, KeyRound, Power, ScanSearch, ShieldCheck, UserCheck, Workflow } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DEMO_EXAMPLES, evaluateDemo } from "@/lib/demo";
+import demoVideo from "@/assets/luspa-crest-demo.mp4.asset.json";
+import demoPoster from "@/assets/luspa-crest-demo-poster.jpg.asset.json";
 
 const TITLE = "Luspa Crest — Control AI agent actions before they execute";
 const DESCRIPTION = "Luspa Crest intercepts every AI agent action, decides allow, block or approve against your policies, and signs a verifiable receipt. A Montclair LMK Holdings, LLC company.";
@@ -109,6 +111,20 @@ function Landing() {
               <span>Evaluated by the real engine in your browser. Nothing is executed.</span>
               <Link to="/demo" className="lk-link">Get a signed receipt <ArrowUpRight size={14} /></Link>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="lk-section lk-video-section" aria-labelledby="video-title">
+        <div className="lk-shell">
+          <div className="lk-heading-center">
+            <p className="lk-kicker">See it in 90 seconds</p>
+            <h2 id="video-title" className="lk-h2">A risky action blocked. A receipt proven.</h2>
+          </div>
+          <div className="lk-video">
+            <video controls preload="none" playsInline poster={demoPoster.url} width={1920} height={1080} aria-label="Luspa Crest 90-second product demo">
+              <source src={demoVideo.url} type="video/mp4" />
+            </video>
           </div>
         </div>
       </section>

@@ -534,3 +534,6 @@ body:has(.lk-page) { background: oklch(0.24 0.05 262) radial-gradient(ellipse 60
 @media (max-width: 900px) { .lk-header-bar { flex-wrap: wrap; } .lk-header-links { order: 3; width: 100%; margin-left: 0; gap: 20px; overflow-x: auto; padding: 6px 2px 2px; font-size: 14px; white-space: nowrap; } }
 @media (max-width: 480px) { .lk-header-bar { gap: 10px; padding-left: 12px; } .lk-login { display: none; } .lk-announce { font-size: 12px; } }
 .lk-page.max-w-md { padding-top: 88px; }
+.lk-video-section { padding-top: 40px; }
+.lk-video { max-width: 1040px; margin: 48px auto 0; overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: oklch(0.2 0.045 262); box-shadow: 0 40px 120px -40px color-mix(in oklab, var(--primary) 55%, transparent); }
+.lk-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
