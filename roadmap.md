@@ -52,3 +52,9 @@
 - [x] Replace near-black/green theme with executive slate, cobalt/cyan accents and clearer off-white text; homepage desktop/phone and docs checked in Chromium
 - [x] Rebuild the homepage in a spacious, Lakera-style product-first layout (Luspa Crest hero, live engine preview, Montclair attribution)
 - [x] Restyle Live Demo, Docs, Verify, Security, Privacy and Terms to match the new homepage
+
+- [x] Buyer-facing homepage: replace unrelated portfolio content with an evaluation path and inspectable product evidence, without fabricated traction
+- [x] Add contact-based Pricing, factual About, and Contact pages using existing demo enquiry and email options
+- [x] Preserve original logo and lettering — expressly confirmed by owner
+- [x] Verify buyer-facing navigation, enquiry dialogs, desktop/mobile layouts and final typecheck — build OK; 18 routing/demo tests passed; browser checked at 1280px and 390px; no real enquiry or email sent
+- [x] Leave custom domains disconnected and use the existing published app address — confirmed by owner

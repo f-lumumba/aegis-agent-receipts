@@ -1,4 +1,4 @@
-import { ContactEmail } from "@/components/ContactEmail";
+import { PublicFooter } from "@/components/PublicFooter";
 import { DemoModal } from "@/components/DemoModal";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -33,22 +33,22 @@ const capabilities = [
   { id: "policies", label: "Policy Engine", icon: Workflow, title: "Write the rules in plain English.", text: "Draft a rule in plain language, confirm it, and it is live across the sandbox and the API. Test any rule against sample actions before you switch it on.", points: ["Structured allow, block and approval rules", "AI drafts — a human always confirms", "Test against sample actions first"], to: "/docs" as const, cta: "Read the docs" },
   { id: "scopes", label: "Agent Scopes", icon: KeyRound, title: "Each agent gets only what it needs.", text: "Every agent has an explicit allow-list of actions, APIs, tables and spending limits. Anything outside it is blocked before policies even run.", points: ["Default deny for every agent", "Per-agent API, table and spend limits", "Rechecked at approval time"], to: "/docs" as const, cta: "See how scopes work" },
   { id: "kill", label: "Kill Switch", icon: Power, title: "Stop one agent or all of them — instantly.", text: "One confirmed action halts a single agent or the whole organization. Pending requests are denied and every use is logged.", points: ["Per-agent and organization-wide", "Pending approvals denied at once", "Every activation audited"], to: "/security" as const, cta: "Security architecture" },
-  { id: "approval", label: "Human Approval", icon: UserCheck, title: "High-stakes actions wait for a reviewer.", text: "Risky actions are held for an Admin or Engineer to approve or deny. If nobody answers before the deadline, the action is denied by default.", points: ["Email and Slack review alerts", "Configurable deadlines, deny on timeout", "Who, when and why — recorded"], to: "/docs" as const, cta: "Approval flow" },
+  { id: "approval", label: "Human Approval", icon: UserCheck, title: "High-stakes actions wait for a reviewer.", text: "Risky actions are held for an Admin or Engineer to approve or deny. If nobody answers before the deadline, the action is denied by default.", points: ["Email alerts for authorized reviewers", "Configurable deadlines, deny on timeout", "Who, when and why — recorded"], to: "/docs" as const, cta: "Approval flow" },
   { id: "receipts", label: "Signed Receipts", icon: ShieldCheck, title: "Evidence your auditors can check themselves.", text: "Receipts are signed on the server and verified in the browser. Change a single character and verification fails.", points: ["Ed25519 signatures, SHA-256 chain", "Public verification, no account needed", "Tampering detected immediately"], to: "/verify" as const, cta: "Verify a receipt" },
 ] as const;
 
-const snippet = `const res = await fetch("https://montclairlmk.com/api/v1/check", {
+const snippet = `const res = await fetch("https://montclairlmpf-com.lovable.app/api/v1/check", {
   method: "POST",
-  headers: { Authorization: \`Bearer \${process.env.LUSPA_CREST_KEY}\` },
+  headers: { "Content-Type": "application/json", Authorization: \`Bearer \${process.env.LUSPA_CREST_KEY}\` },
   body: JSON.stringify({ action: "DELETE FROM customers" }),
 });
 const { decision, reasons, receipt } = await res.json();
 if (decision !== "allow") throw new Error(reasons.join("; "));`;
 
-const portfolio = [
-  ["Autonomous Systems", "Luspa Crest — pre-execution control for AI agents."],
-  ["Diagnostic Technologies", "Modular field diagnostic kits for Industry 4.0 production."],
-  ["Strategic Ventures", "Governance and compliance architecture for critical operations."],
+const proofLinks = [
+  { step: "01", title: "Evaluate an action", text: "Try the shared engine with simulated inputs. Nothing executes in the public demo.", to: "/demo" as const, link: "Open Live Demo" },
+  { step: "02", title: "Verify the receipt", text: "Inspect a server-signed demo receipt and check its integrity independently.", to: "/verify" as const, link: "Open receipt verification" },
+  { step: "03", title: "Inspect the architecture", text: "Review scopes, organization isolation, approval boundaries and signing controls.", to: "/security" as const, link: "Read security architecture" },
 ] as const;
 
 const decisionLabel = { block: "Blocked before execution", approval: "Held for human approval", allow: "Allowed" } as const;
@@ -112,6 +112,13 @@ function Landing() {
               <Link to="/demo" className="lk-link">Get a signed receipt <ArrowUpRight size={14} /></Link>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="lk-light lk-proof-band" aria-labelledby="proof-title">
+        <div className="lk-shell">
+          <div className="lk-proof-heading"><p className="lk-kicker">Evidence, not promises</p><h2 id="proof-title">Inspect the product before you commit.</h2><p>Product checks you can explore yourself — not customer endorsements or certification claims.</p></div>
+          <div className="lk-proof-grid">{proofLinks.map(item => <Link key={item.step} to={item.to} className="lk-proof-link"><span className="lk-kicker">{item.step}</span><h3>{item.title}</h3><p>{item.text}</p><span className="lk-proof-action">{item.link} <ArrowUpRight size={16} aria-hidden="true" /></span></Link>)}</div>
         </div>
       </section>
 
@@ -193,17 +200,17 @@ function Landing() {
         </div>
       </section>
 
-      <section className="lk-light lk-section" aria-labelledby="company-title">
+      <section className="lk-light lk-section" aria-labelledby="evaluation-title">
         <div className="lk-shell">
           <div className="lk-heading-center">
-            <p className="lk-kicker">Montclair LMK Holdings, LLC</p>
-            <h2 id="company-title" className="lk-h2">Built and owned by Montclair LMK Holdings.</h2>
-            <p className="lk-sub">Luspa Crest is the autonomous-systems company of Montclair LMK Holdings, LLC — a holding company building frontier industrial technology.</p>
+            <p className="lk-kicker">Your evaluation path</p>
+            <h2 id="evaluation-title" className="lk-h2">From one risky action<br />to a clear control boundary.</h2>
+            <p className="lk-sub">Start with your agent’s intended operation. Check the decision, examine the evidence, then discuss the requirements for your organization.</p>
           </div>
-          <div className="lk-portfolio">
-            {portfolio.map(([name, text], i) => (
-              <div key={name} className={i === 0 ? "lk-portfolio-active" : ""}><p className="lk-kicker">0{i + 1}</p><h3>{name}</h3><p>{text}</p></div>
-            ))}
+          <div className="lk-pillars">
+            <article className="lk-card"><p className="lk-kicker">01 · Define</p><h3>Choose the boundary.</h3><p>Identify the tools, data and spending an agent needs. Decide which actions must be blocked or reviewed.</p></article>
+            <article className="lk-card"><p className="lk-kicker">02 · Inspect</p><h3>Test before execution.</h3><p>Use the public demo and developer documentation to examine decisions and signed demo receipts.</p></article>
+            <article className="lk-card"><p className="lk-kicker">03 · Discuss</p><h3>Scope your next step.</h3><p>Share your action volume, integration needs and review workflow. Contact us for pricing rather than guessing a plan.</p><Link to="/pricing" className="lk-link mt-6">Contact for pricing <ArrowRight size={16} /></Link></article>
           </div>
         </div>
       </section>
@@ -219,26 +226,7 @@ function Landing() {
         </div>
       </section>
 
-      <footer className="lk-footer">
-        <div className="lk-shell">
-          <div className="lk-footer-main">
-            <div>
-              <img src="/brand/montclair-lmk-logo.png" alt="Montclair LMK Holdings, LLC — DBA Luspa Crest" width={1035} height={252} loading="lazy" className="h-12 w-auto object-contain" />
-              <p className="mt-3 text-xs text-muted-foreground">Office of the Managing Principal · <ContactEmail className="hover:text-primary">office@montclairlmk.com</ContactEmail></p>
-            </div>
-            <nav aria-label="Company" className="lk-footer-links">
-              <Link to="/demo">Live Demo</Link>
-              <Link to="/docs">API Docs</Link>
-              <Link to="/verify">Verify</Link>
-              <Link to="/security">Security</Link>
-              <Link to="/privacy">Privacy</Link>
-              <Link to="/terms">Terms</Link>
-              <ContactEmail>Contact</ContactEmail>
-            </nav>
-          </div>
-          <p className="lk-legal">© 2026 Montclair LMK Holdings, LLC. All rights reserved. Luspa Crest is a Montclair LMK Holdings, LLC product.</p>
-        </div>
-      </footer>
+      <PublicFooter />
       <DemoModal open={demoOpen} onOpenChange={setDemoOpen} />
     </main>
   );

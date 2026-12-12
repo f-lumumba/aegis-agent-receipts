@@ -16,7 +16,7 @@ const pill = "whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-xs text-
 const active = { className: "bg-primary text-primary-foreground hover:text-primary-foreground" };
 
 export function Nav() {
-  const home = useRouterState({ select: (s) => ["/", "/demo", "/docs", "/verify", "/security", "/privacy", "/terms", "/auth"].includes(s.location.pathname) });
+  const home = useRouterState({ select: (s) => ["/", "/demo", "/docs", "/verify", "/security", "/privacy", "/terms", "/auth", "/pricing", "/about", "/contact"].includes(s.location.pathname) });
   const [email, setEmail] = useState<string | null>(null);
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -70,7 +70,7 @@ function AalOrgSwitcher() {
   return ok ? <OrgSwitcher /> : null;
 }
 
-const publicLinks = [{ to: "/", label: "Platform" }, { to: "/demo", label: "Live Demo" }, { to: "/verify", label: "Verify" }, { to: "/security", label: "Security" }, { to: "/docs", label: "Developers" }] as const;
+const publicLinks = [{ to: "/", label: "Platform" }, { to: "/demo", label: "Live Demo" }, { to: "/verify", label: "Verify" }, { to: "/security", label: "Security" }, { to: "/docs", label: "Developers" }, { to: "/pricing", label: "Pricing" }] as const;
 
 // Buyer-facing header: announcement bar plus a floating rounded bar.
 function PublicHeader() {
