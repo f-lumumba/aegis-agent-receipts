@@ -50,3 +50,4 @@
 - [x] Replace site branding with the supplied Montclair LMK Holding — DBA Luspa Crest mark: top bar, homepage footer and browser icon; logo loads in nav/footer, favicon serves 200, zero mobile overflow and console errors
 
 - [x] Replace near-black/green theme with executive slate, cobalt/cyan accents and clearer off-white text; homepage desktop/phone and docs checked in Chromium
+- [x] Rebuild the homepage in a spacious, Lakera-style product-first layout (Luspa Crest hero, live engine preview, Montclair attribution)

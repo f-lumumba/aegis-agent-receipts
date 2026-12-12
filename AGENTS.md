@@ -50,12 +50,12 @@ use the editor.
 - Transport hardening runs through `transportSecurityMiddleware` in `src/start.ts`: TLS floor, HTTPS redirect for eligible public GET/HEAD, HSTS and hardening headers. Keep it first in the request middleware chain.
 - Demo-request contact fields are sealed with `sealLead`/`openLead` in `leads-crypto.server.ts` before persistence and decrypted only inside `listLeads`; the `leads` column checks are sized for ciphertext, while plaintext limits stay in `validateLead`.
 - Authenticity triage lives in `src/lib/authenticity.ts`: every finding quotes bytes the artifact itself carries (chunk CRCs, xref offsets, software strings, SPF/DKIM/DMARC, link hosts). The public scanner runs it locally; signed-in verdicts save to org-scoped `authenticity_checks`.
-- Homepage telemetry, security pillars and inline verification are presentation-only and use existing capabilities; never invent latency, uptime, certification or cryptographic claims.
-- Shared header and homepage footer use the same `public/brand/` logo file so it renders on any host (Vercel has no Lovable asset proxy); derive the favicon from the logo shield.
+- Homepage engine preview runs shared `evaluateDemo` client-side; signed receipts only via `/demo`; never invent latency, uptime, certification or crypto claims.
+- Header and footer use the same `public/brand/` logo (works on any host); favicon derives from the crest.
 - Homepage assurance mapping is presentation-only; the browser-only exposure model in `exposure.ts` uses explicit visitor assumptions, never security risk scores, invented losses or compliance guarantees.
 - The Executive Assurance Deck (`/assurance`) derives every figure via pure `src/lib/assurance.ts` from recorded org events/receipts; no synthetic or projected numbers.
 - Load-test traffic uses agent keys with `agent_keys.load_test = true`; `/api/v1/check` records their events as `simulated` with source `loadtest` so benchmarks never count as live traction.
-- Acquisition evidence stays in `acquisition-data-room/`, never public routes; date snapshots and distinguish observations, historical results and owner confirmations to avoid disclosing diligence or overstating evidence.
+- Acquisition evidence stays in `acquisition-data-room/`, never public routes; date snapshots and separate observations from owner confirmations.
 
 - Contact links share ContactEmail for webmail/clipboard fallback.
 - Approval links use `trustedAppOrigin()`, never the request host (anti-phishing).

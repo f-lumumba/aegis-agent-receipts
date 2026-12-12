@@ -1,215 +1,215 @@
 import { ContactEmail } from "@/components/ContactEmail";
+import { DemoModal } from "@/components/DemoModal";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowDown, ArrowUpRight, Cpu, FlaskConical, Landmark, Mail } from "lucide-react";
+import { ArrowRight, ArrowUpRight, FileCheck2, Gauge, KeyRound, Power, ScanSearch, ShieldCheck, UserCheck, Workflow } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DEMO_EXAMPLES, evaluateDemo } from "@/lib/demo";
+
+const TITLE = "Luspa Crest — Control AI agent actions before they execute";
+const DESCRIPTION = "Luspa Crest intercepts every AI agent action, decides allow, block or approve against your policies, and signs a verifiable receipt. A Montclair LMK Holdings, LLC company.";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
-    { title: "Montclair LMK Holdings, LLC — Frontier Industrial Technology & Strategic Asset Governance" },
-    { name: "description", content: "Directing capital and technological sovereignty across autonomous AI infrastructure, advanced diagnostics, and Industry 4.0 manufacturing." },
-    { property: "og:title", content: "Montclair LMK Holdings, LLC — Frontier Industrial Technology & Strategic Asset Governance" },
-    { property: "og:description", content: "Directing capital and technological sovereignty across autonomous AI infrastructure, advanced diagnostics, and Industry 4.0 manufacturing." },
+    { title: TITLE },
+    { name: "description", content: DESCRIPTION },
+    { property: "og:title", content: TITLE },
+    { property: "og:description", content: DESCRIPTION },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: Landing,
 });
 
-type PortalLink = { label: string; to: "/demo" | "/docs" | "/verify" | "/security" };
-
-const verticals = [
-  {
-    name: "Autonomous Systems",
-    icon: Cpu,
-    label: "01 / AUTONOMOUS SYSTEMS",
-    asset: "Luspa Crest Core",
-    title: "Cryptographic AI agent pre-execution control engine.",
-    text: "Intercepts high-consequence API calls, database queries, and file operations before execution. Enforces default-deny scopes, human-in-the-loop escalation, instant kill switches, and Ed25519-signed audit receipts.",
-    detail: "Pre-execution proxy · Default-deny scopes · Verifiable Ed25519 receipts",
-    readouts: [
-      ["OPERATING ASSET", "Luspa Crest Core"],
-      ["CONTROL MODEL", "Pre-execution evaluation"],
-      ["EVIDENCE LAYER", "Ed25519 + SHA-256"],
-      ["PORTAL ACCESS", "Sandbox / Docs / Verify"],
-    ],
-    stages: ["INTENT", "BOUNDARY", "DECISION", "EVIDENCE"],
-    links: [
-      { label: "Live Sandbox", to: "/demo" },
-      { label: "API Docs", to: "/docs" },
-      { label: "Verify Receipt", to: "/verify" },
-    ] as readonly PortalLink[],
-  },
-  {
-    name: "Diagnostic Technologies",
-    icon: FlaskConical,
-    label: "02 / DIAGNOSTIC TECHNOLOGIES",
-    asset: "Rapid Production & Field Diagnostic Systems",
-    title: "Next-generation kit deployment for Industry 4.0 manufacturing.",
-    text: "Scalable production architecture and modular field diagnostic kit systems engineered for precision assembly, resilient distribution, and rapid institutional deployment across high-demand operating environments.",
-    detail: "Modular kit systems · Industry 4.0 production · Rapid field deployment",
-    readouts: [
-      ["OPERATING ASSET", "Field Diagnostic Systems"],
-      ["PRODUCTION MODEL", "Industry 4.0 modular kits"],
-      ["DEPLOYMENT", "Rapid field readiness"],
-      ["BRIEFINGS", "office@montclairlmk.com"],
-    ],
-    stages: ["DESIGN", "PRODUCE", "VALIDATE", "DEPLOY"],
-    links: [] as readonly PortalLink[],
-  },
-  {
-    name: "Strategic Ventures",
-    icon: Landmark,
-    label: "03 / STRATEGIC VENTURES",
-    asset: "Institutional Risk & Sovereign Compliance",
-    title: "Zero-trust oversight architecture for critical operations.",
-    text: "Multi-tenant governance frameworks, cryptographic assurance standards, and strategic asset structures built for enterprise buyers, institutional capital partners, and sovereign compliance mandates.",
-    detail: "Zero-trust oversight · Multi-tenant isolation · Sovereign compliance",
-    readouts: [
-      ["OPERATING ASSET", "Sovereign Compliance"],
-      ["GOVERNANCE", "Multi-tenant isolation"],
-      ["ASSURANCE", "Audit-ready architecture"],
-      ["ENGAGEMENT", "Executive & institutional"],
-    ],
-    stages: ["GOVERN", "ISOLATE", "VERIFY", "SCALE"],
-    links: [{ label: "Security Architecture", to: "/security" }] as readonly PortalLink[],
-  },
+const pillars = [
+  { icon: ScanSearch, step: "Intercept", title: "Every action stops at the gate.", text: "Database queries, payments, data exports and API calls are checked the moment an agent chooses them — before anything runs." },
+  { icon: Gauge, step: "Decide", title: "Allow, block or ask a human.", text: "Default-deny scopes, injection scanning, risk scoring and your own policies produce one clear decision with the reasons behind it." },
+  { icon: FileCheck2, step: "Prove", title: "A signed receipt for every decision.", text: "Each verdict is sealed with an Ed25519 signature in a hash-linked chain that anyone can verify offline." },
 ] as const;
 
-const principles = [
-  ["01", "Technological Sovereignty", "Own the critical control plane, cryptographic keys, and production architecture outright — eliminating opaque vendor dependencies across every operating company."],
-  ["02", "Zero-Execution Drift", "Enforce deterministic boundaries before capital, autonomous software, or physical manufacturing lines execute. Every high-stakes decision produces verifiable proof."],
-  ["03", "Capital Efficiency", "Concentrate engineering discipline and institutional capital on high-leverage Industry 4.0 systems engineered for durable commercial and strategic longevity."],
+const capabilities = [
+  { id: "policies", label: "Policy Engine", icon: Workflow, title: "Write the rules in plain English.", text: "Draft a rule in plain language, confirm it, and it is live across the sandbox and the API. Test any rule against sample actions before you switch it on.", points: ["Structured allow, block and approval rules", "AI drafts — a human always confirms", "Test against sample actions first"], to: "/docs" as const, cta: "Read the docs" },
+  { id: "scopes", label: "Agent Scopes", icon: KeyRound, title: "Each agent gets only what it needs.", text: "Every agent has an explicit allow-list of actions, APIs, tables and spending limits. Anything outside it is blocked before policies even run.", points: ["Default deny for every agent", "Per-agent API, table and spend limits", "Rechecked at approval time"], to: "/docs" as const, cta: "See how scopes work" },
+  { id: "kill", label: "Kill Switch", icon: Power, title: "Stop one agent or all of them — instantly.", text: "One confirmed action halts a single agent or the whole organization. Pending requests are denied and every use is logged.", points: ["Per-agent and organization-wide", "Pending approvals denied at once", "Every activation audited"], to: "/security" as const, cta: "Security architecture" },
+  { id: "approval", label: "Human Approval", icon: UserCheck, title: "High-stakes actions wait for a reviewer.", text: "Risky actions are held for an Admin or Engineer to approve or deny. If nobody answers before the deadline, the action is denied by default.", points: ["Email and Slack review alerts", "Configurable deadlines, deny on timeout", "Who, when and why — recorded"], to: "/docs" as const, cta: "Approval flow" },
+  { id: "receipts", label: "Signed Receipts", icon: ShieldCheck, title: "Evidence your auditors can check themselves.", text: "Receipts are signed on the server and verified in the browser. Change a single character and verification fails.", points: ["Ed25519 signatures, SHA-256 chain", "Public verification, no account needed", "Tampering detected immediately"], to: "/verify" as const, cta: "Verify a receipt" },
 ] as const;
+
+const snippet = `const res = await fetch("https://montclairlmk.com/api/v1/check", {
+  method: "POST",
+  headers: { Authorization: \`Bearer \${process.env.LUSPA_CREST_KEY}\` },
+  body: JSON.stringify({ action: "DELETE FROM customers" }),
+});
+const { decision, reasons, receipt } = await res.json();
+if (decision !== "allow") throw new Error(reasons.join("; "));`;
+
+const portfolio = [
+  ["Autonomous Systems", "Luspa Crest — pre-execution control for AI agents."],
+  ["Diagnostic Technologies", "Modular field diagnostic kits for Industry 4.0 production."],
+  ["Strategic Ventures", "Governance and compliance architecture for critical operations."],
+] as const;
+
+const decisionLabel = { block: "Blocked before execution", approval: "Held for human approval", allow: "Allowed" } as const;
 
 function Landing() {
-  const [selected, setSelected] = useState(0);
-  const vertical = verticals[selected] ?? verticals[0];
-  const Icon = vertical.icon;
+  const [exampleId, setExampleId] = useState<string>(DEMO_EXAMPLES[0].id);
+  const [capId, setCapId] = useState<string>(capabilities[0].id);
+  const [demoOpen, setDemoOpen] = useState(false);
+  const result = evaluateDemo(exampleId);
+  const cap = capabilities.find((c) => c.id === capId) ?? capabilities[0];
+  const CapIcon = cap.icon;
+  const failed = result.checks.filter((c) => c.outcome === "fail");
 
   return (
-    <main className="crest-home">
-      <section className="institutional-hero" aria-labelledby="holding-title">
-        <div className="crest-shell">
-          <div className="hero-intro">
-            <div>
-              <p className="crest-eyebrow"><span className="crest-signal" /> MONTCLAIR LMK HOLDINGS, LLC · EXECUTIVE HOLDING</p>
-              <h1 id="holding-title" className="hero-title">Frontier industrial technology &amp;<br /><span>strategic asset governance.</span></h1>
-              <p className="hero-description">Directing capital and technological sovereignty across autonomous AI infrastructure, advanced diagnostics, and Industry 4.0 manufacturing.</p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Button asChild className="crest-primary rounded-full"><ContactEmail>Inquire / Executive Office <Mail size={16} /></ContactEmail></Button>
-                <Button asChild variant="outline" className="crest-outline rounded-full"><a href="#portfolio">Explore Portfolio Assets <ArrowDown size={16} /></a></Button>
+    <main className="lk-home">
+      <section className="lk-hero" aria-labelledby="hero-title">
+        <div className="lk-shell text-center">
+          <p className="lk-eyebrow"><span className="lk-dot" /> Pre-execution security for AI agents</p>
+          <h1 id="hero-title" className="lk-title">Control every AI agent action<br /><span className="lk-gradient-text">before it executes.</span></h1>
+          <p className="lk-lead">Luspa Crest sits between your agents and the systems they touch. It intercepts each action, decides allow, block or approve, and signs a receipt you can prove.</p>
+          <div className="mt-9 flex flex-wrap justify-center gap-3">
+            <Button asChild size="lg" className="lk-btn-primary rounded-full"><Link to="/demo">Try Live Demo <ArrowRight size={16} /></Link></Button>
+            <Button size="lg" variant="outline" className="lk-btn-ghost rounded-full" onClick={() => setDemoOpen(true)}>Book a Demo</Button>
+          </div>
+
+          <div className="lk-console" aria-label="Live engine preview">
+            <div className="lk-console-bar">
+              <span className="lk-lights" aria-hidden="true"><i /><i /><i /></span>
+              <span>luspa-crest · decision engine</span>
+              <span className="lk-live"><span className="lk-dot" /> Live engine</span>
+            </div>
+            <div className="lk-console-tabs" role="tablist" aria-label="Sample agent actions">
+              {DEMO_EXAMPLES.map((e) => (
+                <button key={e.id} type="button" role="tab" aria-selected={exampleId === e.id} onClick={() => setExampleId(e.id)} className={`lk-pill ${exampleId === e.id ? "lk-pill-active" : ""}`}>{e.category}</button>
+              ))}
+            </div>
+            <div className="lk-console-body" role="tabpanel">
+              <div className="lk-console-col text-left">
+                <p className="lk-label">Agent wants to run</p>
+                <pre className="lk-code"><code>{result.example.task}</code></pre>
+                <p className="lk-label mt-6">Risk factors</p>
+                <ul className="lk-reasons">{result.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
+              </div>
+              <div className="lk-console-col text-left">
+                <p className="lk-label">Decision</p>
+                <p className={`lk-verdict lk-verdict-${result.decision}`} data-testid="home-decision">{decisionLabel[result.decision]}</p>
+                <div className="lk-score">
+                  <div className="flex items-baseline justify-between"><span className="lk-label">Risk score</span><b>{result.score}<span>/100</span></b></div>
+                  <div className="lk-meter"><span style={{ width: `${result.score}%` }} /></div>
+                </div>
+                <p className="lk-label mt-6">Policies triggered</p>
+                {failed.length ? (
+                  <ul className="lk-reasons">{failed.map((c) => <li key={c.policyId}>{c.name}</li>)}</ul>
+                ) : (
+                  <p className="lk-muted">No policy triggered{result.injection.length ? " — injection flagged in the risk score" : ""}.</p>
+                )}
               </div>
             </div>
-            <dl className="hero-spec">
-              <div><dt>HOLDING ENTITY</dt><dd>Montclair LMK Holdings, LLC</dd></div>
-              <div><dt>CORE MANDATE</dt><dd>Industry 4.0 &amp; Sovereign Systems</dd></div>
-              <div><dt>EXECUTIVE OFFICE</dt><dd><ContactEmail className="hover:text-primary">office@montclairlmk.com</ContactEmail></dd></div>
-            </dl>
+            <div className="lk-console-foot">
+              <span>Evaluated by the real engine in your browser. Nothing is executed.</span>
+              <Link to="/demo" className="lk-link">Get a signed receipt <ArrowUpRight size={14} /></Link>
+            </div>
           </div>
         </div>
       </section>
 
-      <section id="portfolio" className="control-pillars border-t border-border" aria-labelledby="portfolio-title">
-        <div className="crest-shell">
-          <div className="section-heading-row">
-            <div>
-              <p className="crest-eyebrow">PORTFOLIO VERTICALS</p>
-              <h2 id="portfolio-title" className="crest-heading">Operating verticals.<br /><span className="text-muted-foreground">Built for institutional scale.</span></h2>
-            </div>
-            <span className="section-index">01 — 03 / HOLDING DOCKET</span>
+      <section className="lk-light lk-section" aria-labelledby="how-title">
+        <div className="lk-shell">
+          <div className="lk-heading-center">
+            <p className="lk-kicker">How it works</p>
+            <h2 id="how-title" className="lk-h2">One control layer between your agents and everything they can touch.</h2>
           </div>
-          <div className="crest-tabs" role="tablist" aria-label="Portfolio verticals">
-            {verticals.map((item, index) => (
-              <Button
-                key={item.name}
-                id={`portfolio-tab-${index}`}
-                variant="ghost"
-                role="tab"
-                aria-selected={selected === index}
-                aria-controls="portfolio-panel"
-                tabIndex={selected === index ? 0 : -1}
-                onClick={() => setSelected(index)}
-                onKeyDown={(event) => {
-                  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-                  event.preventDefault();
-                  const count = verticals.length;
-                  const next = event.key === "Home" ? 0 : event.key === "End" ? count - 1 : (index + (event.key === "ArrowRight" ? 1 : count - 1)) % count;
-                  setSelected(next);
-                  document.getElementById(`portfolio-tab-${next}`)?.focus();
-                }}
-                className={`crest-tab rounded-full ${selected === index ? "crest-tab-active" : ""}`}
-              >
-                <span>0{index + 1}</span>{item.name}
-              </Button>
+          <div className="lk-pillars">
+            {pillars.map(({ icon: Icon, step, title, text }, i) => (
+              <article key={step} className="lk-card">
+                <div className="lk-icon"><Icon size={22} strokeWidth={1.6} /></div>
+                <p className="lk-kicker mt-8">0{i + 1} · {step}</p>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </article>
             ))}
           </div>
-          <div id="portfolio-panel" role="tabpanel" aria-labelledby={`portfolio-tab-${selected}`} className="control-console">
-            <div className="control-copy">
-              <Icon size={30} strokeWidth={1.3} className="text-primary" />
-              <p className="crest-eyebrow mt-6">{vertical.label} · {vertical.asset.toUpperCase()}</p>
-              <h3>{vertical.title}</h3>
-              <p className="control-description">{vertical.text}</p>
-              <p className="control-detail">{vertical.detail}</p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                {vertical.links.map((item) => (
-                  <Button key={item.to} asChild variant="outline" className="crest-outline rounded-full">
-                    <Link to={item.to}>{item.label} <ArrowUpRight size={16} /></Link>
-                  </Button>
-                ))}
-                <Button asChild variant="outline" className="crest-outline rounded-full">
-                  <ContactEmail>Executive inquiry <Mail size={16} /></ContactEmail>
-                </Button>
-              </div>
-            </div>
-            <div className="control-hud">
-              <div className="telemetry-bar">
-                <span>VERTICAL DOSSIER / 0{selected + 1}</span>
-                <span className="status-chip"><span className="status-dot" /> ACTIVE MANDATE</span>
-              </div>
-              <dl className="control-readouts">
-                {vertical.readouts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-              </dl>
-              <div className="control-path" aria-label="Operating sequence">
-                {vertical.stages.map((step, index) => <div key={step}><span>0{index + 1}</span><b>{step}</b></div>)}
-              </div>
-            </div>
+        </div>
+      </section>
+
+      <section className="lk-light lk-section lk-section-tight" aria-labelledby="platform-title">
+        <div className="lk-shell">
+          <div className="lk-heading-center">
+            <p className="lk-kicker">The platform</p>
+            <h2 id="platform-title" className="lk-h2">Everything a security team needs to let agents act safely.</h2>
           </div>
-        </div>
-      </section>
-
-      <section className="crest-shell crest-process" aria-labelledby="principles-title">
-        <div className="section-heading-row">
-          <div>
-            <p className="crest-eyebrow">INVESTMENT &amp; OPERATING PRINCIPLES</p>
-            <h2 id="principles-title" className="crest-heading">Disciplined capital.<br /><span className="text-muted-foreground">Sovereign execution.</span></h2>
+          <div className="lk-docket" role="tablist" aria-label="Platform capabilities">
+            {capabilities.map((c) => (
+              <button key={c.id} type="button" role="tab" aria-selected={capId === c.id} onClick={() => setCapId(c.id)} className={`lk-pill ${capId === c.id ? "lk-pill-active" : ""}`}>{c.label}</button>
+            ))}
           </div>
-          <span className="section-index">01 — 03 / GOVERNANCE DOCTRINE</span>
-        </div>
-        <div className="process-grid">
-          {principles.map(([number, title, text]) => <div key={number}><p>{number}</p><h3>{title}</h3><p>{text}</p></div>)}
-        </div>
-      </section>
-
-      <section className="crest-shell crest-close border-t border-border" aria-labelledby="office-title">
-        <p className="crest-eyebrow">OFFICE OF THE MANAGING PRINCIPAL</p>
-        <h2 id="office-title" className="crest-heading">Institutional inquiries &amp;<br /><span className="text-primary">strategic partnerships.</span></h2>
-        <p className="hero-description">Direct correspondence for capital allocation, industrial deployments, and portfolio briefings.</p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button asChild className="crest-primary rounded-full"><ContactEmail>office@montclairlmk.com <ArrowUpRight size={16} /></ContactEmail></Button>
-          <Button asChild variant="outline" className="crest-outline rounded-full"><Link to="/demo">Access Luspa Crest Portal <ArrowUpRight size={16} /></Link></Button>
-        </div>
-      </section>
-
-      <footer className="crest-footer">
-        <div className="crest-shell">
-          <div className="footer-main">
+          <div className="lk-feature" role="tabpanel">
             <div>
-              <img src="/brand/montclair-lmk-logo.png" alt="Montclair LMK Holdings, LLC — DBA Luspa Crest" width={1035} height={252} className="h-12 w-auto object-contain" />
-              <p className="mt-2 font-mono text-[10px] text-muted-foreground">Office of the Managing Principal · office@montclairlmk.com</p>
+              <div className="lk-icon"><CapIcon size={22} strokeWidth={1.6} /></div>
+              <h3>{cap.title}</h3>
+              <p>{cap.text}</p>
+              <Button asChild variant="outline" className="lk-btn-outline mt-8 rounded-full"><Link to={cap.to}>{cap.cta} <ArrowRight size={16} /></Link></Button>
             </div>
-            <nav aria-label="Company" className="footer-links">
-              <Link to="/demo">Luspa Crest</Link>
+            <ul className="lk-points">
+              {cap.points.map((p, i) => <li key={p}><span>0{i + 1}</span>{p}</li>)}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="lk-section" aria-labelledby="dev-title">
+        <div className="lk-shell lk-dev">
+          <div>
+            <p className="lk-kicker">For engineers</p>
+            <h2 id="dev-title" className="lk-h2">One API call<br />before every tool runs.</h2>
+            <p className="lk-lead text-left">Send the action your agent intends to run. Execute it only when the answer is allow. Works with OpenAI, Anthropic, LangChain, MCP and your own code.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button asChild className="lk-btn-primary rounded-full"><Link to="/docs">Read the docs <ArrowRight size={16} /></Link></Button>
+              <Button asChild variant="outline" className="lk-btn-ghost rounded-full"><Link to="/auth" search={{ redirect: "/admin", mode: "up" }}>Get an API key</Link></Button>
+            </div>
+          </div>
+          <div className="lk-code-card">
+            <div className="lk-console-bar"><span className="lk-lights" aria-hidden="true"><i /><i /><i /></span><span>agent.ts</span><span /></div>
+            <pre><code>{snippet}</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section className="lk-light lk-section" aria-labelledby="company-title">
+        <div className="lk-shell">
+          <div className="lk-heading-center">
+            <p className="lk-kicker">Montclair LMK Holdings, LLC</p>
+            <h2 id="company-title" className="lk-h2">Built and owned by Montclair LMK Holdings.</h2>
+            <p className="lk-sub">Luspa Crest is the autonomous-systems company of Montclair LMK Holdings, LLC — a holding company building frontier industrial technology.</p>
+          </div>
+          <div className="lk-portfolio">
+            {portfolio.map(([name, text], i) => (
+              <div key={name} className={i === 0 ? "lk-portfolio-active" : ""}><p className="lk-kicker">0{i + 1}</p><h3>{name}</h3><p>{text}</p></div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="lk-cta" aria-labelledby="cta-title">
+        <div className="lk-shell text-center">
+          <h2 id="cta-title" className="lk-h2">Put a control layer in front of your agents.</h2>
+          <p className="lk-lead">See a risky action blocked and a receipt verified in under a minute. No sign-up needed.</p>
+          <div className="mt-9 flex flex-wrap justify-center gap-3">
+            <Button asChild size="lg" className="lk-btn-primary rounded-full"><Link to="/demo">Try Live Demo <ArrowRight size={16} /></Link></Button>
+            <Button size="lg" variant="outline" className="lk-btn-ghost rounded-full" onClick={() => setDemoOpen(true)}>Book a Demo</Button>
+          </div>
+        </div>
+      </section>
+
+      <footer className="lk-footer">
+        <div className="lk-shell">
+          <div className="lk-footer-main">
+            <div>
+              <img src="/brand/montclair-lmk-logo.png" alt="Montclair LMK Holdings, LLC — DBA Luspa Crest" width={1035} height={252} loading="lazy" className="h-12 w-auto object-contain" />
+              <p className="mt-3 text-xs text-muted-foreground">Office of the Managing Principal · <ContactEmail className="hover:text-primary">office@montclairlmk.com</ContactEmail></p>
+            </div>
+            <nav aria-label="Company" className="lk-footer-links">
+              <Link to="/demo">Live Demo</Link>
               <Link to="/docs">API Docs</Link>
               <Link to="/verify">Verify</Link>
               <Link to="/security">Security</Link>
@@ -218,9 +218,10 @@ function Landing() {
               <ContactEmail>Contact</ContactEmail>
             </nav>
           </div>
-          <p className="footer-legal">© 2026 Montclair LMK Holdings, LLC. All rights reserved. · Frontier Industrial Technology &amp; Strategic Asset Governance.</p>
+          <p className="lk-legal">© 2026 Montclair LMK Holdings, LLC. All rights reserved. Luspa Crest is a Montclair LMK Holdings, LLC product.</p>
         </div>
       </footer>
+      <DemoModal open={demoOpen} onOpenChange={setDemoOpen} />
     </main>
   );
 }
