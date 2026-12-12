@@ -48,3 +48,5 @@
 
 - [x] Public contact links: Gmail, Outlook, email app and copy-address chooser on homepage, Terms and Privacy
 - [x] Replace site branding with the supplied Montclair LMK Holding — DBA Luspa Crest mark: top bar, homepage footer and browser icon; logo loads in nav/footer, favicon serves 200, zero mobile overflow and console errors
+
+- [x] Replace near-black/green theme with executive slate, cobalt/cyan accents and clearer off-white text; homepage desktop/phone and docs checked in Chromium
