@@ -574,3 +574,24 @@ body:has(.lk-page) { background: oklch(0.24 0.05 262) radial-gradient(ellipse 60
   .lk-proof-link, .lk-proof-link:first-child { padding: 24px 0; border-left: 0; border-bottom: 1px solid var(--border); }
   .lk-buyer-card { padding: 28px; }
 }
+
+/* Readiness campaign: quiet executive surfaces and explicit self-reporting. */
+.lk-readiness-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin-top: 32px; }
+.lk-readiness-note { margin-top: 28px; text-align: center; color: var(--muted-foreground); font-size: 13px; line-height: 1.7; }
+.lk-readiness-review { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 32px; margin-top: 48px; }
+.lk-readiness-controls { display: grid; gap: 12px; }
+.lk-readiness-control { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: start; gap: 18px; padding: 24px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); cursor: pointer; }
+.lk-readiness-control:has(input:checked) { border-color: var(--lk-cyan); }
+.lk-readiness-control input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--primary); }
+.lk-readiness-control strong { display: block; font-size: 18px; font-weight: 600; }
+.lk-readiness-control span span { display: block; margin-top: 8px; line-height: 1.6; color: var(--muted-foreground); }
+.lk-readiness-summary { align-self: start; padding: 32px; border: 1px solid var(--border); border-radius: 18px; background: color-mix(in oklab, var(--card) 60%, var(--background)); }
+.lk-readiness-summary > svg { color: var(--lk-cyan); margin-bottom: 20px; }
+.lk-readiness-summary h3 { font-size: 28px; line-height: 1.25; margin-block: 14px 24px; }
+.lk-readiness-summary ul { padding-left: 20px; list-style: disc; }
+.lk-readiness-summary li, .lk-readiness-summary > p:not(.lk-kicker) { color: var(--muted-foreground); line-height: 1.7; margin-bottom: 12px; }
+.lk-readiness-summary button { margin-top: 24px; }
+.lk-readiness-evidence { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 48px; }
+.lk-readiness-evidence .lk-card > p { margin-top: 14px; line-height: 1.7; color: var(--muted-foreground); }
+.lk-readiness-link { display: inline-flex; align-items: center; gap: 10px; color: var(--primary); font-weight: 600; margin-top: 24px; }
+@media (max-width: 760px) { .lk-readiness-review, .lk-readiness-evidence { grid-template-columns: 1fr; } .lk-readiness-control, .lk-readiness-summary { padding: 24px; } .lk-readiness-actions > * { max-width: 100%; height: auto; min-height: 50px; white-space: normal; text-align: center; } }

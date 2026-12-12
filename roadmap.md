@@ -58,3 +58,6 @@
 - [x] Preserve original logo and lettering — expressly confirmed by owner
 - [x] Verify buyer-facing navigation, enquiry dialogs, desktop/mobile layouts and final typecheck — build OK; 18 routing/demo tests passed; browser checked at 1280px and 390px; no real enquiry or email sent
 - [x] Leave custom domains disconnected and use the existing published app address — confirmed by owner
+
+- [x] Add original public AI security readiness campaign, self-reported checklist, downloadable playbook and navigation
+- [x] Verify campaign interactions, download and desktop/mobile presentation — 9 tests passed; browser checked at 1280px and 390px; no enquiry submitted

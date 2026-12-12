@@ -1,0 +1,57 @@
+LUSPA CREST | AI SECURITY READINESS
+Executive playbook — Montclair LMK Holdings, LLC
+
+BEFORE AGENTS ACT, KNOW WHO IS IN CONTROL
+This original planning brief helps security and engineering teams prepare for
+AI agents with operational access. It is not an audit, certification or risk
+score. The public demo uses simulated actions and does not execute them.
+
+1. MAP YOUR BOUNDARIES
+People: inventory approved AI tools and data-handling rules. Assign an owner.
+Applications: map user input, retrieved context and tool responses. Identify
+untrusted instruction paths and test for prompt injection.
+Agents: list operations, API hosts, database tables, file targets and spending
+permissions. Separate read-only access from destructive or financial actions.
+Luspa Crest focuses on action checks, not workforce-tool discovery.
+
+2. REQUIRE A DECISION BEFORE EXECUTION
+Describe the exact action the application intends to execute. Never truncate
+it or send a different action for evaluation. Place the check before the
+callback. A block, pending approval, failed verification or request error must
+not authorize execution. HTTP 202 means pending, not allowed. Luspa Crest's
+check API evaluates actions; your integration owns execution and must honor
+its decision. Inspect the shared rules and examples in /docs and /demo.
+
+3. DEFINE EXPLICIT AUTHORITY
+Use default-deny agent scopes. Confirm permitted actions, targets and spending
+bounds. Test both an in-scope operation and an out-of-scope attempt. Maintain
+organization isolation, two-step verification and appropriate reviewer roles.
+
+4. COLLECT VERIFIABLE EVIDENCE
+Verify a server-signed demo receipt at /verify, then alter it and recheck.
+Review SHA-256 integrity, Ed25519 signatures and the signing key. A receipt is
+evidence of a decision, not proof that a business operation executed. Document
+which evidence belongs to simulation and which belongs to a live deployment.
+
+5. RETAIN HUMAN CONTROL
+Define approval conditions and deadlines. Requests deny by default when the
+deadline passes. Confirm who can review and how emergency stops affect agents
+and pending requests. Inspect implementation boundaries at /security. Exercise
+your integrated stop path; do not infer a measured response time from a demo.
+
+WORKFLOW REVIEW TEMPLATE
+Workflow / owner:
+Intended action / target:
+Permitted operations and spending:
+Decision gate / execution callback:
+Approval reviewer / deadline:
+Emergency-stop owner:
+Evidence / verification procedure:
+Open control gaps / owner / next review date:
+
+NEXT STEP
+Visit /readiness for the self-reported checklist, /demo for simulated checks,
+/docs for integration examples, /verify for receipts and /security for the
+architecture. Book a demo or contact office@montclairlmk.com.
+
+Copyright (c) 2026 Montclair LMK Holdings, LLC. All rights reserved.

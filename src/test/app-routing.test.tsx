@@ -20,7 +20,7 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).toBe("/demo");
     expect(matches.map((match) => match.routeId)).not.toContain("/_authenticated");
   });
-  it.each(["/pricing", "/about", "/contact"])("matches public buyer page %s without requiring a console session", (path) => {
+  it.each(["/pricing", "/about", "/contact", "/readiness"])("matches public buyer page %s without requiring a console session", (path) => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const matches = router.matchRoutes(path);
     expect(matches.at(-1)?.routeId).toBe(path);

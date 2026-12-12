@@ -19,6 +19,7 @@ import { Route as DemoRouteImport } from './routes/demo'
 import { Route as DocsRouteImport } from './routes/docs'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ReadinessRouteImport } from './routes/readiness'
 import { Route as SecurityRouteImport } from './routes/security'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VerifyRouteImport } from './routes/verify'
@@ -82,6 +83,11 @@ const PricingRoute = PricingRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReadinessRoute = ReadinessRouteImport.update({
+  id: '/readiness',
+  path: '/readiness',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SecurityRoute = SecurityRouteImport.update({
@@ -173,6 +179,7 @@ export interface FileRoutesByFullPath {
   '/docs': typeof DocsRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/readiness': typeof ReadinessRoute
   '/security': typeof SecurityRoute
   '/terms': typeof TermsRoute
   '/verify': typeof VerifyRoute
@@ -199,6 +206,7 @@ export interface FileRoutesByTo {
   '/docs': typeof DocsRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/readiness': typeof ReadinessRoute
   '/security': typeof SecurityRoute
   '/terms': typeof TermsRoute
   '/verify': typeof VerifyRoute
@@ -227,6 +235,7 @@ export interface FileRoutesById {
   '/docs': typeof DocsRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/readiness': typeof ReadinessRoute
   '/security': typeof SecurityRoute
   '/terms': typeof TermsRoute
   '/verify': typeof VerifyRoute
@@ -255,6 +264,7 @@ export interface FileRouteTypes {
     | '/docs'
     | '/pricing'
     | '/privacy'
+    | '/readiness'
     | '/security'
     | '/terms'
     | '/verify'
@@ -281,6 +291,7 @@ export interface FileRouteTypes {
     | '/docs'
     | '/pricing'
     | '/privacy'
+    | '/readiness'
     | '/security'
     | '/terms'
     | '/verify'
@@ -308,6 +319,7 @@ export interface FileRouteTypes {
     | '/docs'
     | '/pricing'
     | '/privacy'
+    | '/readiness'
     | '/security'
     | '/terms'
     | '/verify'
@@ -336,6 +348,7 @@ export interface RootRouteChildren {
   DocsRoute: typeof DocsRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
+  ReadinessRoute: typeof ReadinessRoute
   SecurityRoute: typeof SecurityRoute
   TermsRoute: typeof TermsRoute
   VerifyRoute: typeof VerifyRoute
@@ -413,6 +426,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/readiness': {
+      id: '/readiness'
+      path: '/readiness'
+      fullPath: '/readiness'
+      preLoaderRoute: typeof ReadinessRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/security': {
@@ -563,6 +583,7 @@ const rootRouteChildren: RootRouteChildren = {
   DocsRoute: DocsRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
+  ReadinessRoute: ReadinessRoute,
   SecurityRoute: SecurityRoute,
   TermsRoute: TermsRoute,
   VerifyRoute: VerifyRoute,

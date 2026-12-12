@@ -17,6 +17,7 @@ export function PublicFooter() {
           <Link to="/docs">API Docs</Link>
           <Link to="/verify">Verify</Link>
           <Link to="/security">Security</Link>
+          <Link to="/readiness">AI Readiness</Link>
           <Link to="/pricing">Pricing</Link>
           <Link to="/about">About</Link>
           <Link to="/contact">Contact</Link>

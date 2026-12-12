@@ -16,7 +16,7 @@ const pill = "whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-xs text-
 const active = { className: "bg-primary text-primary-foreground hover:text-primary-foreground" };
 
 export function Nav() {
-  const home = useRouterState({ select: (s) => ["/", "/demo", "/docs", "/verify", "/security", "/privacy", "/terms", "/auth", "/pricing", "/about", "/contact"].includes(s.location.pathname) });
+  const home = useRouterState({ select: (s) => ["/", "/demo", "/docs", "/verify", "/security", "/privacy", "/terms", "/auth", "/pricing", "/about", "/contact", "/readiness"].includes(s.location.pathname) });
   const [email, setEmail] = useState<string | null>(null);
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -70,14 +70,14 @@ function AalOrgSwitcher() {
   return ok ? <OrgSwitcher /> : null;
 }
 
-const publicLinks = [{ to: "/", label: "Platform" }, { to: "/demo", label: "Live Demo" }, { to: "/verify", label: "Verify" }, { to: "/security", label: "Security" }, { to: "/docs", label: "Developers" }, { to: "/pricing", label: "Pricing" }] as const;
+const publicLinks = [{ to: "/", label: "Platform" }, { to: "/demo", label: "Live Demo" }, { to: "/verify", label: "Verify" }, { to: "/security", label: "Security" }, { to: "/docs", label: "Developers" }, { to: "/pricing", label: "Pricing" }, { to: "/readiness", label: "Readiness" }] as const;
 
 // Buyer-facing header: announcement bar plus a floating rounded bar.
 function PublicHeader() {
   const [open, setOpen] = useState(false);
   return (
     <header className="lk-header sticky top-0 z-40">
-      <Link to="/demo" className="lk-announce">AI agents now move money and data. Decide what they may do before they do it. Try the live engine →</Link>
+      <Link to="/readiness" className="lk-announce">Before agents act, know who is in control. Explore the AI security readiness playbook →</Link>
       <div className="lk-header-wrap">
         <div className="lk-header-bar">
           <Link to="/" aria-label="Montclair LMK Holdings, LLC home" className="flex shrink-0 items-center">
