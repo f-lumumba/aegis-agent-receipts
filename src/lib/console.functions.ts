@@ -7,7 +7,6 @@ import {
 } from "./engine";
 import { assertOrgAccess } from "./tenant-guard";
 import { sha256Hex, toHex, type ReceiptBody } from "./receipt-core";
-import { getRequest } from "@tanstack/react-start/server";
 
 type Ctx = { supabase: any; userId: string; claims: any };
 
@@ -100,7 +99,7 @@ export const runTask = createServerFn({ method: "POST" })
       let approvalAlert = null;
       if (decision === "approval") {
         const { recordApprovalAlert } = await import("./approvals.server");
-        approvalAlert = await recordApprovalAlert(admin, data.orgId, ev, new URL(getRequest().url).origin);
+        approvalAlert = await recordApprovalAlert(admin, data.orgId, ev);
       }
       if (decision !== "approval") {
         receipt = await appendReceipt(admin, data.orgId, ev.id, {
@@ -164,13 +163,13 @@ export const getApproval = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const { admin } = await gate(context as Ctx, data.orgId, (roles) => roles.length > 0);
-    const { expireApprovals, approvalReceipt } = await import("./approvals.server");
+    const { expireApprovals, approvalReceipt, trustedAppOrigin } = await import("./approvals.server");
     await expireApprovals(admin, data.orgId, data.eventId);
     const { data: event, error } = await context.supabase.from("events").select("*").eq("org_id", data.orgId).eq("id", data.eventId).maybeSingle();
     if (error || !event || !event.approval_deadline) throw new Error("Approval request not found in this organization");
     const receipt = event.status === "pending" ? null : await approvalReceipt(admin, data.orgId, event);
     const { approvalLinks, slackApprovalPayload } = await import("./engine");
-    const links = approvalLinks(new URL(getRequest().url).origin, data.orgId, event.id);
+    const links = approvalLinks(trustedAppOrigin(), data.orgId, event.id);
     return { event, receipt, slackPayload: slackApprovalPayload(event.agent_id, event.risk, event.approval_deadline, links) };
   });
 

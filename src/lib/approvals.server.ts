@@ -22,10 +22,18 @@ export async function approvalReceipt(admin: any, orgId: string, event: any) {
   });
 }
 
+/** Approval links always point at the app's own configured address, never a caller-supplied host. */
+export function trustedAppOrigin(): string {
+  const raw = process.env['APP_PUBLIC_ORIGIN'] || 'https://montclairlmk.com';
+  const u = new URL(raw);
+  if (u.protocol !== 'https:') throw new Error('APP_PUBLIC_ORIGIN must be https');
+  return u.origin;
+}
+
 /** Email delivery uses current org reviewers. Slack remains explicitly a placeholder. */
-export async function recordApprovalAlert(admin: any, orgId: string, event: any, origin: string) {
+export async function recordApprovalAlert(admin: any, orgId: string, event: any, _origin?: string) {
   if (event.org_id !== orgId || event.status !== 'pending' || event.decision !== 'approval') throw new Error('Invalid approval alert scope');
-  const links = approvalLinks(origin, orgId, event.id);
+  const links = approvalLinks(trustedAppOrigin(), orgId, event.id);
   const slack = slackApprovalPayload(event.agent_id, event.risk, event.approval_deadline, links);
   let sent = 0, suppressed = 0, failed = 0;
   try {

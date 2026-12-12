@@ -58,3 +58,4 @@ use the editor.
 - Acquisition evidence stays in `acquisition-data-room/`, never public routes; date snapshots and distinguish observations, historical results and owner confirmations to avoid disclosing diligence or overstating evidence.
 
 - Contact links share ContactEmail for webmail/clipboard fallback.
+- Approval links use `trustedAppOrigin()`, never the request host (anti-phishing).
