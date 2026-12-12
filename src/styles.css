@@ -80,9 +80,9 @@
   --radius: 0.375rem;
   /* Demo video player: caption band that keeps the burned-in caption clear of the controls */
   --lk-player-band-h: 68px;
-  --lk-player-band-top: oklch(0.235 0.045 262);
-  --lk-player-band-bottom: oklch(0.185 0.045 262);
-  --lk-player-rule: color-mix(in oklab, var(--border) 55%, transparent);
+  --lk-player-band-top: oklch(0.215 0.042 262);
+  --lk-player-band-bottom: oklch(0.198 0.042 262);
+  --lk-player-rule: color-mix(in oklab, var(--border) 32%, transparent);
   --background: oklch(0.27 0.045 260);
   --foreground: oklch(0.97 0.008 250);
   --card: oklch(0.32 0.045 260);
