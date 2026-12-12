@@ -122,9 +122,11 @@ function Landing() {
             <h2 id="video-title" className="lk-h2">A risky action blocked. A receipt proven.</h2>
           </div>
           <div className="lk-video">
-            <video controls preload="none" playsInline poster={demoPoster.url} width={1920} height={1080} aria-label="Luspa Crest 90-second product demo">
-              <source src={demoVideo.url} type="video/mp4" />
-            </video>
+            <div className="lk-video-stage">
+              <video controls preload="none" playsInline poster={demoPoster.url} width={1920} height={1080} aria-label="Luspa Crest 90-second product demo">
+                <source src={demoVideo.url} type="video/mp4" />
+              </video>
+            </div>
           </div>
         </div>
       </section>

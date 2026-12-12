@@ -536,4 +536,5 @@ body:has(.lk-page) { background: oklch(0.24 0.05 262) radial-gradient(ellipse 60
 .lk-page.max-w-md { padding-top: 88px; }
 .lk-video-section { padding-top: 40px; }
 .lk-video { max-width: 1040px; margin: 48px auto 0; overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: oklch(0.2 0.045 262); box-shadow: 0 40px 120px -40px color-mix(in oklab, var(--primary) 55%, transparent); }
-.lk-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.lk-video-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; box-sizing: content-box; padding-bottom: 52px; background: oklch(0.2 0.045 262); }
+.lk-video-stage video { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: top; background: oklch(0.2 0.045 262); }
