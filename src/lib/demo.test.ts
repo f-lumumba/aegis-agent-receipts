@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateCustomDemo, evaluateDemo, validateDemoInput } from "./demo";
+import { DEMO_EXAMPLES, UNPROTECTED_CUSTOM, UNPROTECTED_DISCLAIMER, UNPROTECTED_OUTCOMES, evaluateCustomDemo, evaluateDemo, validateDemoInput } from "./demo";
 import { GENESIS } from "./receipt-core";
 
 describe("public simulated demo", () => {
@@ -61,5 +61,23 @@ describe("public simulated demo", () => {
     for (const id of ["delete", "refund", "export", "read"]) {
       expect(evaluateDemo(id).result).toBe("Demo mode — simulated data. Evaluated only; no action executed.");
     }
+  });
+});
+
+describe("unprotected hypothetical view", () => {
+  it("phrases every outcome as a hypothetical that never ran", () => {
+    const outcomes = [...Object.values(UNPROTECTED_OUTCOMES), UNPROTECTED_CUSTOM];
+    for (const text of outcomes) {
+      expect(text.startsWith("If nothing stopped it")).toBe(true);
+      expect(text).toContain("would");
+    }
+  });
+  it("has a hypothetical outcome for every example, so both sides show the same action", () => {
+    for (const example of DEMO_EXAMPLES) {
+      expect(UNPROTECTED_OUTCOMES[example.id], example.id).toBeTruthy();
+    }
+  });
+  it("states plainly that the hypothetical action was not executed", () => {
+    expect(UNPROTECTED_DISCLAIMER).toBe("Hypothetical scenario. This action was not sent, executed or stored.");
   });
 });

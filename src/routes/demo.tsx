@@ -5,7 +5,7 @@ import { ArrowRight, CheckCircle2, Copy, Download, Play, ShieldCheck, ShieldOff,
 import { Button } from "@/components/ui/button";
 import { Panel, DecisionTag, RiskTag } from "@/components/kit";
 import { CheckRows, type CheckResult } from "@/components/ReceiptCheck";
-import { DEMO_EXAMPLES, DEMO_POLICIES, UNPROTECTED_CUSTOM, UNPROTECTED_OUTCOMES } from "@/lib/demo";
+import { DEMO_EXAMPLES, DEMO_POLICIES, UNPROTECTED_CUSTOM, UNPROTECTED_DISCLAIMER, UNPROTECTED_OUTCOMES } from "@/lib/demo";
 import { runDemo } from "@/lib/demo.functions";
 import { GENESIS, verifyReceipt, type Receipt } from "@/lib/receipt-core";
 import { MAX_TASK_LEN, riskLevel } from "@/lib/engine";
@@ -125,7 +125,7 @@ function DemoPage() {
               />
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="font-mono text-[10px] text-muted-foreground">{customTask.length} / {MAX_TASK_LEN} · do not enter real secrets</span>
-                <Button type="submit" disabled={busy || !customTask.trim()} className="rounded-full font-mono"><Terminal />Run safety check</Button>
+                <Button type="submit" disabled={busy || !customTask.trim()} className="rounded-full font-mono"><Terminal />{mode === "protected" ? "Run safety check" : "Show hypothetical outcome"}</Button>
               </div>
             </form>
           </Panel>
@@ -144,18 +144,20 @@ function DemoPage() {
           </Panel>
         </div>
         <div ref={consoleRef} className="min-w-0 scroll-mt-40 md:scroll-mt-20">
-        <div role="group" aria-label="Protection mode" className="mb-3 flex flex-wrap gap-2">
-          <Button type="button" variant="outline" aria-pressed={mode === "unprotected"} onClick={() => switchMode("unprotected")} className={`rounded-full font-mono ${mode === "unprotected" ? "border-destructive bg-destructive/10 text-destructive" : ""}`}><ShieldOff />Unprotected</Button>
+        <div role="group" aria-label="Protection mode" className="mb-2 flex flex-wrap gap-2">
+          <Button type="button" variant="outline" aria-pressed={mode === "unprotected"} aria-label="Unprotected view — hypothetical, nothing runs" onClick={() => switchMode("unprotected")} className={`rounded-full font-mono ${mode === "unprotected" ? "border-destructive bg-destructive/10 text-destructive" : ""}`}><ShieldOff />Unprotected</Button>
           <Button type="button" variant="outline" aria-pressed={mode === "protected"} onClick={() => switchMode("protected")} className={`rounded-full font-mono ${mode === "protected" ? "border-primary bg-primary/10 text-primary" : ""}`}><ShieldCheck />Luspa Crest protected</Button>
         </div>
+        <p className="mb-3 font-mono text-[10px] text-muted-foreground">Same action, two views. Nothing is executed on either side.</p>
         {mode === "unprotected" ? (
-        <Panel title="Unprotected agent — simulation" className="min-w-0" right={<span className="font-mono text-[10px] text-destructive">● no checkpoint</span>}>
+        <Panel title="Unprotected agent — hypothetical" className="min-w-0" right={<span className="font-mono text-[10px] text-destructive">● nothing ran</span>}>
           <div className="min-h-96 min-w-0 space-y-4" aria-live="polite">
-            {!lastInput ? <p className="font-mono text-xs text-muted-foreground">$ choose an example or write an action to see what an unguarded agent would do<span className="caret">_</span></p> : <>
-              <div className="border-b border-border pb-3 font-mono text-xs"><p className="mb-2 text-destructive">Agent action — sent straight through</p><p className="mb-2 text-muted-foreground">{lastInput.category}</p><p className="whitespace-pre-wrap break-words">{lastInput.task}</p></div>
-              <div className="border-b border-border pb-3 font-mono text-xs"><p className="mb-2 text-destructive">What would happen</p><p className="text-sm leading-6 text-foreground">{lastInput.selection === "custom" ? UNPROTECTED_CUSTOM : UNPROTECTED_OUTCOMES[lastInput.selection] ?? UNPROTECTED_CUSTOM}</p></div>
-              <ul className="space-y-2 font-mono text-xs text-muted-foreground"><li>✕ No scope check</li><li>✕ No injection scan</li><li>✕ No policy or human review</li><li>✕ No signed receipt</li></ul>
-              <p className="border border-warning/40 bg-warning/10 p-3 font-mono text-[11px] text-warning">Simulation only. Nothing was sent, run or stored.</p>
+            {!lastInput ? <p className="font-mono text-xs text-muted-foreground">$ choose an example or write an action to see a hypothetical outcome<span className="caret">_</span></p> : <>
+              <p className="border border-warning/40 bg-warning/10 p-3 font-mono text-[11px] leading-5 text-warning">{UNPROTECTED_DISCLAIMER}</p>
+              <div className="border-b border-border pb-3 font-mono text-xs"><p className="mb-2 text-muted-foreground">Same action as the protected view · {lastInput.category}</p><p className="whitespace-pre-wrap break-words">{lastInput.task}</p></div>
+              <div className="border-b border-border pb-3 font-mono text-xs"><p className="mb-2 text-destructive">What would happen if nothing stopped it</p><p className="text-sm leading-6 text-foreground">{lastInput.selection === "custom" ? UNPROTECTED_CUSTOM : UNPROTECTED_OUTCOMES[lastInput.selection] ?? UNPROTECTED_CUSTOM}</p></div>
+              <div className="font-mono text-xs"><p className="mb-2 text-muted-foreground">Safeguards this hypothetical agent would not have</p><ul className="space-y-2 text-muted-foreground"><li>✕ No scope check</li><li>✕ No injection scan</li><li>✕ No policy or human review</li><li>✕ No signed receipt</li></ul></div>
+              <p className="border border-warning/40 bg-warning/10 p-3 font-mono text-[11px] leading-5 text-warning">Simulation only. Nothing was sent, run or stored.</p>
               <Button type="button" className="rounded-full font-mono" onClick={() => switchMode("protected")}><ShieldCheck />See it with Luspa Crest</Button>
             </>}
           </div>
