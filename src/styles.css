@@ -604,4 +604,7 @@ body:has(.lk-page) { background: oklch(0.24 0.05 262) radial-gradient(ellipse 60
 .lk-matrix-row > span:first-child { color: var(--foreground); font-weight: 600; }
 .lk-matrix-head { border-top: 0; background: color-mix(in oklab, var(--primary) 7%, transparent); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
 .lk-matrix-win { color: var(--foreground); }
-@media (max-width: 760px) { .lk-matrix-row { grid-template-columns: 1fr; gap: 6px; padding: 18px 20px; } .lk-matrix-head { display: none; } .lk-matrix-row > span:nth-child(2)::before { content: "Ordinary log: "; font-weight: 600; } .lk-matrix-row > span:nth-child(3)::before { content: "Signed receipt: "; font-weight: 600; } }
+@media (max-width: 760px) { .lk-matrix-row { grid-template-columns: 1fr; gap: 6px; padding: 18px 20px; } .lk-matrix-head { display: none; } .lk-matrix-row > span[data-label]::before { content: attr(data-label); font-weight: 600; } }
+
+.lk-span2 { grid-column: span 2; }
+@media (max-width: 760px) { .lk-span2 { grid-column: auto; } }
