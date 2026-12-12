@@ -61,7 +61,7 @@ function AuthPage() {
   }, [navigate]);
 
   return (
-    <main className="mx-auto max-w-md px-4 py-16">
+    <main className="lk-page mx-auto max-w-md px-4 py-16">
       <Panel title={mode === "in" ? "Sign in" : "Create account"}>
         <div className="space-y-2">
           <button onClick={() => oauth("google")} className="flex w-full items-center justify-center gap-2.5 rounded-full border border-[#8E918F] bg-[#131314] px-3 py-2.5 text-sm font-medium text-[#E3E3E3]">

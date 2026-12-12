@@ -533,3 +533,4 @@ body:has(.lk-page) { background: oklch(0.24 0.05 262) radial-gradient(ellipse 60
 .lk-h2, .lk-page h1 { font-weight: 500; letter-spacing: -0.035em; }
 @media (max-width: 900px) { .lk-header-bar { flex-wrap: wrap; } .lk-header-links { order: 3; width: 100%; margin-left: 0; gap: 20px; overflow-x: auto; padding: 6px 2px 2px; font-size: 14px; white-space: nowrap; } }
 @media (max-width: 480px) { .lk-header-bar { gap: 10px; padding-left: 12px; } .lk-login { display: none; } .lk-announce { font-size: 12px; } }
+.lk-page.max-w-md { padding-top: 88px; }

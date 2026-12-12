@@ -16,7 +16,7 @@ const pill = "whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-xs text-
 const active = { className: "bg-primary text-primary-foreground hover:text-primary-foreground" };
 
 export function Nav() {
-  const home = useRouterState({ select: (s) => ["/", "/demo", "/docs", "/verify", "/security", "/privacy", "/terms"].includes(s.location.pathname) });
+  const home = useRouterState({ select: (s) => ["/", "/demo", "/docs", "/verify", "/security", "/privacy", "/terms", "/auth"].includes(s.location.pathname) });
   const [email, setEmail] = useState<string | null>(null);
   const qc = useQueryClient();
   const navigate = useNavigate();
