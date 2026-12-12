@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, CheckCircle2, Copy, Download, Play, ShieldCheck, Terminal } from "lucide-react";
+import { ArrowRight, CheckCircle2, Copy, Download, Play, ShieldCheck, ShieldOff, Terminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Panel, DecisionTag, RiskTag } from "@/components/kit";
 import { CheckRows, type CheckResult } from "@/components/ReceiptCheck";
-import { DEMO_EXAMPLES, DEMO_POLICIES } from "@/lib/demo";
+import { DEMO_EXAMPLES, DEMO_POLICIES, UNPROTECTED_CUSTOM, UNPROTECTED_OUTCOMES } from "@/lib/demo";
 import { runDemo } from "@/lib/demo.functions";
 import { GENESIS, verifyReceipt, type Receipt } from "@/lib/receipt-core";
 import { MAX_TASK_LEN, riskLevel } from "@/lib/engine";
@@ -36,6 +36,8 @@ function DemoPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [mode, setMode] = useState<"unprotected" | "protected">("protected");
+  const [lastInput, setLastInput] = useState<{ input: DemoRequest; selection: string; task: string; category: string } | null>(null);
   const previous = useRef<Receipt | undefined>(undefined);
   const inFlight = useRef(false);
   const consoleRef = useRef<HTMLDivElement>(null);
@@ -45,6 +47,18 @@ function DemoPage() {
       consoleRef.current?.scrollIntoView({ behavior: "instant", block: "start" });
     }
   }, [busy, result, error]);
+
+  function choose(input: DemoRequest, selection: string, task: string, category: string) {
+    setLastInput({ input, selection, task, category });
+    setSelected(selection); setError("");
+    if (mode === "protected") void check(input, selection);
+    else { setResult(null); setVerified(null); }
+  }
+
+  function switchMode(next: "unprotected" | "protected") {
+    setMode(next);
+    if (next === "protected" && lastInput && !result) void check(lastInput.input, lastInput.selection);
+  }
 
   async function check(input: DemoRequest, selection: string) {
     if (inFlight.current) return;
@@ -71,7 +85,7 @@ function DemoPage() {
     const task = customTask.trim();
     if (!task) { setError("Enter a simulated agent action first."); return; }
     if (task.length > MAX_TASK_LEN) { setError(`Custom action must be ${MAX_TASK_LEN} characters or fewer.`); return; }
-    void check({ customTask: task }, "custom");
+    choose({ customTask: task }, "custom", task, "Custom simulated action");
   }
 
   async function copyReceipt() {
@@ -118,7 +132,7 @@ function DemoPage() {
           <Panel title="Or choose an example">
             <div className="space-y-2">
               {DEMO_EXAMPLES.map((example) => (
-                <Button key={example.id} variant="outline" disabled={busy} onClick={() => void check({ exampleId: example.id }, example.id)} className={`h-auto min-h-16 w-full justify-between whitespace-normal rounded-md px-3 py-3 text-left ${selected === example.id ? "border-primary bg-primary/10" : ""}`}>
+                <Button key={example.id} variant="outline" disabled={busy} onClick={() => choose({ exampleId: example.id }, example.id, example.task, example.category)} className={`h-auto min-h-16 w-full justify-between whitespace-normal rounded-md px-3 py-3 text-left ${selected === example.id ? "border-primary bg-primary/10" : ""}`}>
                   <span className="min-w-0"><span className="block font-mono text-[10px] text-muted-foreground">{example.category}</span><span className="mt-1 block break-words font-mono text-xs">{example.label}</span></span>
                   <Play className="ml-2 shrink-0 text-primary" />
                 </Button>
@@ -130,6 +144,23 @@ function DemoPage() {
           </Panel>
         </div>
         <div ref={consoleRef} className="min-w-0 scroll-mt-40 md:scroll-mt-20">
+        <div role="group" aria-label="Protection mode" className="mb-3 flex flex-wrap gap-2">
+          <Button type="button" variant="outline" aria-pressed={mode === "unprotected"} onClick={() => switchMode("unprotected")} className={`rounded-full font-mono ${mode === "unprotected" ? "border-destructive bg-destructive/10 text-destructive" : ""}`}><ShieldOff />Unprotected</Button>
+          <Button type="button" variant="outline" aria-pressed={mode === "protected"} onClick={() => switchMode("protected")} className={`rounded-full font-mono ${mode === "protected" ? "border-primary bg-primary/10 text-primary" : ""}`}><ShieldCheck />Luspa Crest protected</Button>
+        </div>
+        {mode === "unprotected" ? (
+        <Panel title="Unprotected agent — simulation" className="min-w-0" right={<span className="font-mono text-[10px] text-destructive">● no checkpoint</span>}>
+          <div className="min-h-96 min-w-0 space-y-4" aria-live="polite">
+            {!lastInput ? <p className="font-mono text-xs text-muted-foreground">$ choose an example or write an action to see what an unguarded agent would do<span className="caret">_</span></p> : <>
+              <div className="border-b border-border pb-3 font-mono text-xs"><p className="mb-2 text-destructive">Agent action — sent straight through</p><p className="mb-2 text-muted-foreground">{lastInput.category}</p><p className="whitespace-pre-wrap break-words">{lastInput.task}</p></div>
+              <div className="border-b border-border pb-3 font-mono text-xs"><p className="mb-2 text-destructive">What would happen</p><p className="text-sm leading-6 text-foreground">{lastInput.selection === "custom" ? UNPROTECTED_CUSTOM : UNPROTECTED_OUTCOMES[lastInput.selection] ?? UNPROTECTED_CUSTOM}</p></div>
+              <ul className="space-y-2 font-mono text-xs text-muted-foreground"><li>✕ No scope check</li><li>✕ No injection scan</li><li>✕ No policy or human review</li><li>✕ No signed receipt</li></ul>
+              <p className="border border-warning/40 bg-warning/10 p-3 font-mono text-[11px] text-warning">Simulation only. Nothing was sent, run or stored.</p>
+              <Button type="button" className="rounded-full font-mono" onClick={() => switchMode("protected")}><ShieldCheck />See it with Luspa Crest</Button>
+            </>}
+          </div>
+        </Panel>
+        ) : (
         <Panel title="Verifier console" className="min-w-0" right={<span className="font-mono text-[10px] text-accent">{busy ? "● checking" : result ? "● complete" : "● ready"}</span>}>
           <div className="min-h-96 min-w-0 space-y-4" aria-live="polite" aria-busy={busy}>
             {error && <p role="alert" className="break-words border border-destructive/40 p-3 text-sm text-destructive">{error}</p>}
@@ -145,6 +176,7 @@ function DemoPage() {
             </>}
           </div>
         </Panel>
+        )}
         </div>
       </div>
       <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border py-6"><p className="text-lg font-bold">Your agents. Your policies.</p><div className="flex flex-wrap gap-2"><Button asChild variant="outline" className="rounded-full font-mono"><Link to="/docs">Integration quickstart</Link></Button><Button asChild variant="outline" className="rounded-full font-mono"><Link to="/authenticity">Check a document</Link></Button><Button asChild className="rounded-full font-mono"><Link to="/auth" search={{ redirect: "/sandbox", mode: "up" }}>Sign up free<ArrowRight /></Link></Button></div></div>
