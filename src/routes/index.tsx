@@ -6,7 +6,7 @@ import { ArrowRight, ArrowUpRight, FileCheck2, Gauge, KeyRound, Power, ScanSearc
 import { Button } from "@/components/ui/button";
 import { DEMO_EXAMPLES, evaluateDemo } from "@/lib/demo";
 import demoVideo from "@/assets/luspa-crest-demo.mp4.asset.json";
-import demoPoster from "@/assets/luspa-crest-demo-poster.jpg.asset.json";
+import demoPoster from "@/assets/luspa-crest-demo-cover-blocked.jpg.asset.json";
 
 const TITLE = "Luspa Crest — Control AI agent actions before they execute";
 const DESCRIPTION = "Luspa Crest intercepts every AI agent action, decides allow, block or approve against your policies, and signs a verifiable receipt. A Montclair LMK Holdings, LLC company.";
