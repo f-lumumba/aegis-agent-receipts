@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { OrgSwitcher } from "@/components/OrgSwitcher";
 import { Button } from "@/components/ui/button";
+import { DemoModal } from "@/components/DemoModal";
 const logo = { url: "/brand/montclair-lmk-logo.png" };
 
 const pub = [{ to: "/", label: "Platform" }, { to: "/demo", label: "Sandbox" }, { to: "/security", label: "Compliance" }, { to: "/verify", label: "Verify Receipt" }, { to: "/docs", label: "API Docs" }] as const;
@@ -35,6 +36,7 @@ export function Nav() {
     void supabase.from("platform_admins").select("user_id").limit(1).then(({ data }) => setPlatformAdmin(!!data?.length));
   }, [email]);
   const items = email ? [...app.filter((i) => i.to !== "/leads" || platformAdmin), ...pub.slice(1).filter((i) => i.to !== "/demo")] : pub;
+  if (home && !email) return <PublicHeader />;
   return (
     <header className={`sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur ${home ? "crest-nav" : ""}`}>
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
@@ -66,4 +68,31 @@ function AalOrgSwitcher() {
     return () => data.subscription.unsubscribe();
   }, []);
   return ok ? <OrgSwitcher /> : null;
+}
+
+const publicLinks = [{ to: "/", label: "Platform" }, { to: "/demo", label: "Live Demo" }, { to: "/verify", label: "Verify" }, { to: "/security", label: "Security" }, { to: "/docs", label: "Developers" }] as const;
+
+// Buyer-facing header: announcement bar plus a floating rounded bar.
+function PublicHeader() {
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="lk-header sticky top-0 z-40">
+      <Link to="/demo" className="lk-announce">AI agents now move money and data. Decide what they may do before they do it. Try the live engine →</Link>
+      <div className="lk-header-wrap">
+        <div className="lk-header-bar">
+          <Link to="/" aria-label="Montclair LMK Holdings, LLC home" className="flex shrink-0 items-center">
+            <img src={logo.url} alt="Montclair LMK Holdings, LLC — DBA Luspa Crest" width={1035} height={252} className="h-10 w-auto object-contain sm:h-12" />
+          </Link>
+          <nav aria-label="Main" className="lk-header-links">
+            {publicLinks.map((i) => <Link key={i.to} to={i.to} activeOptions={{ exact: i.to === "/" }} activeProps={{ className: "lk-header-active" }}>{i.label}</Link>)}
+          </nav>
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <Link to="/auth" className="lk-login">Log in</Link>
+            <button type="button" onClick={() => setOpen(true)} className="lk-book">Book a demo</button>
+          </div>
+        </div>
+      </div>
+      <DemoModal open={open} onOpenChange={setOpen} />
+    </header>
+  );
 }
