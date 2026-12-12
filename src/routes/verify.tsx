@@ -53,7 +53,7 @@ function VerifyPage() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8">
+    <main className="lk-page mx-auto max-w-4xl px-4 py-8">
       <PageHead k="VERIFY" title="Verify a receipt or document" sub="Runs entirely in your browser. Nothing you upload or paste is sent anywhere." />
       <div className="mb-4 inline-flex gap-1 rounded-full border border-border bg-card p-1">
         <Link to="/verify" search={{}} className={pillCls} activeOptions={{ includeSearch: true }} activeProps={pillActive}>Drop or paste document / receipt</Link>

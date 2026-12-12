@@ -87,10 +87,10 @@ function DemoPage() {
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8">
+    <main className="lk-page mx-auto max-w-7xl px-4 py-8">
       <div className="mb-6 flex items-center gap-2 border-y border-warning/40 bg-warning/10 px-4 py-3 font-mono text-xs text-warning"><ShieldCheck className="h-4 w-4 shrink-0" />Demo mode — simulated data.</div>
       <div className="mb-6">
-        <p className="font-mono text-xs text-accent">// PUBLIC INTERACTIVE PLAYGROUND</p>
+        <p className="font-mono text-xs text-accent">Public interactive playground</p>
         <h1 className="mt-1 text-3xl font-bold">Test the action. Watch the control.</h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">Write a simulated SQL command, payment, API request or prompt injection—or choose an example. The same engine parses the action, scans inputs, evaluates policies and signs the result. Mock data only · no real systems · no tenant history · 10 checks/minute per network.</p>
       </div>

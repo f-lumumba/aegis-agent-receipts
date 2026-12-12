@@ -26,7 +26,7 @@ const pipeline = [
 function Security() {
   const { publicKey } = Route.useLoaderData();
   return (
-    <main className="mx-auto max-w-7xl px-4 py-10">
+    <main className="lk-page mx-auto max-w-7xl px-4 py-10">
       <PageHead k="TRUST / ARCHITECTURE" title="Security architecture" sub="Control before execution. Evidence after every decision. The enforcement boundary lives on the server, not in the browser." />
 
       <section aria-labelledby="flow-title" className="mt-8">

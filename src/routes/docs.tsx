@@ -39,7 +39,7 @@ function Docs() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10">
+    <main className="lk-page mx-auto max-w-6xl px-4 py-10">
       <PageHead k="DEVELOPER QUICKSTART" title="Five lines to your first check." sub="Send the intended action. Enforce the decision. Keep the signed evidence. Montclair LMK Holdings, LLC evaluates only—it never executes your agent's action." />
 
       <section aria-labelledby="quickstart-title" className="mt-8 grid min-w-0 gap-4 lg:grid-cols-[0.72fr_1.28fr]">
