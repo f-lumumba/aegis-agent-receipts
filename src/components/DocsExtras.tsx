@@ -143,11 +143,14 @@ import os, requests
 from langchain_core.tools import tool
 
 def luspa_check(action: str) -> dict:
+    # Send the exact action your tool will run; reject overlength input, never truncate
+    if not action or len(action) > 500:
+        raise ValueError("Action must contain 1-500 characters; never truncate")
     r = requests.post("https://montclairlmk.com/api/v1/check",
         headers={"Authorization": f"Bearer {os.environ['LUSPA_CREST_KEY']}"},
         json={"action": action}, timeout=10)
-    if r.status_code not in (200, 202): r.raise_for_status()
-    return r.json()
+    r.raise_for_status()
+    return r.json()  # 202 = pending human approval, also not "allow"
 
 @tool
 def issue_refund(order_id: str, amount_usd: float) -> str:
@@ -156,6 +159,58 @@ def issue_refund(order_id: str, amount_usd: float) -> str:
     if check["decision"] != "allow":
         return f"Blocked ({check['decision']}): {'; '.join(check['reasons'])}"
     return payments.refund(order_id, amount_usd)` },
+  crewai: { label: "CrewAI", code: `# Guard a CrewAI tool: the check runs inside _run, before the side effect
+import os, requests
+from crewai.tools import BaseTool
+
+def luspa_check(action: str) -> dict:
+    # Send the exact action your tool will run; reject overlength input, never truncate
+    if not action or len(action) > 500:
+        raise ValueError("Action must contain 1-500 characters; never truncate")
+    r = requests.post("https://montclairlmk.com/api/v1/check",
+        headers={"Authorization": f"Bearer {os.environ['LUSPA_CREST_KEY']}"},
+        json={"action": action}, timeout=10)
+    r.raise_for_status()
+    return r.json()  # 202 = pending human approval, also not "allow"
+
+class RunSQL(BaseTool):
+    name: str = "run_sql"
+    description: str = "Run a SQL query against the billing database."
+
+    def _run(self, query: str) -> str:
+        verdict = luspa_check(query)  # the exact SQL that will run
+        if verdict["decision"] != "allow":
+            # pending and blocked never authorize execution
+            return f"Blocked ({verdict['decision']}): {'; '.join(verdict['reasons'])}"
+        audit.log(verdict["receipt"])
+        return str(db.execute(query))
+
+agent = Agent(role="Billing analyst", goal="Answer billing questions", tools=[RunSQL()])` },
+  autogen: { label: "AutoGen", code: `# Guard an AutoGen function tool before it executes
+import os, requests
+from autogen_core.tools import FunctionTool
+
+def luspa_check(action: str) -> dict:
+    # Send the exact action your tool will run; reject overlength input, never truncate
+    if not action or len(action) > 500:
+        raise ValueError("Action must contain 1-500 characters; never truncate")
+    r = requests.post("https://montclairlmk.com/api/v1/check",
+        headers={"Authorization": f"Bearer {os.environ['LUSPA_CREST_KEY']}"},
+        json={"action": action}, timeout=10)
+    r.raise_for_status()
+    return r.json()  # 202 = pending human approval, also not "allow"
+
+async def issue_refund(order_id: str, amount_usd: float) -> str:
+    """Refund an order."""
+    verdict = luspa_check(f"refund \${amount_usd} to order {order_id}")
+    if verdict["decision"] != "allow":
+        # pending and blocked never authorize execution
+        return f"Blocked ({verdict['decision']}): {'; '.join(verdict['reasons'])}"
+    audit.log(verdict["receipt"])
+    return await payments.refund(order_id, amount_usd)
+
+refund_tool = FunctionTool(issue_refund, description="Refund an order")
+agent = AssistantAgent("billing", model_client=model_client, tools=[refund_tool])` },
 } as const;
 type Fw = keyof typeof frameworks;
 

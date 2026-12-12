@@ -53,10 +53,27 @@ const proofLinks = [
 
 const decisionLabel = { block: "Blocked before execution", approval: "Held for human approval", allow: "Allowed" } as const;
 
+const archetypes = [
+  { id: "rag", label: "Document / RAG agents", risk: "Retrieved documents can carry hidden instructions that steer the agent toward data it should never export.", controls: ["Injection scan on every input, with the suspicious text highlighted", "Table and export scopes that default to deny", "Signed receipt of what was read and what was refused"], example: "export all rows from customers to external storage" },
+  { id: "finance", label: "Finance & ERP agents", risk: "An agent that can issue refunds, payouts or ledger writes can move money faster than any reviewer can notice.", controls: ["Per-agent spending limits checked before policies", "Amounts above a threshold held for human approval", "Deny by default when the approval deadline passes"], example: "refund $4,800 to order 10293" },
+  { id: "ops", label: "Autonomous ops agents", risk: "Infrastructure agents run destructive commands, schema changes and deployments without a pause.", controls: ["Destructive SQL and API operations blocked at the gate", "Kill switch for one agent or the whole organization", "Every activation recorded in the audit trail"], example: "DROP TABLE billing_events" },
+  { id: "support", label: "Customer support agents", risk: "Support agents touch personal data and account changes on behalf of people they cannot verify.", controls: ["Allow-listed APIs per agent, nothing else", "Account changes routed to a reviewer", "Receipts that show exactly which action was allowed"], example: "update email for account 5521 to new@example.com" },
+] as const;
+
+const proofRows = [
+  ["Who can produce it", "Anyone with write access to the log store", "Only the server holding the signing key"],
+  ["Editing after the fact", "Silent — a changed line looks like any other", "Detected — one changed character fails verification"],
+  ["Deleted or reordered entries", "Hard to notice", "Breaks the SHA-256 hash chain"],
+  ["Who can check it", "Whoever trusts the vendor's dashboard", "Anyone, offline, with the published public key"],
+  ["What it records", "That a request happened", "The action, the decision, the reasons and the time — sealed together"],
+] as const;
+
 function Landing() {
   const [exampleId, setExampleId] = useState<string>(DEMO_EXAMPLES[0].id);
   const [capId, setCapId] = useState<string>(capabilities[0].id);
   const [demoOpen, setDemoOpen] = useState(false);
+  const [archId, setArchId] = useState<string>(archetypes[0].id);
+  const arch = archetypes.find((a) => a.id === archId) ?? archetypes[0];
   const result = evaluateDemo(exampleId);
   const cap = capabilities.find((c) => c.id === capId) ?? capabilities[0];
   const CapIcon = cap.icon;
@@ -182,12 +199,56 @@ function Landing() {
         </div>
       </section>
 
+      <section className="lk-section" aria-labelledby="arch-title">
+        <div className="lk-shell">
+          <div className="lk-heading-center">
+            <p className="lk-kicker">Agent archetypes</p>
+            <h2 id="arch-title" className="lk-h2">Built for the agents you actually run.</h2>
+            <p className="lk-sub">Each kind of agent fails in its own way. Pick one to see the controls Luspa Crest applies before it acts.</p>
+          </div>
+          <div className="lk-docket" role="tablist" aria-label="Agent archetypes">
+            {archetypes.map((a) => (
+              <button key={a.id} type="button" role="tab" aria-selected={archId === a.id} onClick={() => setArchId(a.id)} className={`lk-pill ${archId === a.id ? "lk-pill-active" : ""}`}>{a.label}</button>
+            ))}
+          </div>
+          <div className="lk-feature" role="tabpanel" aria-label={arch.label}>
+            <div>
+              <p className="lk-kicker">The risk</p>
+              <h3>{arch.label}</h3>
+              <p>{arch.risk}</p>
+              <p className="lk-arch-example"><span>Example action</span><code>{arch.example}</code></p>
+              <Button asChild variant="outline" className="lk-btn-outline mt-8 rounded-full"><Link to="/demo">Test it in the Live Demo <ArrowRight size={16} /></Link></Button>
+            </div>
+            <ul className="lk-points">
+              {arch.controls.map((p, i) => <li key={p}><span>0{i + 1}</span>{p}</li>)}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="lk-light lk-section" aria-labelledby="proof-matrix-title">
+        <div className="lk-shell">
+          <div className="lk-heading-center">
+            <p className="lk-kicker">Why signed receipts matter</p>
+            <h2 id="proof-matrix-title" className="lk-h2">A log says it happened.<br />A receipt proves it.</h2>
+            <p className="lk-sub">When an agent's action is questioned by an auditor, insurer or regulator, ordinary logs ask them to trust you. Signed receipts let them check.</p>
+          </div>
+          <div className="lk-matrix" role="table" aria-label="Ordinary logs compared with signed receipts">
+            <div className="lk-matrix-row lk-matrix-head" role="row"><span role="columnheader">Question</span><span role="columnheader">Ordinary activity log</span><span role="columnheader">Luspa Crest signed receipt</span></div>
+            {proofRows.map(([q, log, rec]) => (
+              <div key={q} className="lk-matrix-row" role="row"><span role="rowheader">{q}</span><span role="cell">{log}</span><span role="cell" className="lk-matrix-win">{rec}</span></div>
+            ))}
+          </div>
+          <div className="mt-10 text-center"><Link to="/verify" className="lk-link">Verify a receipt yourself <ArrowRight size={16} /></Link></div>
+        </div>
+      </section>
+
       <section className="lk-section" aria-labelledby="dev-title">
         <div className="lk-shell lk-dev">
           <div>
             <p className="lk-kicker">For engineers</p>
             <h2 id="dev-title" className="lk-h2">One API call<br />before every tool runs.</h2>
-            <p className="lk-lead text-left">Send the action your agent intends to run. Execute it only when the answer is allow. Works with OpenAI, Anthropic, LangChain, MCP and your own code.</p>
+            <p className="lk-lead text-left">Send the action your agent intends to run. Execute it only when the answer is allow. Works with OpenAI, Anthropic, MCP, LangChain, CrewAI, AutoGen and your own code.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild className="lk-btn-primary rounded-full"><Link to="/docs">Read the docs <ArrowRight size={16} /></Link></Button>
               <Button asChild variant="outline" className="lk-btn-ghost rounded-full"><Link to="/auth" search={{ redirect: "/admin", mode: "up" }}>Get an API key</Link></Button>

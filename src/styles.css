@@ -595,3 +595,13 @@ body:has(.lk-page) { background: oklch(0.24 0.05 262) radial-gradient(ellipse 60
 .lk-readiness-evidence .lk-card > p { margin-top: 14px; line-height: 1.7; color: var(--muted-foreground); }
 .lk-readiness-link { display: inline-flex; align-items: center; gap: 10px; color: var(--primary); font-weight: 600; margin-top: 24px; }
 @media (max-width: 760px) { .lk-readiness-review, .lk-readiness-evidence { grid-template-columns: 1fr; } .lk-readiness-control, .lk-readiness-summary { padding: 24px; } .lk-readiness-actions > * { max-width: 100%; height: auto; min-height: 50px; white-space: normal; text-align: center; } }
+
+.lk-arch-example { display: grid; gap: 8px; margin-top: 22px; }
+.lk-arch-example span { color: var(--muted-foreground); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.lk-arch-example code { overflow-wrap: anywhere; border: 1px solid var(--border); border-radius: 10px; background: color-mix(in oklab, var(--primary) 8%, transparent); padding: 10px 14px; font-family: var(--font-mono, ui-monospace, monospace); font-size: 14px; color: var(--foreground); }
+.lk-matrix { margin-top: 56px; overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: var(--card); }
+.lk-matrix-row { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 20px 28px; border-top: 1px solid var(--border); font-size: 15px; line-height: 1.6; color: var(--muted-foreground); }
+.lk-matrix-row > span:first-child { color: var(--foreground); font-weight: 600; }
+.lk-matrix-head { border-top: 0; background: color-mix(in oklab, var(--primary) 7%, transparent); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.lk-matrix-win { color: var(--foreground); }
+@media (max-width: 760px) { .lk-matrix-row { grid-template-columns: 1fr; gap: 6px; padding: 18px 20px; } .lk-matrix-head { display: none; } .lk-matrix-row > span:nth-child(2)::before { content: "Ordinary log: "; font-weight: 600; } .lk-matrix-row > span:nth-child(3)::before { content: "Signed receipt: "; font-weight: 600; } }
