@@ -480,3 +480,6 @@
   .lk-footer-main { flex-direction: column; align-items: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) { .lk-verdict, .lk-meter span, .lk-pill { animation: none; transition: none; } }
+/* Homepage header matches the product-first look: cobalt accent, clean sans labels. */
+.crest-nav { --primary: oklch(0.62 0.2 258); --primary-foreground: oklch(0.99 0 0); --background: oklch(0.24 0.05 262); --border: oklch(0.4 0.045 262); }
+.crest-nav a, .crest-nav button { font-family: var(--font-sans); font-size: 14px; }
