@@ -162,9 +162,10 @@ export const getApproval = createServerFn({ method: "POST" })
     return { orgId, eventId: i.eventId };
   })
   .handler(async ({ data, context }) => {
-    const { admin } = await gate(context as Ctx, data.orgId, (roles) => roles.length > 0);
+    const { admin, roles } = await gate(context as Ctx, data.orgId, (roles) => roles.length > 0);
     const { expireApprovals, approvalReceipt, trustedAppOrigin } = await import("./approvals.server");
-    await expireApprovals(admin, data.orgId, data.eventId);
+    // Only reviewers may materialize expiry denials; viewers just read current state.
+    if (CAN.approve(roles)) await expireApprovals(admin, data.orgId, data.eventId);
     const { data: event, error } = await context.supabase.from("events").select("*").eq("org_id", data.orgId).eq("id", data.eventId).maybeSingle();
     if (error || !event || !event.approval_deadline) throw new Error("Approval request not found in this organization");
     const receipt = event.status === "pending" ? null : await approvalReceipt(admin, data.orgId, event);
@@ -384,8 +385,10 @@ export const removeMember = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { admin, email } = await gate(context as Ctx, data.orgId, CAN.manageTeam);
     if (data.userId === context.userId) throw new Error("You can't remove yourself");
+    const { data: removed, error: delErr } = await admin.from("org_memberships").delete().eq("org_id", data.orgId).eq("user_id", data.userId).select("user_id");
+    if (delErr || !removed?.length) throw new Error("Member not found in this organization");
+    // Email is read only after confirming the user was a member of this org.
     const { data: prof } = await admin.from("profiles").select("email").eq("id", data.userId).maybeSingle();
-    await admin.from("org_memberships").delete().eq("org_id", data.orgId).eq("user_id", data.userId);
     await audit(admin, data.orgId, context.userId, email, "member.removed", prof?.email ?? data.userId);
     return { ok: true };
   });
