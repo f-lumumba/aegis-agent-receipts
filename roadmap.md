@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Add uploaded Montclair opening video to the homepage with immediate skip, replay, and reduced-motion support; browser verified muted playback, end dismissal, replay, skip, Escape, and phone layout without overflow.
 - [x] Update private application ownership/licensing metadata and provide exact-line repository reference audit; SDK rights remain unresolved
 - [x] Wire and verify lead alerts to office@montclairlmk.com and organization reviewer approval emails
 - [x] Grant confirmed office account platform-admin access and verify

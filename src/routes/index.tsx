@@ -1,4 +1,5 @@
 import { PublicFooter } from "@/components/PublicFooter";
+import { BrandOpening } from "@/components/BrandOpening";
 import { DemoModal } from "@/components/DemoModal";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -114,6 +115,7 @@ function Landing() {
             <Button asChild size="lg" className="lk-btn-primary rounded-full"><Link to="/demo">Try Live Demo <ArrowRight size={16} /></Link></Button>
             <Button size="lg" variant="outline" className="lk-btn-ghost rounded-full" onClick={() => setDemoOpen(true)}>Book a Demo</Button>
           </div>
+          <BrandOpening />
 
           <div className="lk-console" aria-label="Live engine preview">
             <div className="lk-console-bar">
