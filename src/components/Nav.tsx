@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { OrgSwitcher } from "@/components/OrgSwitcher";
 import { Button } from "@/components/ui/button";
 import { DemoModal } from "@/components/DemoModal";
-const logo = { url: "/brand/montclair-lmk-logo.png" };
+import logo from "@/assets/montclair-gold-logo.png.asset.json";
 
 const pub = [{ to: "/", label: "Platform" }, { to: "/demo", label: "Sandbox" }, { to: "/security", label: "Compliance" }, { to: "/verify", label: "Verify Receipt" }, { to: "/docs", label: "API Docs" }] as const;
 const app = [
@@ -41,7 +41,7 @@ export function Nav() {
     <header className={`sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur ${home ? "crest-nav" : ""}`}>
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
         <Link to="/" aria-label="Montclair LMK Holdings, LLC home" className="flex shrink-0 items-center">
-          <img src={logo.url} alt="Montclair LMK Holdings, LLC — DBA Luspa Crest" width={1035} height={252} className="h-11 w-auto object-contain sm:h-14" />
+          <img src={logo.url} alt="Montclair LMK Holdings" width={2000} height={1760} className="h-16 w-auto object-contain sm:h-24" />
         </Link>
         <nav className="ml-auto flex max-w-full gap-1 overflow-x-auto rounded-full border border-border bg-card p-1">
           {items.map((i) => <Link key={i.to} to={i.to} activeOptions={{ exact: i.to === "/" }} className={pill} activeProps={active}>{i.label}</Link>)}
@@ -81,7 +81,7 @@ function PublicHeader() {
       <div className="lk-header-wrap">
         <div className="lk-header-bar">
           <Link to="/" aria-label="Montclair LMK Holdings, LLC home" className="flex shrink-0 items-center">
-            <img src={logo.url} alt="Montclair LMK Holdings, LLC — DBA Luspa Crest" width={1035} height={252} className="h-10 w-auto object-contain sm:h-12" />
+            <img src={logo.url} alt="Montclair LMK Holdings" width={2000} height={1760} className="h-16 w-auto object-contain sm:h-24" />
           </Link>
           <nav aria-label="Main" className="lk-header-links">
             {publicLinks.map((i) => <Link key={i.to} to={i.to} activeOptions={{ exact: i.to === "/" }} activeProps={{ className: "lk-header-active" }}>{i.label}</Link>)}

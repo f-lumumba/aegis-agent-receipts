@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ContactEmail } from "@/components/ContactEmail";
+import logo from "@/assets/montclair-gold-logo.png.asset.json";
 
 export function PublicFooter() {
   return <footer className="lk-footer">
@@ -7,7 +8,7 @@ export function PublicFooter() {
       <div className="lk-footer-main">
         <div>
           <Link to="/" aria-label="Montclair LMK Holdings, LLC home">
-            <img src="/brand/montclair-lmk-logo.png" alt="Montclair LMK Holdings, LLC — DBA Luspa Crest" width={1035} height={252} loading="lazy" className="h-12 w-auto max-w-full object-contain" />
+            <img src={logo.url} alt="Montclair LMK Holdings" width={2000} height={1760} loading="lazy" className="h-32 w-auto max-w-full object-contain" />
           </Link>
           <p className="mt-3 text-xs text-muted-foreground">Luspa Crest · Pre-execution security for AI agents</p>
           <p className="mt-2 text-xs text-muted-foreground"><ContactEmail className="hover:text-primary">office@montclairlmk.com</ContactEmail></p>
