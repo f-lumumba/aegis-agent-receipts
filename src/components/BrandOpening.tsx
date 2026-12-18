@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Play } from "lucide-react";
-import opening from "@/assets/montclair-opening-reveal.mp4.asset.json";
-import poster from "@/assets/montclair-opening-poster.jpg.asset.json";
+import opening from "@/assets/montclair-gold-opening.mp4.asset.json";
+import poster from "@/assets/montclair-gold-opening-poster.jpg.asset.json";
 
 /** Presentation only: never delays authentication or changes console access. */
 export function BrandOpening() {
